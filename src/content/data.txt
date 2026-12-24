@@ -1,0 +1,392 @@
+=== NumPy | B | 11 | Python libraries
+~def NumPy gives Python a fast **array** for numbers. Pandas, scikit-learn and OpenCV all build on it.
+~detail
+An **ndarray** holds one data type in continuous memory. Calculations run in compiled C code, so there is no slow Python loop. This is called **vectorisation**.
+`shape` is the size: (3, 4) means 3 rows and 4 columns. `reshape` changes it without copying, when possible.
+**axis=0** goes down the rows (one result per column). **axis=1** goes across (one result per row).
+**Broadcasting** stretches a smaller array to match a bigger one, when the sizes are equal or 1.
+A slice is a **view**: changing it changes the original. Use `.copy()` if you don't want this.
+~how
+prices * 0.9 :: Every value, no loop.
+prices > 500 :: An array of True and False.
+prices[prices > 500] :: Keep only the True ones.
+.mean(axis=0) :: Average of each column.
+~world A muffin tray. You pour the batter once for all cups, not one by one.
+~code python
+import numpy as np
+a = np.array([[395, 499], [750, 3600]])
+print(a.shape, a.mean(axis=0), a.max(axis=1))
+print(a[a > 500])
+print(a - a.min(axis=0))        # broadcasting
+v = a[0]; v[0] = 0              # a view, so a changes
+print(a[0, 0])
+~out
+(2, 2) [ 572.5 2049.5] [ 499 3600]
+[ 750 3600]
+[[   0    0]
+ [ 355 3101]]
+0
+~pro
+Much faster than lists for maths
+Short code without loops
+~con
+All values have one type
+Size is fixed after creation
+~table
+Point | Python list | NumPy array
+Types | Mixed | One type
+a * 2 | Repeats the list | Doubles each value
+Speed for maths | Slow | Fast
+~iq
+Why is NumPy faster than a list? :: Values have one type and sit side by side in memory, and the loops run in compiled code.
+What is broadcasting? :: NumPy stretches a smaller array to fit a bigger one, so we can calculate without writing loops.
+What is the difference between a view and a copy? :: A view shares memory with the original, so changes appear in both. A copy is separate. Slices are views.
+What does axis=0 mean? :: The calculation moves down the rows and gives one result for each column.
+~mis
+Expecting a list-style copy from slicing
+Mixing up axis 0 and axis 1
+~try
+Normalise an array to 0–1. :: `(a - a.min()) / (a.max() - a.min())`
+~rev
+One type, continuous memory, no loops
+axis=0 per column, axis=1 per row
+Slices are views
+~quiz
+np.array([1, 2]) * 2 gives :: [2 4] :: [1 2 1 2] :: An error :: [1 4] :: Each value is doubled.
+Shapes (3, 1) and (1, 4) broadcast to :: (3, 4) :: (4, 3) :: (3, 1) :: An error :: Size 1 is stretched.
+
+=== Pandas Basics | B | 12 | Python libraries
+~def Pandas works with **tables** in Python. A **DataFrame** is a table, and a **Series** is one column.
+~detail
+Load: `pd.read_csv("sales.csv")`. Look first: `head()`, `info()`, `describe()`, `shape`.
+**loc** uses labels and **iloc** uses positions. In `loc[0:2]` the end is included. In `iloc[0:2]` it isn't.
+Filter with conditions and use `&`, `|`, `~` with brackets, not `and`, `or`, `not`.
+Missing values: `isna().sum()`, `dropna()`, `fillna()`.
+~how
+read_csv :: File becomes a DataFrame.
+info() :: Types and missing values.
+Filter and select :: Only the needed rows and columns.
+Add a column :: From other columns.
+~world An Excel sheet that you control with code.
+~code python
+import pandas as pd
+df = pd.DataFrame({"brand": ["Dot & Key", "Fenty", "Minimalist"], "price": [395, 3600, None], "origin": ["IN", "US", "IN"]})
+print(df["price"].isna().sum())
+df["price"] = df["price"].fillna(df["price"].median())
+df["offer"] = df["price"] * 0.9
+print(df.loc[(df["origin"] == "IN") & (df["price"] < 2000), ["brand", "price"]])
+print(df.iloc[0, 0])
+~out
+1
+        brand   price
+0   Dot & Key   395.0
+2  Minimalist  1997.5
+Dot & Key
+~iq
+What is the difference between loc and iloc? :: loc selects by label and includes the end. iloc selects by position and leaves the end out.
+How do you handle missing values? :: Count them with isna().sum(). Then drop rows if few are missing, or fill with the median or most common value, depending on the reason.
+What is the difference between a Series and a DataFrame? :: A Series is one column with an index. A DataFrame is many Series together.
+~mis
+Writing `df[a > 1 and b < 2]`. Use & with brackets
+Changing a filtered copy and expecting the original to change
+~try
+Show the 3 most expensive products. :: `df.nlargest(3, "price")`
+~rev
+head, info, describe first
+loc label, iloc position
+& and | with brackets
+~quiz
+df.iloc[0:2] gives :: 2 rows :: 3 rows :: 1 row :: An error :: Position slicing leaves the end out.
+Which shows column types and missing counts? :: df.info() :: df.head() :: df.shape :: df.T :: It lists non-null counts and types.
+
+=== Pandas GroupBy, Merge and Pivot | I | 12 | Python libraries
+~def Tools to **summarise** a table and **join** tables, just like GROUP BY and JOIN in SQL.
+~detail
+**groupby** works in three steps: split into groups, apply a function, combine.
+`agg` gives several results at once. **merge** is a SQL join: `how="left"`, `"inner"` and so on. **concat** places tables under or beside each other. **pivot_table** makes a cross table.
+`apply` with a Python function is flexible but slow. Use built-in operations when you can.
+~how
+Split :: Rows by brand.
+Apply :: Mean price in each group.
+Combine :: One row per brand.
+~world Sorting coins into piles, counting each pile, and writing the totals on one page.
+~code python
+import pandas as pd
+sales = pd.DataFrame({"brand_id": [1, 1, 2], "units": [5, 3, 10], "month": ["Jan", "Feb", "Jan"]})
+brands = pd.DataFrame({"id": [1, 2, 3], "name": ["Dot & Key", "Fenty", "Plum"]})
+m = brands.merge(sales, left_on="id", right_on="brand_id", how="left")
+print(m.groupby("name")["units"].agg(["sum", "count"]))
+print(sales.pivot_table(index="brand_id", columns="month", values="units", aggfunc="sum", fill_value=0))
+~out
+            sum  count
+name
+Dot & Key   8.0      2
+Fenty      10.0      1
+Plum        0.0      0
+month     Feb  Jan
+brand_id
+1           3    5
+2           0   10
+~table
+SQL | Pandas
+WHERE | df[condition]
+GROUP BY | groupby().agg()
+JOIN | merge()
+ORDER BY | sort_values()
+UNION ALL | concat()
+~iq
+How is groupby like SQL? :: Both split rows into groups and calculate one result for each. agg gives several calculations together.
+What is the difference between merge and concat? :: merge joins on matching keys, like SQL. concat only stacks tables below or beside each other.
+apply or vectorised operations? :: Vectorised is much faster. I use apply only when there is no built-in way.
+~mis
+Merging on a key with duplicates, so rows multiply
+~try
+Percentage share of each brand. :: `s = df.groupby("brand")["units"].sum(); s / s.sum() * 100`
+~rev
+Split, apply, combine
+merge = join, concat = stack
+~quiz
+Which is the same as a SQL JOIN? :: merge :: concat :: append :: melt :: It matches rows by key.
+
+=== Matplotlib | B | 8 | Charts
+~def Matplotlib is the **basic plotting library** of Python. You control every part of the chart.
+~detail
+A **Figure** is the page. An **Axes** is one chart on it. Good habit: `fig, ax = plt.subplots()`.
+Choose the chart by the question: **line** for change over time, **bar** for comparing categories, **histogram** for the spread of one number, **scatter** for the relation of two numbers, **box plot** for median and outliers.
+Always give a title, axis labels and units.
+~how
+fig, ax = plt.subplots() :: Empty page with one chart.
+ax.bar(x, y) :: Draw.
+ax.set_title and labels :: Explain.
+fig.savefig("a.png") :: Save.
+~world A blank canvas and brushes. You decide everything.
+~code python
+import matplotlib
+matplotlib.use("Agg")               # no window needed
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots(figsize=(5, 3))
+bars = ax.bar(["Serum", "Cream"], [250, 150])
+ax.set_title("Units sold in January")
+ax.set_ylabel("Units")
+fig.savefig("/tmp/chart.png")
+print(len(bars), ax.get_ylabel())
+~out
+2 Units
+~table
+Question | Chart
+How did sales change? | Line
+Which brand sold more? | Bar
+How are prices spread? | Histogram
+Is price related to rating? | Scatter
+Any outliers? | Box plot
+~iq
+What is the difference between a bar chart and a histogram? :: A bar chart compares categories, with gaps. A histogram shows how one number is spread, using ranges (bins).
+Why avoid pie charts with many parts? :: People compare lengths better than angles. A sorted bar chart is clearer.
+~mis
+A y-axis that doesn't start at 0 in a bar chart
+~try
+Two charts side by side. :: `fig, axs = plt.subplots(1, 2)`
+~rev
+Figure = page, Axes = chart
+Question first, then the chart
+~quiz
+Best chart for monthly revenue over two years? :: Line :: Pie :: Histogram :: Box plot :: It shows change over time.
+
+=== Seaborn | B | 7 | Charts
+~def Seaborn is built on Matplotlib and makes **statistical charts** from DataFrames with one line.
+~detail
+Pass the table and column names: `sns.boxplot(data=df, x="category", y="price")`.
+Popular: `histplot`, `boxplot`, `violinplot`, `countplot`, `heatmap` (for correlations), `pairplot` (all pairs), `regplot` (trend line).
+**Box plot:** the box is the middle 50% (Q1 to Q3), the line is the median, and points beyond 1.5 × IQR are drawn as outliers.
+You can still use Matplotlib commands on the result.
+~how
+df.corr() :: Table of correlations.
+sns.heatmap(...) :: Colours show strong pairs.
+Look for strong pairs :: Close to 1 or −1.
+~world Matplotlib is cooking from raw vegetables. Seaborn is a good meal kit.
+~code python
+import matplotlib; matplotlib.use("Agg")
+import seaborn as sns, pandas as pd
+df = pd.DataFrame({"hours": [1, 2, 3, 4], "marks": [35, 50, 62, 80]})
+print(df.corr().round(2))
+ax = sns.heatmap(df.corr(), annot=True)
+print(type(ax).__name__)
+~out
+       hours  marks
+hours    1.0    1.0
+marks    1.0    1.0
+Axes
+~table
+Point | Matplotlib | Seaborn
+Level | Low, full control | High, quick
+Input | Arrays | DataFrame + column names
+Default look | Plain | Nicer
+~iq
+Matplotlib or Seaborn? :: Seaborn for quick statistical charts from a DataFrame, Matplotlib for full control. I often use both together.
+How do you read a box plot? :: The line is the median, the box is the middle half of the data, and the dots outside are possible outliers.
+~mis
+Saying Seaborn replaces Matplotlib. It uses it
+~rev
+data=df, x=, y=
+Heatmap for correlations
+~quiz
+The box in a box plot covers :: The middle 50% :: All data :: The mean ± 1 :: The top 25% :: From Q1 to Q3.
+
+=== Exploratory Data Analysis | I | 9 | Analysis
+~def EDA means **getting to know your data** before building a model: shape, quality, patterns and surprises.
+~detail
+**Univariate:** one column (spread, outliers). **Bivariate:** two columns (relation). **Multivariate:** many together.
+Outliers with the **IQR rule**: below Q1 − 1.5 × IQR or above Q3 + 1.5 × IQR.
+Write down what you find. Three clear findings are better than twenty charts.
+~how
+Shape and types :: How many rows? Are dates really dates?
+Quality :: Missing, duplicates, impossible values.
+One column at a time :: Histogram, counts.
+Relations :: Scatter, groupby, correlation.
+Findings :: What should we do next?
+~world A doctor asks questions and checks you before giving medicine.
+~code python
+import pandas as pd
+s = pd.Series([395, 499, 399, 295, 450, 3600])
+q1, q3 = s.quantile([.25, .75])
+iqr = q3 - q1
+print(q1, q3, s[(s < q1 - 1.5 * iqr) | (s > q3 + 1.5 * iqr)].tolist())
+print(s.mean().round(1), s.median())
+~out
+396.0 486.75 [3600]
+939.7 424.5
+~iq
+What steps do you follow in EDA? :: Shape and types, missing values and duplicates, each column alone, relations between columns, then written findings.
+Would you always remove outliers? :: No. First I check if it is a mistake or a real value. A ₹3,600 luxury product is real. A price of −5 is an error.
+~mis
+Starting model training without looking at the data
+~rev
+Quality → one column → relations → findings
+IQR rule for outliers
+~quiz
+Mean is 940 and median is 425. The data is probably :: Skewed by large values :: Perfectly symmetric :: Empty :: Categorical :: A few high prices pull the mean up.
+
+=== Feature Engineering | I | 11 | Analysis
+~def Creating and choosing **useful input columns** for a model from raw data.
+~detail
+**Create:** age from date of birth, “days since last order”, price per ml.
+**Transform:** log of income, bins (budget, mid, premium).
+**Encode:** one-hot, ordinal. **Scale:** standard, min-max.
+**Text:** TF-IDF. **Dates:** month, weekday, is_weekend.
+**Select:** remove columns that don't help. Filter methods (correlation), wrapper methods (RFE) and embedded methods (L1, tree importance).
+Fit everything on training data only, or you get **data leakage**.
+~how
+Raw: order dates :: Not useful as they are.
+Create :: days_since_last_order, orders_per_month.
+Encode and scale :: Tier, city, amounts.
+Select :: Keep what improves validation score.
+~world A cook doesn't put a whole onion with skin in the pan. Peel and chop first.
+~code python
+import pandas as pd
+df = pd.DataFrame({"last_order": pd.to_datetime(["2026-12-01", "2026-06-10"]), "spend": [5000, 800], "orders": [10, 2]})
+today = pd.Timestamp("2026-12-24")
+df["days_since"] = (today - df["last_order"]).dt.days
+df["avg_order"] = df["spend"] / df["orders"]
+df["inactive"] = (df["days_since"] > 90).astype(int)
+print(df[["days_since", "avg_order", "inactive"]])
+~out
+   days_since  avg_order  inactive
+0          23      500.0         0
+1         197      400.0         1
+~iq
+What is feature engineering? :: Making useful inputs from raw data. For example, clean the ingredient text, merged synonyms, joined phrases such as vitamin_c, and turned it into TF-IDF features.
+What is the difference between feature engineering, selection and extraction? :: Engineering creates features, selection keeps the useful ones, and extraction (such as PCA) mixes them into fewer new ones.
+How do you know a feature helps? :: Compare the validation score with and without it. I also look at feature importance.
+~mis
+Using information that isn't available at prediction time
+~try
+Name three features for predicting churn. :: Days since last purchase, number of open complaints, change in monthly spend.
+~rev
+Create, transform, encode, scale, select
+No leakage
+~quiz
+Predicting churn with “reason for leaving” as a feature is :: Leakage :: Scaling :: Encoding :: Good selection :: You know it only after the customer has left.
+PCA is an example of :: Feature extraction :: Encoding :: Labelling :: Imputation :: It makes new combined features.
+
+=== Microsoft Excel | B | 9 | Business tools
+~def Excel is a **spreadsheet**: quick calculation, cleaning and summaries for small data.
+~detail
+Must-know functions: **XLOOKUP** (or VLOOKUP), **SUMIFS**, **COUNTIFS**, **IF**, **IFERROR**, **TEXT**, **LEFT/RIGHT/MID**, **TRIM**.
+**Relative** reference A1 moves when copied. **Absolute** $A$1 stays. **Mixed** $A1 or A$1.
+**PivotTable:** drag fields to rows, columns and values to get a summary in seconds.
+Also: remove duplicates, data validation, conditional formatting, filters.
+One sheet holds at most 1,048,576 rows. For more, use a database or Power BI.
+~how
+Clean :: TRIM, remove duplicates.
+Look up :: XLOOKUP the price from the product sheet.
+Summarise :: PivotTable by month and category.
+Show :: One chart, one message.
+~world A smart notebook with a calculator in every box.
+~code text
+=XLOOKUP(A2, Products!A:A, Products!C:C, "Not found")
+=SUMIFS(Sales!D:D, Sales!B:B, "Serum", Sales!A:A, ">="&DATE(2026,12,1))
+=IF(D2>=500, "Free delivery", "Add delivery")
+=IFERROR(B2/C2, 0)
+~table
+Point | VLOOKUP | XLOOKUP
+Looks to the left | No | Yes
+If not found | #N/A | Your own message
+Default match | Approximate | Exact
+~iq
+What is the difference between VLOOKUP and XLOOKUP? :: VLOOKUP only finds values to the right of the key and needs a column number. XLOOKUP looks both ways, is exact by default, and has a “not found” message.
+What is a PivotTable? :: A quick summary of a table. For example, sales by month and category without any formula.
+What is the difference between A1 and $A$1? :: A1 changes when you copy the formula. $A$1 always points to the same cell.
+~mis
+Forgetting FALSE in VLOOKUP, so you get a wrong approximate match
+~try
+Count orders above ₹1,000 in December. :: `=COUNTIFS(amount, ">1000", date, ">="&DATE(2026,12,1), date, "<"&DATE(2027,1,1))`
+~rev
+XLOOKUP, SUMIFS, COUNTIFS, PivotTable
+$ locks a cell
+~quiz
+Which adds numbers with several conditions? :: SUMIFS :: SUM :: COUNTIF :: XLOOKUP :: It takes many criteria.
+
+=== Power BI | I | 12 | Business tools
+~def Power BI is Microsoft's tool for **interactive dashboards** built from many data sources.
+~detail
+Three parts: **Power BI Desktop** (build), **Power BI Service** (share online) and the **mobile app**.
+**Power Query** cleans data (language: M). **Data model** connects tables. **DAX** writes calculations. **Visuals** show them.
+Good models use a **star schema**: one **fact** table (sales) in the middle and **dimension** tables (product, date, customer) around it.
+A **calculated column** is stored for each row. A **measure** is calculated when you look at it and changes with filters. Prefer measures for totals.
+**Import** mode copies data (fast). **DirectQuery** asks the source each time (fresh but slower).
+~how
+Get data :: Excel, MySQL, CSV.
+Power Query :: Clean and shape.
+Model :: Connect fact and dimension tables.
+DAX measures :: Total Sales, Growth %.
+Report page :: Cards, charts, slicers.
+Publish :: To the Service, and set refresh.
+~world Excel is a kitchen for one family. Power BI is a restaurant with an open display.
+~code text
+Total Sales = SUM(Sales[Amount])
+Orders = DISTINCTCOUNT(Sales[OrderID])
+Average Order = DIVIDE([Total Sales], [Orders])
+Serum Sales = CALCULATE([Total Sales], Product[Category] = "Serum")
+Sales Last Year = CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+~table
+Point | Calculated column | Measure
+Calculated | At refresh, for each row | When the visual is shown
+Uses memory | Yes | Very little
+Reacts to slicers | No | Yes
+~iq
+What is DAX? :: Data Analysis Expressions, the formula language of Power BI. CALCULATE is the most important function: it calculates with changed filters.
+What is the difference between a measure and a calculated column? :: A column is stored for every row. A measure is calculated in the current filter context, so it changes with slicers.
+What is a star schema? :: One fact table with numbers in the middle, connected to dimension tables such as date and product. It is simple and fast.
+Power BI or Excel? :: Excel for quick work on small data. Power BI for connected tables, large data, and dashboards that refresh and can be shared.
+~mis
+Making calculated columns for every total
+Using many-to-many relationships without need
+~try
+Build a one-page report from your 242 products: count, average price, products by brand and a slicer for category. :: This takes one evening and gives you a true story for the interview.
+~rev
+Power Query → model → DAX → visuals
+Measure reacts to filters
+Star schema: fact + dimensions
+~quiz
+Which reacts to slicers? :: A measure :: A calculated column :: A Power Query step :: The source file :: It is calculated in the filter context.
+In a star schema, Sales is the :: Fact table :: Dimension table :: Measure :: Slicer :: It has the numbers and the keys.

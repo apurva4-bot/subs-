@@ -1,0 +1,683 @@
+=== Python | | 5 | software
+~def Expect: data types, list vs tuple, functions, OOP, and one or two coding problems.
+~list What they look for
+You can say **why**, not only what
+You talk about time complexity
+You test your code with an empty or strange input
+~list Topics to finish first
+Mutable and immutable, == and is
+Lists, dictionaries, sets
+Functions, default arguments
+OOP with one real example
+~pull python
+
+=== Java | | 4 | software
+~def Expect **theory and small programs** unless the job is for Java.
+~list Topics to finish first
+JDK, JRE, JVM
+String pool and equals()
+Four OOP pillars
+Overloading and overriding
+Abstract class and interface
+~p If they ask something advanced
+“I know Java fundamentals, and I haven't used that in a project yet. In Python, I would do it like this…” It is better than guessing.
+~pull java
+
+=== SQL | | 5 | software
+~def You will probably **write** queries. Practise on paper.
+~list Must be able to write
+Second highest salary
+Duplicates with GROUP BY and HAVING
+Customers without orders
+Highest salary in each department
+~code sql
+SELECT dept_id, MAX(salary) FROM employees GROUP BY dept_id;
+~p While writing
+Say it aloud: “I start from employees, join departments, then group by department.” They can help you if they hear your thinking.
+~pull sql
+
+=== DBMS | | 4 | software
+~def Theory behind SQL: keys, normalisation, transactions, indexes.
+~table Two-line answers
+Question | Answer
+Normalisation | Store each fact once. It avoids insert, update and delete problems
+ACID | All or nothing, rules hold, no interference, permanent
+Index | Finds rows faster, makes writes slower
+Primary and unique key | Primary: one, no NULL. Unique: many, NULL usually allowed
+~iq
+Why might SQLite show “database is locked”? :: It allows one writer at a time. If many requests write together, some must wait and may fail.
+
+=== OOP | | 5 | software
+~def Four pillars, with examples from **your** code.
+~table Say it like this
+Pillar | One line | Example
+Encapsulation | Protect data | price checked by a setter
+Inheritance | Reuse a parent | Customer is a Person
+Polymorphism | One call, many forms | send() for email and SMS
+Abstraction | Show what, hide how | Payment with abstract pay()
+~iq
+What is the difference between a class and an object? :: A class is the design. An object is a real thing made from it, with its own data.
+Explain OOP to a child. :: “A cookie cutter is the class. Each cookie is an object. You can add different toppings, but the shape is the same.”
+What are SOLID principles? :: Five design rules. The first is the easiest to explain: each class should have one reason to change.
+
+=== DSA | | 5 | software
+~def Solve aloud: example, simple way, better way, code, test.
+~table Pattern finder
+Words in the question | Try
+Pair, sum | Hash map
+Longest, substring | Sliding window
+Sorted | Binary search or two pointers
+Next greater, brackets | Stack
+Shortest path | BFS
+All combinations | Recursion
+~p When you are stuck
+Say what you know. “Two loops give O(n²). I'm repeating the search, so a dictionary may help.” Silence is the only bad answer.
+~pull dsa
+
+=== Web Development | | 4 | software
+~def Expect React basics, APIs and one “what happens when” question.
+~flow What happens when you open a website?
+Type the address :: The browser checks its cache.
+DNS :: Name → IP address.
+Connect :: TCP and TLS for https.
+HTTP request :: GET /
+Server replies :: HTML.
+Browser builds the page :: Loads CSS and JS, then React runs.
+~pull web
+
+=== Projects | | 6 | software
+~def Most of a fresher's interview is here. Know **one project very deeply**.
+~flow A two-minute explanation
+Problem :: One line.
+What it does :: One example with a number.
+How it works :: Three or four boxes.
+My part :: Clear and true.
+Challenge :: One bug and its fix.
+Limit and next step :: Shows maturity.
+~table Questions under the question
+They ask | They want to know
+Why this technology? | Did you choose or copy?
+What was hard? | Did you really build it?
+What would you change? | Can you judge your own work?
+~iq
+Which project are you most proud of? :: Choose the one you can open and explain line by line. For many people that is the smaller one.
+How did you work as a team? :: Say how you divided the work, used Git, and solved one disagreement. Use a true example.
+What happens if I open your live link now? :: Check it that morning. Free servers sleep, so open it a few minutes early.
+
+=== Node.js and Express.js | | 6 | software
+~def Definition, event loop, middleware, JWT. Then read a small Express app line by line.
+~list Must be able to say
+Node.js is a runtime, not a language or framework
+How one thread serves many users
+What each package in your package.json does
+requireAuth, line by line
+~p Study order
+Start with the **Node.js & Express.js** subject: The Event Loop, Express Routes and Middleware, then JWT and bcrypt in Node.
+~pull node
+
+=== Cloud and tools | | 5 | software
+~def Basics of AWS, Docker, Kubernetes, MLflow, Git and deployment.
+~list Must be able to say
+IaaS, PaaS, SaaS with your own examples
+Image and container
+Pod, Deployment, Service
+Merge and rebase
+~pull cloud
+
+=== AI fundamentals | | 4 | aiml
+~def Definitions in your own words, each with an example.
+~table Pairs they like to compare
+Pair | One-line difference
+AI and ML | Goal and one way to reach it
+Supervised and unsupervised | With and without labels
+Classification and regression | Category and number
+Overfitting and underfitting | Memorised and too simple
+Precision and recall | Few false alarms and few misses
+~iq
+Explain machine learning to your grandmother. :: “If I show a child many mangoes, the child learns to recognise a mango. The computer learns in the same way, from many examples.”
+What is the machine learning life cycle? :: Understand the problem, collect data, clean it, train, evaluate, deploy, and keep watching it.
+
+=== ML algorithms | | 5 | aiml
+~def For each one: what it does, when to use it, one weak point.
+~table Quick sheet
+Algorithm | Use | Weak point
+Linear regression | Numbers with a straight trend | Outliers
+Logistic regression | Yes or no with probability | Only a straight border
+Decision tree | Easy to explain | Overfits
+Random forest | Strong default for tables | Hard to explain
+K-Means | Groups without labels | You must choose K
+k-NN | Small data | Slow when predicting
+Naive Bayes | Text | Assumes independent features
+~pull ai
+
+=== DL | | 4 | aiml
+~def Be ready for the basics, not for research.
+~list Must know
+Neuron, weights, bias, activation
+Forward pass, loss, backpropagation, update
+CNN for images, RNN for sequences, transformer for language
+Why ReLU, sigmoid and softmax are used
+~iq
+Why do deep networks need more data? :: They have many more weights to learn. With little data, they memorise it.
+What is dropout? :: Switching off some neurons at random during training, so the network doesn't depend on a few of them. It reduces overfitting.
+
+=== NLP | | 4 | aiml
+~def How computers work with text. Explain it with one small example.
+~flow Tell it as a story
+Ingredient text :: Messy names.
+Cleaning :: Synonyms and phrases.
+TF-IDF :: Rare ingredients count more.
+Cosine :: Compare two products.
+Result :: 88% match, ₹750 and not ₹3,600.
+~pull nlp
+
+=== RAG | | 5 | aiml
+~def Say the flow in order, then talk about what can go wrong.
+~flow Say it in 30 seconds
+Load, chunk, embed, store :: Once for each document.
+Embed the question :: Same model.
+Retrieve the top K :: From ChromaDB.
+Prompt + LLM :: Only from the context.
+Answer + source :: Or “I don't know”.
+~iq
+The assistant gives a wrong answer. How do you debug it? :: Look at the retrieved chunks first. Wrong chunks: fix chunking, model or K. Right chunks but wrong answer: fix the prompt or the LLM.
+How would you reduce the cost of an LLM app? :: Fewer and shorter chunks, caching repeated questions, a smaller model for easy questions, and a limit on answer length.
+How do you keep private documents safe in RAG? :: Check the user's access before retrieval, filter by metadata, and don't send more text than needed to an outside API.
+
+=== Deep Learning frameworks | | 5 | aiml
+~def ANN, CNN, RNN, and the training steps in Keras and PyTorch.
+~list Must be able to say
+Count the parameters of a dense layer
+compile and fit in Keras
+The five training lines in PyTorch
+~pull dl
+
+=== Computer Vision | | 4 | aiml
+~def Images as arrays, OpenCV steps, and how YOLO finds objects.
+~list Must be able to say
+BGR and RGB
+IoU and NMS with a small example
+Why YOLO is fast
+~pull cv
+
+=== Data analytics | | 5 | aiml
+~def NumPy, Pandas, charts, Excel and Power BI. They may give you a small table and ask for a result.
+~list Must be able to do
+groupby and merge
+XLOOKUP and a PivotTable
+Explain a measure and a calculated column
+~pull data
+
+=== Probability and Statistics | | 5 | aiml
+~def Mean and median, Bayes, normal distribution and p-value, explained simply.
+~pull stats
+
+=== Tell me about yourself | | 6 | hr
+~def Not your life story. **Present → past → future**, in about one minute.
+~flow Build yours
+Present :: Name, degree, college, year.
+Past :: One or two things you built, with one result.
+Strength :: Something the job needs.
+Future :: Why this role.
+~p Example, to change into your words
+“I'm Asha Rao, a final-year computer science student in Pune. I enjoy building complete applications. My favourite project compares product ingredients and suggests cheaper options. I also worked with three classmates on a library system. I'm now looking for a role where I can write backend code and keep learning.”
+~table Small corrections
+Often said | Better
+Myself Asha | I'm Asha
+I am having three projects | I have three projects
+I am passionate about coding | Show it: “I built…”
+~list Practise
+Write yours in My notes below, then say it aloud five times
+Don't memorise each word. Remember the four parts
+~iq
+Tell me about yourself. :: Present, past, strength, future. One minute, one project with a number, then stop.
+
+=== Strengths and weaknesses | | 5 | hr
+~def A strength needs **proof**. A weakness needs **what you are doing about it**.
+~table Weak and strong answers
+Weak | Strong
+I'm a hard worker | I find problems step by step. When my site's search failed, I checked the Network tab and found it was calling localhost
+My weakness is perfectionism | I had less practice in solving coding questions. So I now solve problems every day and note the pattern
+~list Choose well
+Pick a real weakness that isn't the main skill of the job
+Give one action with a routine
+Use an example that really happened to you
+~iq
+What is your strength? :: One strength, one true example, one line on how it helps in this job.
+What is your weakness? :: One real one, what you changed, and the progress so far.
+
+=== Why should we hire you? | | 4 | hr
+~def Match **what they need** with **what you have shown**.
+~flow Three sentences
+You need… :: From the job description.
+I have… :: One proof.
+I'll bring… :: How you will work and learn.
+~p Example
+“You need someone who can write Python and work with databases. I have built two applications with FastAPI and I practise SQL daily. I learn quickly, and I'm honest about what I don't know yet, so I improve fast.”
+~list Avoid
+“I need this job”
+Comparing yourself with other candidates
+~iq
+Why should we hire you? :: Two needs from the job description, one proof for each, and one line on how you work.
+
+=== Why this company? | | 4 | hr
+~def One **specific** fact about them, connected with something true about you.
+~list Ten minutes of research
+What do they sell, and to whom?
+One recent update from their website
+What will a fresher do there?
+~flow Build the answer
+A fact :: What they do.
+Why it matters to you :: Honest link.
+What you'll learn or give :: Close.
+~table Same idea, two levels
+General | Specific
+You are a big company with good growth | You train freshers in full-stack work for clients, and I want to move from college projects to real ones
+~iq
+Why do you want to join us? :: One fact from their site, one link with your own work, one line about the role. Never use the same answer for every company.
+
+=== Why this role? | | 3 | hr
+~def Show that you know **what the job is** and that you enjoy that kind of work.
+~flow Build the answer
+What the role does :: In your words.
+Where you did something like it :: A project or task.
+What you enjoy in it :: True.
+~p Example for a backend role
+“This role is about APIs and data. In my project, I enjoyed the part between the search box and the result the most: checking the input, finding matches and returning a clear response.”
+~iq
+Why this role and not data science? :: Say what attracts you in this one. Don't say “I couldn't get the other one”.
+
+=== Teamwork | | 5 | hr
+~def Use **STAR**: Situation, Task, Action, Result.
+~flow STAR
+Situation :: Final-year project with four people.
+Task :: What was your job?
+Action :: What did **you** do?
+Result :: What changed? What did you learn?
+~p Prepare your own story
+Think about one team project: how you divided modules, one disagreement, one time you helped someone or got help. Write it in My notes. Use real events only, because they will ask details.
+~iq
+Tell me about a conflict in your team. :: A small, real one. Explain both sides fairly, what you did to solve it, and how it ended. Don't blame.
+Do you like working alone or in a team? :: Both, with an example: alone to understand a problem, together to divide and review.
+
+=== Handling pressure | | 4 | hr
+~def Show a **method**, not only “I stay calm”.
+~flow A method
+List everything :: Write it down.
+Sort by deadline and impact :: What really matters today?
+Do one thing :: Finish, then the next.
+Tell people early :: If something will be late.
+~iq
+How do you handle pressure? :: I list the work, sort it by deadline and importance, and start with one task. For example… (add a real time, such as exams and a project deadline in the same week).
+What do you do when you don't know an answer in an interview? :: I say it honestly and tell how I would find it: “I haven't used this. I would start with the documentation and a small test.”
+
+=== Career goals | | 3 | hr
+~def A direction, not a fantasy. Show that you want to **grow in this work**.
+~flow Two time frames
+First 1 to 2 years :: Become a reliable developer. Learn the product and good practices.
+3 to 5 years :: Own a module, guide juniors, go deeper in backend or ML.
+~iq
+Where do you see yourself in five years? :: First a strong base, then more responsibility in the same area. Connect it with what the company does.
+Do you plan higher studies? :: Be honest and clear. If you have no plan now, say that you want to work and learn on the job first.
+
+=== Beginner | | 25 | coding
+~def Write each solution yourself first. Open the hint only after ten minutes.
+~prob Reverse a number
+Given n = 1234, print 4321. Don't use strings.
+---
+Take the last digit with % 10, remove it with // 10, and build the answer with rev * 10 + digit.
+---
+def reverse(n):
+    rev = 0
+    while n > 0:
+        rev = rev * 10 + n % 10
+        n //= 10
+    return rev
+print(reverse(1234))      # O(number of digits)
+~prob Prime check
+Return True if n is prime. Make it faster than checking every number up to n.
+---
+If n has a divisor bigger than √n, it also has one smaller than √n. So stop at √n.
+---
+def is_prime(n):
+    if n < 2: return False
+    d = 2
+    while d * d <= n:
+        if n % d == 0: return False
+        d += 1
+    return True
+print([x for x in range(20) if is_prime(x)])   # O(sqrt n)
+~prob Count characters
+Count how many times each letter comes in "banana", in the order of first appearance.
+---
+Use a dictionary with get(ch, 0) + 1.
+---
+def count(s):
+    d = {}
+    for ch in s:
+        d[ch] = d.get(ch, 0) + 1
+    return d
+print(count("banana"))    # O(n)
+~prob Second largest
+Find the second largest different number in [5, 9, 9, 3]. Don't sort.
+---
+Keep two variables. Be careful with equal numbers.
+---
+def second(a):
+    first = sec = float("-inf")
+    for x in a:
+        if x > first:
+            first, sec = x, first
+        elif first > x > sec:
+            sec = x
+    return sec if sec != float("-inf") else None
+print(second([5, 9, 9, 3]))   # O(n)
+~prob Armstrong number
+153 = 1³ + 5³ + 3³. Check if a number is an Armstrong number.
+---
+The power is the number of digits.
+---
+def armstrong(n):
+    digits = [int(c) for c in str(n)]
+    return n == sum(d ** len(digits) for d in digits)
+print([n for n in range(100, 1000) if armstrong(n)])
+~prob Fibonacci
+Print the first 8 Fibonacci numbers.
+---
+Keep only the last two numbers: a, b = b, a + b.
+---
+a, b = 0, 1
+for _ in range(8):
+    print(a, end=" ")
+    a, b = b, a + b
+
+=== Intermediate | | 35 | coding
+~def Pattern questions. Say the pattern's name before you code.
+~prob Two Sum
+Return the positions of two numbers that add up to the target. nums = [2, 7, 11, 15], target = 9 → [0, 1].
+---
+For each number, you know exactly which partner you need. Remember the numbers you have seen in a dictionary.
+---
+def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i
+print(two_sum([2, 7, 11, 15], 9))   # O(n) time, O(n) space
+~prob Maximum subarray (Kadane)
+Find the largest sum of a continuous part of [-2, 1, -3, 4, -1, 2, 1, -5, 4].
+---
+At each number: is it better to continue the old sum or start fresh here?
+---
+def max_sub(a):
+    cur = best = a[0]
+    for x in a[1:]:
+        cur = max(x, cur + x)
+        best = max(best, cur)
+    return best
+print(max_sub([-2, 1, -3, 4, -1, 2, 1, -5, 4]))   # 6, from [4, -1, 2, 1]
+~prob Move zeros to the end
+[0, 1, 0, 3, 12] → [1, 3, 12, 0, 0]. Keep the order and don't make a new list.
+---
+Use one pointer for the place of the next non-zero number.
+---
+def move(a):
+    j = 0
+    for i in range(len(a)):
+        if a[i] != 0:
+            a[i], a[j] = a[j], a[i]
+            j += 1
+    return a
+print(move([0, 1, 0, 3, 12]))   # O(n), O(1) space
+~prob Valid brackets
+Is "{[()]}" balanced? And "([)]"?
+---
+Use a stack. Each closing bracket must match the newest opening one.
+---
+def valid(s):
+    pairs, st = {")": "(", "]": "[", "}": "{"}, []
+    for c in s:
+        if c in "([{": st.append(c)
+        elif not st or st.pop() != pairs[c]: return False
+    return not st
+print(valid("{[()]}"), valid("([)]"))
+~prob Majority element
+Find the element that comes more than n/2 times in [2, 2, 1, 1, 2]. Try O(1) space.
+---
+Boyer-Moore voting: a different number cancels one vote.
+---
+def majority(a):
+    cand, votes = None, 0
+    for x in a:
+        if votes == 0: cand = x
+        votes += 1 if x == cand else -1
+    return cand
+print(majority([2, 2, 1, 1, 2]))
+~prob Merge two sorted lists
+[1, 4, 6] and [2, 3, 7] → [1, 2, 3, 4, 6, 7]. Don't use sort.
+---
+Two pointers. Take the smaller front item each time.
+---
+def merge(a, b):
+    i = j = 0; out = []
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]: out.append(a[i]); i += 1
+        else: out.append(b[j]); j += 1
+    return out + a[i:] + b[j:]
+print(merge([1, 4, 6], [2, 3, 7]))   # O(n + m)
+
+=== Advanced | | 45 | coding
+~def Take these after the first two sets feel easy.
+~prob Longest substring without repeating characters
+For "abcabcbb" the answer is 3 ("abc").
+---
+Sliding window. Remember the last position of each letter, and jump the start past a repeat.
+---
+def longest(s):
+    seen, start, best = {}, 0, 0
+    for i, ch in enumerate(s):
+        if seen.get(ch, -1) >= start:
+            start = seen[ch] + 1
+        seen[ch] = i
+        best = max(best, i - start + 1)
+    return best
+print(longest("abcabcbb"))   # O(n)
+~prob Product of array except self
+[1, 2, 3, 4] → [24, 12, 8, 6]. Don't use division.
+---
+Answer = product of everything on the left × product of everything on the right.
+---
+def product(a):
+    out, left = [1] * len(a), 1
+    for i in range(len(a)):
+        out[i] = left; left *= a[i]
+    right = 1
+    for i in range(len(a) - 1, -1, -1):
+        out[i] *= right; right *= a[i]
+    return out
+print(product([1, 2, 3, 4]))   # O(n)
+~prob Number of islands
+Count groups of 1s connected up, down, left or right in a grid.
+---
+When you find a 1, use DFS to turn its full island into 0. Count how many times you start.
+---
+def islands(g):
+    def sink(r, c):
+        if 0 <= r < len(g) and 0 <= c < len(g[0]) and g[r][c]:
+            g[r][c] = 0
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)): sink(r + a, c + b)
+    n = 0
+    for r in range(len(g)):
+        for c in range(len(g[0])):
+            if g[r][c]: n += 1; sink(r, c)
+    return n
+print(islands([[1, 1, 0], [0, 0, 0], [0, 1, 1]]))   # O(rows * cols)
+~prob Coin change
+Coins 1, 2, 5. What is the smallest number of coins for 11?
+---
+Dynamic programming: best[x] = 1 + the smallest best[x − coin].
+---
+def coins(cs, total):
+    best = [0] + [float("inf")] * total
+    for x in range(1, total + 1):
+        best[x] = 1 + min((best[x - c] for c in cs if c <= x), default=float("inf"))
+    return best[total] if best[total] != float("inf") else -1
+print(coins([1, 2, 5], 11))   # 3: 5 + 5 + 1
+~prob Climbing stairs
+You can climb 1 or 2 steps. In how many ways can you reach step 5?
+---
+Ways(n) = Ways(n − 1) + Ways(n − 2). It is Fibonacci.
+---
+def climb(n):
+    a, b = 1, 1
+    for _ in range(n): a, b = b, a + b
+    return a
+print(climb(5))
+
+=== Output-based questions | | 15 | coding
+~def Read slowly, write your answer on paper, then check.
+~guess Default list
+def add(x, box=[]):
+    box.append(x)
+    return box
+print(add(1))
+print(add(2))
+---
+[1]
+[1, 2]
+---
+The default list is created once, when the function is defined. Both calls use the same list.
+~guess Slicing
+s = "PYTHON"
+print(s[1:4], s[-3:], s[::-2])
+---
+YTH HON NHY
+---
+1:4 gives positions 1, 2, 3. -3: gives the last three. ::-2 goes backwards from N, taking every second letter: N, H, Y.
+~guess Nested list
+a = [[0] * 2] * 2
+a[0][0] = 1
+print(a)
+---
+[[1, 0], [1, 0]]
+---
+Both rows are the same list object. Use [[0] * 2 for _ in range(2)] for separate rows.
+~guess Loop with else
+for i in range(3):
+    if i == 5:
+        break
+else:
+    print("no break")
+print(i)
+---
+no break
+2
+---
+The loop never hit break, so else runs. i keeps its last value, 2.
+~guess Truth values
+print(bool("False"), bool(0.0), bool([0]), 1 == True)
+---
+True False True True
+---
+Any non-empty string or list is true, even "False" and [0]. True equals 1.
+~guess Changing inside a function
+def f(a, b):
+    a.append(4)
+    b = b + [4]
+x, y = [1], [1]
+f(x, y)
+print(x, y)
+---
+[1, 4] [1]
+---
+append changes the same list. b + [4] makes a new list and only the local name b points to it.
+~guess Late binding
+fs = [lambda: i for i in range(3)]
+print([f() for f in fs])
+---
+[2, 2, 2]
+---
+Each lambda looks up i when it is called. By then the loop has finished and i is 2. Fix it with lambda i=i: i.
+~guess Integer and chained comparison
+print(1 < 2 < 3, 3 > 2 > 2, 10 // 3 * 3 + 10 % 3)
+---
+True False 10
+---
+Chained comparison checks both parts. a // b * b + a % b always gives a.
+
+=== Debugging | | 15 | coding
+~def Find the bug before you look. Say what is wrong, then why, then the fix.
+~prob Average crashes
+def average(a):
+    return sum(a) / len(a)
+print(average([]))
+
+What happens and how do you fix it?
+---
+What is len([])?
+---
+# ZeroDivisionError for an empty list
+def average(a):
+    if not a:
+        return 0          # or raise ValueError, ask which one they want
+    return sum(a) / len(a)
+print(average([]), average([2, 4]))
+~prob Not all even numbers are removed
+nums = [2, 4, 6, 7]
+for n in nums:
+    if n % 2 == 0:
+        nums.remove(n)
+print(nums)
+
+It prints [4, 7]. Why?
+---
+The list becomes shorter while the loop moves forward.
+---
+# After removing 2, the items shift and 4 is skipped
+nums = [2, 4, 6, 7]
+nums = [n for n in nums if n % 2 != 0]
+print(nums)
+~prob Binary search never ends
+def search(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x: return mid
+        if a[mid] < x: lo = mid
+        else: hi = mid
+    return -1
+
+It hangs for some inputs. Why?
+---
+When lo and hi are neighbours, mid can stay the same.
+---
+def search(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x: return mid
+        if a[mid] < x: lo = mid + 1     # move past mid
+        else: hi = mid - 1
+    return -1
+print(search([1, 3, 5], 5), search([1, 3, 5], 4))
+~prob Total keeps growing
+class Cart:
+    items = []
+    def add(self, x): self.items.append(x)
+a, b = Cart(), Cart()
+a.add("shoe")
+print(b.items)
+
+b shows a shoe. Why?
+---
+Is items on the object or on the class?
+---
+# items was a class attribute, shared by every cart
+class Cart:
+    def __init__(self): self.items = []
+    def add(self, x): self.items.append(x)
+a, b = Cart(), Cart()
+a.add("shoe")
+print(b.items)
+

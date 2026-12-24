@@ -1,0 +1,1300 @@
+=== Introduction to Databases | B | 10
+~def A database is an **organised collection of data** that a computer can store, search and update quickly. The software that manages it is a **DBMS**.
+~why A business stores companies, contacts and transactions. In a plain file, two people editing together could destroy the data. A database prevents that.
+~detail
+Data is raw facts: “Asha, 82”. **Information** is data with meaning: “Asha scored 82 in SQL”.
+A **DBMS** (like SQLite, MySQL, PostgreSQL) sits between your program and the stored data. It handles searching, rules, security, many users and recovery after a crash.
+You talk to a relational database using **SQL**, Structured Query Language. You say **what** you want, and the DBMS decides **how** to get it.
+~how
+App sends a query :: For example: SELECT name FROM contacts.
+Parser checks it :: Is the SQL valid? Do these tables exist?
+Optimizer plans it :: It picks the cheapest way, maybe using an index.
+Storage engine reads data :: Rows come from memory or disk.
+Rows go back :: The backend turns them into JSON.
+~world A library with a librarian. You don't search the shelves. You ask for a book, and the librarian knows the system.
+~code sql
+CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, marks INTEGER);
+INSERT INTO students VALUES (1, 'Asha', 82), (2, 'Ravi', 67);
+SELECT name FROM students WHERE marks > 70;
+~out
+Asha
+~pro
+Fast search in large data
+Many users can work safely together
+Rules keep the data correct
+~con
+Needs design and maintenance
+Overkill for a few small lists
+~table
+Point | File system | DBMS
+Duplicate data | Common | Controlled
+Searching | Write code yourself | One query
+Many users | Risky | Handled
+Crash recovery | Manual | Built in
+~iq
+What is the difference between data and information? :: Data is raw facts. Information is processed data that has meaning and helps a decision.
+Why use a DBMS instead of files? :: Less duplication, easy queries, rules on data, safe access for many users, security and recovery.
+~mis
+Calling SQL a database. SQL is the language, MySQL is a DBMS
+Saying “database” and “DBMS” are the same thing
+~try
+Name three places in your day where a database is working. :: UPI history, train booking, Instagram feed.
+~rev
+Database is data, DBMS is software, SQL is language
+SQL says what, the DBMS decides how
+Big gains: speed, rules, many users, recovery
+~quiz
+Which of these is a DBMS? :: PostgreSQL :: SQL :: Excel formula :: JSON :: SQL is the language. PostgreSQL is the software.
+Who decides how to fetch the rows? :: The query optimizer :: The user :: The browser :: The table :: You only describe what you want.
+
+=== DBMS vs RDBMS | B | 8
+~def A **DBMS** is any software that manages data. An **RDBMS** is a DBMS that stores data in **related tables**.
+~why It is a common opening question in DBMS rounds. Answer it in two lines and move on confidently.
+~detail
+Every RDBMS is a DBMS, but not every DBMS is an RDBMS. MongoDB is a DBMS that stores documents, not tables.
+RDBMS ideas come from **E. F. Codd's relational model** (1970): data in tables, rows identified by keys, tables linked by keys.
+An RDBMS usually gives you constraints, joins and **ACID** transactions.
+~how
+Customers table :: Each customer has a customer_id.
+Orders table :: Each order stores the customer_id it belongs to.
+JOIN :: The matching ids connect the two tables.
+~world A DBMS is any cupboard for files. An RDBMS is a cupboard where every file has a number, and files refer to each other by number.
+~code sql
+-- The relation is the shared customer_id
+SELECT c.name, o.amount
+FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id;
+~pro
+RDBMS keeps related data consistent
+One standard language, SQL
+~con
+Fixed structure is harder to change
+Joins across huge tables need care
+~table
+Point | DBMS (general) | RDBMS
+Storage | Any form | Tables
+Relations | May not support | Through keys
+Examples | MongoDB, file-based systems | MySQL, PostgreSQL, SQLite, Oracle
+Normalisation | Not required | Commonly used
+~iq
+What is the difference between DBMS and RDBMS? :: A DBMS manages data in any form. An RDBMS stores it in tables connected by keys and supports constraints and joins. MySQL is an RDBMS.
+Is SQLite an RDBMS? :: Yes. It is a small relational database stored in one file, with no separate server.
+Is MongoDB an RDBMS? :: No. It is a document database, a NoSQL DBMS.
+~mis
+Saying a DBMS cannot handle many users. Many can
+Saying MongoDB is not a DBMS
+~try
+Sort these into RDBMS and not: Redis, MySQL, SQLite, MongoDB. :: RDBMS: MySQL and SQLite. Not: Redis (key-value) and MongoDB (documents).
+~rev
+RDBMS is DBMS plus related tables
+SQLite, MySQL, PostgreSQL are RDBMS
+MongoDB is a non-relational DBMS
+~quiz
+Which one is not an RDBMS? :: MongoDB :: MySQL :: SQLite :: PostgreSQL :: MongoDB stores documents.
+How are tables connected in an RDBMS? :: By keys :: By file names :: By row order :: By column colour :: A foreign key points to a primary key.
+
+=== Tables, Rows and Columns | B | 10
+~def A **table** stores one kind of thing. Each **row** is one record, and each **column** is one property of it.
+~why Good tables make every later query easy. Bad tables make even simple questions painful.
+~detail
+Formal names appear in exams: table is a **relation**, row is a **tuple**, column is an **attribute**. The number of rows is **cardinality**, and the number of columns is **degree**.
+Each column has a **data type**: INTEGER, DECIMAL, VARCHAR, DATE and so on. Use DECIMAL for money, not FLOAT, because FLOAT makes tiny rounding errors.
+**NULL** means unknown or missing. It is not zero and not an empty string. Check with `IS NULL`, never `= NULL`.
+~how
+Pick one thing :: One table per thing, for example contacts.
+List its properties :: name, email, phone become columns.
+Choose types :: Text, number, date, money.
+Pick the key :: Which column identifies a row?
+~world An attendance register: the page is the table, each student is a row, and roll number, name and date are columns.
+~code sql
+CREATE TABLE contacts (
+  contact_id  INTEGER PRIMARY KEY,
+  full_name   VARCHAR(80) NOT NULL,
+  email       VARCHAR(120),
+  created_on  DATE
+);
+INSERT INTO contacts VALUES (1, 'Asha Rao', NULL, '2026-12-01');
+SELECT full_name FROM contacts WHERE email IS NULL;
+~out
+Asha Rao
+~pro
+Clear structure that everyone understands
+Types stop wrong data early
+~con
+Changing the structure of a big table takes care
+Very irregular data doesn't fit well
+~table
+Everyday word | Formal word | Count is called
+Table | Relation | -
+Row | Tuple | Cardinality
+Column | Attribute | Degree
+Allowed values | Domain | -
+~iq
+What is the difference between degree and cardinality? :: Degree is the number of columns. Cardinality is the number of rows.
+What is NULL? :: An unknown or missing value. NULL = NULL is not true, so we use IS NULL.
+What is the difference between CHAR and VARCHAR? :: CHAR has a fixed length and pads with spaces. VARCHAR stores only what you need, up to a limit.
+~mis
+Writing `WHERE email = NULL`, which returns nothing
+Storing money as FLOAT
+Putting three phone numbers in one column
+~try
+Design columns for a products table. :: product_id, name, brand, category, origin, price_inr. Ingredients are many per product, so they belong in a separate table.
+~rev
+Row is a record, column is a property
+Degree is columns, cardinality is rows
+NULL needs IS NULL
+~quiz
+A table has 5 columns and 200 rows. Its degree is :: 5 :: 200 :: 1000 :: 205 :: Degree counts columns.
+Which finds rows with no email? :: WHERE email IS NULL :: WHERE email = NULL :: WHERE email = 0 :: WHERE NOT email = '' :: Comparing with = NULL is never true.
+
+=== Primary Keys | B | 8
+~def A primary key is a column (or a set of columns) that **uniquely identifies** each row. It can't repeat and can't be NULL.
+~why Two students can be called Priya Sharma. Without a unique id, you may update the wrong person.
+~detail
+A table has only **one** primary key, though it can be made of several columns.
+The database normally creates a **unique index** on it, so searching by id is fast.
+A **surrogate key** is an artificial id, like 1, 2, 3. A **natural key** has real meaning, like an ISBN. Teams often prefer surrogate keys because real-world values can change.
+~how
+INSERT id = 7 :: The database checks the key's index.
+Already exists? :: Reject the row with an error.
+New? :: Store the row and add 7 to the index.
+Search id = 7 later :: The index leads straight to the row.
+~world Your college roll number. Names repeat, but roll numbers don't.
+~code sql
+CREATE TABLE companies (
+  company_id INTEGER PRIMARY KEY,
+  name       VARCHAR(100) NOT NULL
+);
+INSERT INTO companies VALUES (1, 'Zoho');
+INSERT INTO companies VALUES (1, 'Google');  -- fails: duplicate key
+~pro
+Every row can be found exactly
+Gives other tables something to point to
+~con
+A badly chosen natural key is hard to change later
+~table
+Point | Primary key | Unique key
+How many per table | One | Many
+NULL allowed | No | Usually yes
+Main use | Identify the row | Stop duplicates in other columns
+~iq
+What is the difference between a primary key and a unique key? :: Both stop duplicates. A table has one primary key and it can't be NULL. It can have many unique keys, and those usually allow NULL.
+Can a primary key have two columns? :: Yes, that is a composite primary key. Together the values must be unique.
+Why not use email as the primary key? :: People change their email, and every table that refers to it would need an update. A surrogate id never changes.
+~mis
+Saying a table can have two primary keys. It can have one key with two columns
+Using a name as the key
+~try
+What is a good key for an attendance table with one row per student per day? :: (student_id, date) together, or a surrogate id plus a unique rule on that pair.
+~rev
+Unique and not NULL
+Only one per table
+Surrogate ids are safest
+~quiz
+How many primary keys can a table have? :: One :: Two :: As many as columns :: Zero or two :: One key, which may cover several columns.
+Which is true for a primary key? :: It cannot be NULL :: It can repeat :: It must be a number :: It must be text :: Unique plus not null.
+
+=== Foreign Keys | B | 10
+~def A foreign key is a column that **points to the primary key of another table**. It connects the two.
+~why It stops orphan data, like an order for a customer who doesn't exist.
+~detail
+The table with the primary key is the **parent**. The table with the foreign key is the **child**.
+The rule it enforces is **referential integrity**: every foreign key value must exist in the parent, or be NULL.
+You decide what happens when a parent is deleted: **RESTRICT** blocks it, **CASCADE** deletes the children too, and **SET NULL** empties the link.
+In SQLite, foreign keys are normally checked only after `PRAGMA foreign_keys = ON`.
+~how
+Insert into support_cases :: with customer_id = 99.
+Check the parent :: Is there a customer 99?
+No → reject :: You get a foreign key error.
+Yes → save :: The link is guaranteed to be valid.
+~world A library entry has your roll number. If the college has no such student, the librarian won't issue the book.
+~code sql
+CREATE TABLE customers (
+  customer_id INTEGER PRIMARY KEY,
+  company_id  INTEGER REFERENCES companies(company_id)
+);
+CREATE TABLE support_cases (
+  case_id     INTEGER PRIMARY KEY,
+  title       VARCHAR(120),
+  customer_id INTEGER NOT NULL,
+  FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+    ON DELETE RESTRICT
+);
+~pro
+Keeps related tables consistent
+Documents how tables connect
+~con
+Small extra check on insert and delete
+CASCADE can delete more than you expected
+~table
+Point | Primary key | Foreign key
+Job | Identifies a row | Links to another table
+Can repeat | No | Yes
+Can be NULL | No | Yes, unless NOT NULL
+Per table | One | Many
+~iq
+What is a foreign key? :: A column whose values must match a primary (or unique) key in another table. It keeps the relationship valid.
+Can a foreign key be NULL or repeated? :: Yes to both. Many orders can belong to one customer, and NULL means no link yet.
+~mis
+Saying a foreign key must be unique
+Using ON DELETE CASCADE without thinking about what disappears
+~try
+A company is deleted but its contacts must stay. Which option do you use? :: `ON DELETE SET NULL`, and the column must allow NULL.
+~rev
+Child points to parent
+Referential integrity: no orphans
+RESTRICT, CASCADE, SET NULL
+~quiz
+Which rule stops an order for a customer who doesn't exist? :: Referential integrity :: Normalisation :: Atomicity :: Indexing :: The foreign key must exist in the parent table.
+ON DELETE CASCADE does what? :: Deletes the child rows too :: Blocks the delete :: Sets the link to NULL :: Copies the rows :: The delete flows from parent to child.
+
+=== Candidate and Composite Keys | B | 10
+~def A **candidate key** is any smallest set of columns that could identify a row. A **composite key** is a key made of two or more columns.
+~why “Explain all types of keys” is a very common question. One example table answers all of them.
+~detail
+Take a students table: roll_no, email, name.
+**Super key:** any set that is unique, even with extra columns: (roll_no), (email), (roll_no, name).
+**Candidate key:** a super key with nothing extra: (roll_no) and (email).
+**Primary key:** the candidate you choose: roll_no.
+**Alternate key:** the candidates you didn't choose: email.
+**Composite key:** more than one column together, such as (order_id, product_id).
+~how
+All super keys :: Everything that is unique.
+Remove extra columns :: What stays are candidate keys.
+Choose one :: That is the primary key.
+The others :: Those are alternate keys.
+~world Many students could be class representative (candidates). One is chosen (primary). The others are alternates.
+~code sql
+CREATE TABLE order_items (
+  order_id   INTEGER,
+  product_id INTEGER,
+  quantity   INTEGER NOT NULL,
+  PRIMARY KEY (order_id, product_id)   -- composite key
+);
+~pro
+A composite key stops the same pair twice without an extra column
+~con
+Other tables must copy every column of the key to point to it
+~table
+Key | Meaning | Example
+Super | Unique, may have extras | (roll_no, name)
+Candidate | Unique and minimal | (roll_no), (email)
+Primary | The chosen candidate | roll_no
+Alternate | Candidate not chosen | email
+Composite | Two or more columns | (order_id, product_id)
+Foreign | Points to another table | customer_id
+~iq
+What is the difference between a super key and a candidate key? :: A super key is unique but may contain unnecessary columns. A candidate key is minimal: remove any column and it stops being unique.
+When do you use a composite key? :: When no single column is unique. In order_items, an order has many products and a product is in many orders, but each pair appears once.
+~mis
+Calling (roll_no, name) a candidate key. It has an extra column
+Thinking composite and candidate are opposites. A key can be both
+~try
+Find the candidate key of (seat_no, show_time, movie, customer) for one cinema screen. :: (seat_no, show_time), because one seat in one show is sold once.
+~rev
+Candidate is unique and minimal
+Primary is chosen, alternates are left
+Composite is more than one column
+~quiz
+Every candidate key is also a :: Super key :: Foreign key :: Composite key :: Alternate key :: Candidate keys are minimal super keys.
+order_items needs one row per order and product. The best key is :: (order_id, product_id) :: order_id :: product_id :: quantity :: Only the pair is unique.
+
+=== Constraints | B | 8
+~def Constraints are **rules on columns** that the database checks on every insert and update.
+~why Your app may have a bug, or someone may edit data directly. Constraints are the last line of defence.
+~detail
+**NOT NULL**: a value is required. **UNIQUE**: no repeats. **PRIMARY KEY**: both. **FOREIGN KEY**: must exist in the parent. **CHECK**: must satisfy a condition. **DEFAULT**: used when you give no value.
+Validate in both places: Pydantic in FastAPI gives friendly messages, and the constraint gives a guarantee.
+~how
+INSERT arrives :: price = −50.
+Check each rule :: NOT NULL is fine, CHECK (price >= 0) fails.
+Reject the row :: Nothing is saved and an error goes back.
+~world An exam form that won't submit without your photo, with a wrong date, or twice for one roll number.
+~code sql
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  sku        VARCHAR(20) UNIQUE,
+  name       VARCHAR(100) NOT NULL,
+  price      DECIMAL(10,2) CHECK (price >= 0),
+  status     VARCHAR(10) DEFAULT 'active'
+);
+INSERT INTO products (product_id, sku, name, price)
+VALUES (1, 'S1', 'Serum', 599);
+SELECT name, status FROM products;
+~out
+Serum | active
+~pro
+Bad data never gets in
+Rules live in one place
+~con
+Adding a rule to a large table can be slow
+~table
+Constraint | Stops
+NOT NULL | Missing values
+UNIQUE | Repeated values
+CHECK | Values outside a rule
+FOREIGN KEY | Links to nothing
+~iq
+What is the difference between UNIQUE and PRIMARY KEY? :: Both stop duplicates. PRIMARY KEY also forbids NULL, and there is one per table.
+Should validation be in the app or the database? :: Both. The app gives quick, friendly errors. The database guarantees the rule even if another program writes data.
+~mis
+Relying only on frontend validation
+Thinking CHECK rejects NULL. A NULL result passes, so add NOT NULL
+~try
+Add a rule that marks must be from 0 to 100. :: `marks INTEGER NOT NULL CHECK (marks BETWEEN 0 AND 100)`
+~rev
+NOT NULL, UNIQUE, PRIMARY, FOREIGN, CHECK, DEFAULT
+The database is the last line of defence
+~quiz
+Which constraint blocks a negative price? :: CHECK :: DEFAULT :: UNIQUE :: NOT NULL :: CHECK (price >= 0).
+You insert a row without a status and status has DEFAULT 'active'. You get :: active :: NULL :: An error :: An empty string :: The default fills in.
+
+=== Relationships | B | 8
+~def A relationship describes **how many** rows of one table connect to rows of another: one-to-one, one-to-many, or many-to-many.
+~why It tells you where to put the foreign key. This is the heart of database design.
+~detail
+**One-to-many (1:N):** one company, many contacts. Put the foreign key on the **many** side.
+**One-to-one (1:1):** one user, one profile. Put a **UNIQUE** foreign key on either side.
+**Many-to-many (M:N):** a product is in many opportunities, and an opportunity has many products. You need a **junction table** with two foreign keys.
+A table like `opportunity_products` is a junction table.
+~fig er
+Company to contact and contact to activity are both one-to-many. The foreign key sits on the “many” side.
+~how
+Ask both ways :: Can one A have many Bs? Can one B have many As?
+Yes, No :: One-to-many. Key goes on the many side.
+Yes, Yes :: Many-to-many. Make a junction table.
+No, No :: One-to-one. Use a unique foreign key.
+~world One mother, many children (1:N). One person, one passport (1:1). Students and courses (M:N).
+~code sql
+CREATE TABLE opportunity_products (
+  opportunity_id INTEGER REFERENCES opportunities(opportunity_id),
+  product_id     INTEGER REFERENCES products(product_id),
+  quantity       INTEGER,
+  PRIMARY KEY (opportunity_id, product_id)
+);
+~pro
+Each fact is stored once and linked
+~con
+Many-to-many needs an extra table and two joins
+~table
+Type | Example | How to build it
+1:1 | User and profile | Unique foreign key
+1:N | Company and contacts | Foreign key on the many side
+M:N | Opportunities and products | Junction table
+~iq
+How do you implement many-to-many? :: With a junction table that holds both foreign keys. Their pair is usually the primary key, and extra facts like quantity live there.
+Where does the foreign key go in one-to-many? :: On the many side. Each contact stores one company_id.
+~mis
+Storing a comma-separated list of ids in one column
+Putting the foreign key on the “one” side
+~try
+Design tables for students and courses, with marks. :: students, courses, and enrollments(student_id, course_id, marks).
+~rev
+1:N: key on the many side
+M:N: junction table
+Ask the question in both directions
+~quiz
+Which needs a junction table? :: Students and courses :: Country and capital :: Company and contacts :: Person and passport :: Both sides can have many.
+Company has many contacts. Where is the foreign key? :: In contacts :: In companies :: In both :: In a third table :: The many side stores the id.
+
+=== ER Diagrams | B | 10
+~def An ER (Entity-Relationship) diagram is a **drawing of your database plan**: the things, their properties and how they connect.
+~why You draw it before writing SQL. In a project interview, drawing it on paper shows you understand your own data.
+~detail
+**Entity** (rectangle): a thing, such as Customer. **Attribute** (oval): a property. **Relationship** (diamond): an action, such as places.
+The key attribute is underlined. A **weak entity** (double rectangle) can't exist without its parent, like an order item without an order.
+Teams often use **crow's foot** notation: boxes with lines, where the three-toed end means “many”.
+~fig er
+~how
+Find the nouns :: Company, contact, activity become entities.
+Add attributes :: And mark the key of each.
+Find the verbs :: Company has contacts. That is a relationship.
+Add cardinality :: One or many on each end.
+Turn into tables :: Entities become tables, M:N becomes a junction table.
+~world An architect's floor plan before the building starts.
+~code sql
+-- “Company has many contacts” from the diagram becomes:
+CREATE TABLE company (company_id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE contact (
+  contact_id INTEGER PRIMARY KEY,
+  company_id INTEGER REFERENCES company(company_id)
+);
+~pro
+Finds design mistakes before coding
+Easy to explain to non-technical people
+~con
+Gets crowded for very large systems
+~table
+Symbol (Chen style) | Meaning
+Rectangle | Entity
+Oval | Attribute
+Diamond | Relationship
+Double rectangle | Weak entity
+Double oval | Multivalued attribute
+Dashed oval | Derived attribute, such as age
+~iq
+What is a weak entity? :: An entity that has no full key of its own and depends on a parent. An order item is identified by the order plus an item number.
+What is a derived attribute? :: One that can be calculated, such as age from date of birth. We usually don't store it.
+How do you convert an ER diagram to tables? :: Each entity becomes a table, 1:N becomes a foreign key on the many side, M:N becomes a junction table, and multivalued attributes get their own table.
+~mis
+Forgetting to mark one or many
+Making an attribute into an entity without need
+~try
+Draw an ER diagram for a shoe shop with customers, orders and shoes. :: Customer 1:N Order, Order M:N Shoe through OrderItem(quantity, price).
+~rev
+Rectangle, oval, diamond
+Weak entity depends on a parent
+M:N becomes a new table
+~quiz
+In Chen notation, a diamond shows :: A relationship :: An entity :: An attribute :: A key :: Rectangles are entities and ovals are attributes.
+Age, calculated from date of birth, is :: A derived attribute :: A key attribute :: A multivalued attribute :: A weak entity :: It can always be computed.
+
+=== Normalization | I | 18
+~def Normalization means **splitting tables** so that each fact is stored **only once**.
+~why If a customer's city is written in 50 orders, changing it means 50 updates. Miss one, and your data disagrees with itself.
+~detail
+Repeated data causes three **anomalies**. **Update:** you change one copy and forget another. **Insert:** you can't add a course until a student joins. **Delete:** you remove the last student and lose the course too.
+**1NF:** each cell has one value, and each row is unique.
+**2NF:** 1NF, plus every non-key column depends on the **whole** key. This matters only for composite keys.
+**3NF:** 2NF, plus no non-key column depends on **another non-key** column.
+**BCNF:** a stricter 3NF. For every non-trivial dependency X → Y, X must be a super key.
+Memory line: every column depends on **the key, the whole key, and nothing but the key**.
+~how
+Raw table :: order 1, Asha, Nagpur, "Serum, Toner".
+1NF :: One product per row. No lists inside cells.
+2NF :: product_name depends only on product_id, so move it to a products table.
+3NF :: city depends on the customer, not on the order, so move it to customers.
+Result :: customers, products, orders and order_items. Each fact lives once.
+~world Saving a friend's number once in Contacts, not writing it again in every message.
+~code sql
+-- Before: everything repeats
+-- orders(order_id, customer, city, product, price, qty)
+
+-- After 3NF
+CREATE TABLE customers  (customer_id INTEGER PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE products   (product_id INTEGER PRIMARY KEY, name TEXT, price DECIMAL(10,2));
+CREATE TABLE orders     (order_id INTEGER PRIMARY KEY,
+                         customer_id INTEGER REFERENCES customers(customer_id));
+CREATE TABLE order_items(order_id INTEGER, product_id INTEGER, qty INTEGER,
+                         PRIMARY KEY (order_id, product_id));
+~pro
+Less duplicate data
+Updates happen in one place
+~con
+More tables, so more joins
+Reports can get slower
+~table
+Form | Rule | Removes
+1NF | One value per cell | Lists in cells
+2NF | Depends on the whole key | Partial dependency
+3NF | Depends only on the key | Transitive dependency
+BCNF | Every determinant is a super key | Rare leftover cases
+~iq
+Explain normalization with an example. :: Take an orders table with customer city repeated in each row. I move customers to their own table and keep only customer_id in orders. Now the city is stored once.
+What is the difference between 2NF and 3NF? :: 2NF removes partial dependency, where a column depends on part of a composite key. 3NF removes transitive dependency, where a non-key column depends on another non-key column.
+What is denormalization? :: Adding some duplication on purpose to make reads faster, for example in reporting tables.
+~mis
+Checking 2NF on a table with a single-column key. It passes automatically
+Thinking more normal forms are always better
+~try
+student(roll, name, dept_id, dept_name) with key roll. Which form fails? :: 3NF, because dept_name depends on dept_id. Move departments to its own table.
+~rev
+1NF: one value per cell
+2NF: whole key
+3NF: nothing but the key
+Anomalies: insert, update, delete
+~quiz
+A cell holds "Serum, Toner". Which form is broken? :: 1NF :: 2NF :: 3NF :: BCNF :: Each cell must hold one value.
+In orders, city depends on customer_id, which isn't the key. This is a :: Transitive dependency :: Partial dependency :: Multivalued key :: Foreign key error :: 3NF removes it.
+Denormalization is done mainly to :: Speed up reads :: Save disk space :: Remove duplicates :: Add security :: It trades duplication for fewer joins.
+
+=== SQL Command Categories | B | 8
+~def SQL commands are grouped by job: **DDL** for structure, **DML** for data, **DQL** for reading, **DCL** for permissions and **TCL** for transactions.
+~why “Is TRUNCATE DDL or DML?” is a classic question. This one table covers it.
+~detail
+**DDL** (Data Definition): CREATE, ALTER, DROP, TRUNCATE.
+**DML** (Data Manipulation): INSERT, UPDATE, DELETE.
+**DQL** (Data Query): SELECT.
+**DCL** (Data Control): GRANT, REVOKE.
+**TCL** (Transaction Control): COMMIT, ROLLBACK, SAVEPOINT.
+In MySQL and Oracle, DDL commits automatically. PostgreSQL can roll back most DDL, so say “it depends on the database”.
+~how
+CREATE TABLE :: DDL builds the structure.
+INSERT and UPDATE :: DML changes the rows.
+SELECT :: DQL reads them.
+COMMIT :: TCL makes the changes permanent.
+~world DDL builds the cupboard. DML puts clothes in. DQL looks for a shirt. DCL decides who has the key.
+~code sql
+DELETE FROM logs WHERE created_on < '2026-01-01';  -- some rows
+TRUNCATE TABLE logs;                               -- all rows, table stays
+DROP TABLE logs;                                   -- table is gone
+~table
+Point | DELETE | TRUNCATE | DROP
+Removes | Chosen rows | All rows | The whole table
+WHERE allowed | Yes | No | No
+Category | DML | DDL | DDL
+Structure stays | Yes | Yes | No
+Speed on big tables | Slower | Fast | Fast
+~iq
+What is the difference between DELETE, TRUNCATE and DROP? :: DELETE removes chosen rows and can use WHERE. TRUNCATE quickly removes all rows but keeps the table. DROP removes the table itself.
+Can DELETE be rolled back? :: Yes, inside a transaction before COMMIT. For TRUNCATE it depends: not in MySQL or Oracle, but yes in PostgreSQL and SQL Server inside a transaction.
+~mis
+Running DELETE without WHERE
+Saying TRUNCATE can never be rolled back in any database
+~try
+Add a phone column to contacts. Which category is it? :: `ALTER TABLE contacts ADD COLUMN phone VARCHAR(15);` It is DDL.
+~rev
+DDL structure, DML data, DQL read, DCL rights, TCL transactions
+DELETE rows, TRUNCATE all rows, DROP table
+~quiz
+GRANT belongs to :: DCL :: DDL :: DML :: TCL :: It controls permissions.
+Which keeps the table but removes all rows quickly? :: TRUNCATE :: DROP :: ALTER :: REVOKE :: DROP would remove the table too.
+
+=== CREATE, INSERT, UPDATE and DELETE | B | 12
+~def These four build a table and **add, change and remove rows**. The last three match the C, U and D in **CRUD**.
+~why Every business app is mostly CRUD. POST becomes INSERT, PUT becomes UPDATE, and DELETE stays DELETE.
+~detail
+Always name the columns in INSERT, so the query survives when a column is added later.
+Always write the **WHERE** first in UPDATE and DELETE. Without it, every row changes.
+A safe habit: run a SELECT with the same WHERE, check the rows, then change SELECT to DELETE.
+From code, never join user text into SQL. Use **parameters**, which stop **SQL injection**.
+~how
+POST /api/contacts :: React sends JSON.
+FastAPI validates :: Pydantic checks the fields.
+INSERT INTO contacts :: SQLAlchemy sends the SQL.
+COMMIT :: The row is saved, and the new id goes back.
+~world A contact list: add a friend, change their number, delete someone.
+~code sql
+CREATE TABLE leads (id INTEGER PRIMARY KEY, name TEXT, status TEXT DEFAULT 'New');
+INSERT INTO leads (name) VALUES ('Asha'), ('Ravi');
+UPDATE leads SET status = 'Contacted' WHERE name = 'Asha';
+DELETE FROM leads WHERE name = 'Ravi';
+SELECT * FROM leads;
+~out
+1 | Asha | Contacted
+~pro
+Simple commands cover most app work
+~con
+A missing WHERE can damage the whole table
+~table
+CRUD | SQL | HTTP
+Create | INSERT | POST
+Read | SELECT | GET
+Update | UPDATE | PUT or PATCH
+Delete | DELETE | DELETE
+~iq
+What happens if you run UPDATE without WHERE? :: Every row is updated. I first run a SELECT with the same condition and work inside a transaction so I can roll back.
+What is SQL injection and how do you stop it? :: An attacker types SQL into an input and the app runs it. Parameterised queries or an ORM keep the input as data.
+What is a soft delete? :: Marking a row with is_deleted or deleted_at instead of removing it, so you can restore it and keep history.
+~mis
+Forgetting WHERE
+Building queries with f-strings and user input
+~try
+Increase the price of all “Serum” products by 10%. :: `UPDATE products SET price = price * 1.10 WHERE category = 'Serum';`
+~rev
+Name your columns in INSERT
+SELECT first, then UPDATE or DELETE
+Parameters stop injection
+~quiz
+DELETE FROM users; does what? :: Removes every row :: Removes the table :: Gives an error :: Removes one row :: No WHERE means all rows.
+The best protection from SQL injection is :: Parameterised queries :: Longer passwords :: Using UPDATE :: Hiding the page :: The input is treated as data, never as SQL.
+
+=== SELECT Queries | B | 12
+~def SELECT **reads** data. You choose the columns, the table and which rows you want.
+~why You will write SELECT far more than any other command, and in interviews you often write it on paper.
+~detail
+`DISTINCT` removes repeated rows. `AS` renames a column in the result. `LIMIT` caps the rows.
+You write SELECT first, but the database works in a different **logical order**: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.
+This explains two rules: in standard SQL you can't use a SELECT alias in WHERE (it doesn't exist yet), but you can use it in ORDER BY.
+Avoid `SELECT *` in apps. Ask only for the columns you need.
+~how
+FROM :: Pick the table and do the joins.
+WHERE :: Keep matching rows.
+GROUP BY, then HAVING :: Make groups, then filter the groups.
+SELECT :: Pick columns and create aliases.
+ORDER BY, then LIMIT :: Sort, then cut.
+~world Ordering at a restaurant: you say which items (columns), from which menu (table), and with which conditions (no onion).
+~code sql
+SELECT DISTINCT brand FROM products;
+
+SELECT name, price, price * 0.9 AS offer_price
+FROM products
+WHERE price < 1000
+ORDER BY offer_price
+LIMIT 3;
+
+SELECT name,
+       CASE WHEN price < 500 THEN 'Budget'
+            WHEN price < 1500 THEN 'Mid'
+            ELSE 'Premium' END AS band
+FROM products;
+~pro
+One language for almost every question
+Reads like English
+~con
+SELECT * wastes network and memory
+~table
+Keyword | Use
+DISTINCT | Remove repeated rows
+AS | Rename in the result
+LIMIT n | First n rows (TOP n in SQL Server)
+CASE | If-else inside a query
+COALESCE(a, b) | First value that isn't NULL
+~iq
+What is the logical order of a SELECT query? :: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.
+Why can't you use an alias in WHERE? :: WHERE is processed before SELECT, so the alias doesn't exist yet. Repeat the expression or use a subquery.
+Why avoid SELECT *? :: It fetches columns you don't need, can prevent index-only reads, and breaks code when columns change.
+~mis
+Using an alias in WHERE
+Thinking DISTINCT applies to one column. It applies to the whole selected row
+~try
+Show the 5 costliest products with name and price. :: `SELECT name, price FROM products ORDER BY price DESC LIMIT 5;`
+~rev
+FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
+Alias works in ORDER BY, not in WHERE
+~quiz
+Which runs first, logically? :: FROM :: SELECT :: ORDER BY :: HAVING :: The database needs the rows before anything else.
+Where can you use a column alias? :: ORDER BY :: WHERE :: FROM :: ON :: SELECT has already run by then.
+
+=== WHERE and ORDER BY | B | 10
+~def **WHERE** keeps only the rows that match a condition. **ORDER BY** sorts the result.
+~why Search boxes, filters and “sort by price” on a shopping site are exactly these two ideas.
+~detail
+Combine conditions with AND, OR and NOT. **AND is stronger than OR**, so use brackets when you mix them.
+`BETWEEN 10 AND 20` includes both ends. `IN ('A','B')` matches any in the list.
+`LIKE 'S%'` starts with S. `LIKE '%cream%'` contains cream. `_` is exactly one character.
+ORDER BY sorts ascending by default. Add DESC for descending. You can sort by several columns.
+Without ORDER BY, the order is **not guaranteed**.
+~how
+Take each row :: One by one, or through an index.
+Test the condition :: True keeps it. False or unknown (NULL) drops it.
+Sort what remains :: By price, then by name if prices are equal.
+~world Filtering shoes on a shopping site: size 6, under ₹3,000, sorted from low to high.
+~code sql
+SELECT name, price
+FROM products
+WHERE (category = 'Moisturizer' OR category = 'Serum')
+  AND price BETWEEN 300 AND 600
+  AND name LIKE '%Barrier%'
+ORDER BY price ASC, name;
+~pro
+Less data travels to the app
+~con
+LIKE '%word%' usually can't use a normal index, so it is slow on big tables
+~table
+Pattern | Matches
+'A%' | Starts with A
+'%a' | Ends with a
+'_a%' | Second letter is a
+'%cream%' | Contains cream
+~iq
+What does LIKE '%word%' do to performance? :: The pattern starts with a wildcard, so a normal B-tree index can't help and the whole table is scanned. Full-text search is better for that.
+Is BETWEEN inclusive? :: Yes, both ends are included. Be careful with timestamps on the last day.
+How do you get the second page of 10 results? :: `ORDER BY id LIMIT 10 OFFSET 10`. Always keep a fixed ORDER BY.
+~mis
+Mixing AND and OR without brackets
+Expecting `status <> 'Closed'` to include NULL statuses
+~try
+Find names whose second letter is 'r'. :: `WHERE name LIKE '_r%'`
+~rev
+AND before OR, so use brackets
+% is any length, _ is one character
+No ORDER BY means no guaranteed order
+~quiz
+LIKE '_a%' matches :: Rahul :: Arun :: Priya :: Om :: The second letter must be a.
+a OR b AND c is read as :: a OR (b AND c) :: (a OR b) AND c :: An error :: Left to right :: AND has higher priority.
+
+=== GROUP BY and HAVING | B | 12
+~def **GROUP BY** puts rows with the same value into one group, so you can calculate one result per group. **HAVING** filters those groups.
+~why “Revenue per customer” and “deals per stage” on a dashboard are GROUP BY queries.
+~detail
+After grouping, each group becomes **one row**. So every column in SELECT must be either in GROUP BY or inside an aggregate function.
+**WHERE** filters rows **before** grouping. **HAVING** filters groups **after**. That is why aggregates go in HAVING and not in WHERE.
+Filter early with WHERE when you can. Fewer rows to group means a faster query.
+~how
+All rows :: 6 transactions.
+WHERE type <> 'Refund' :: 5 rows left.
+GROUP BY customer :: 3 groups.
+SUM(amount) :: One total per group.
+HAVING SUM > 1000 :: Only 2 groups survive.
+~world Sorting coins into piles by value, counting each pile, and keeping only piles with more than ten coins.
+~code sql
+SELECT customer_id,
+       COUNT(*)    AS orders,
+       SUM(amount) AS revenue
+FROM transactions
+WHERE type <> 'Refund'
+GROUP BY customer_id
+HAVING SUM(amount) > 1000
+ORDER BY revenue DESC;
+~pro
+Summaries in one query
+~con
+Row details disappear. Use window functions if you need both
+~table
+Point | WHERE | HAVING
+Filters | Rows | Groups
+Runs | Before GROUP BY | After GROUP BY
+Aggregates | Not allowed | Allowed
+~iq
+What is the difference between WHERE and HAVING? :: WHERE filters rows before grouping and can't use aggregates. HAVING filters groups after grouping and can.
+How do you find duplicate emails? :: `SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;`
+~mis
+Writing `WHERE COUNT(*) > 1`
+Selecting a column that is neither grouped nor aggregated
+~try
+Show departments with more than 5 employees. :: `SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING COUNT(*) > 5;`
+~rev
+GROUP BY gives one row per group
+WHERE before, HAVING after
+Duplicates: GROUP BY + HAVING COUNT(*) > 1
+~quiz
+Which clause can use COUNT(*) > 5? :: HAVING :: WHERE :: FROM :: ON :: Groups exist only after GROUP BY.
+A table has 100 rows and 4 cities. GROUP BY city returns :: 4 rows :: 100 rows :: 1 row :: 25 rows :: One row per group.
+
+=== Aggregate Functions | B | 8
+~def Aggregate functions take **many values** and return **one**: COUNT, SUM, AVG, MIN and MAX.
+~why Dashboard numbers such as total revenue and average order value are aggregates.
+~detail
+`COUNT(*)` counts rows. `COUNT(column)` counts only values that aren't NULL. `COUNT(DISTINCT column)` counts different values.
+SUM, AVG, MIN and MAX all **ignore NULL**. So AVG of (10, NULL, 20) is 15, not 10.
+SUM of no rows is NULL, not 0. Wrap it: `COALESCE(SUM(amount), 0)`.
+~how
+Values: 100, NULL, 300 :: Three rows.
+COUNT(*) = 3 :: Counts rows.
+COUNT(amount) = 2 :: Skips NULL.
+AVG(amount) = 200 :: (100 + 300) ÷ 2.
+~world A cricket scorecard: total runs, average, highest score.
+~code sql
+SELECT COUNT(*)             AS all_rows,
+       COUNT(email)         AS with_email,
+       COUNT(DISTINCT city) AS cities,
+       COALESCE(SUM(spend), 0) AS total
+FROM customers;
+~pro
+The database does the maths close to the data
+~con
+Silent NULL handling can give a misleading average
+~table
+Function | NULL values
+COUNT(*) | Counted
+COUNT(col) | Skipped
+SUM, AVG, MIN, MAX | Skipped
+~iq
+What is the difference between COUNT(*) and COUNT(column)? :: COUNT(*) counts every row. COUNT(column) skips rows where that column is NULL.
+How does AVG treat NULL? :: It ignores it in both the sum and the count. To treat NULL as 0, use AVG(COALESCE(x, 0)).
+~mis
+Expecting AVG to count NULL as zero
+~try
+Find the average spend, counting missing spend as 0. :: `SELECT AVG(COALESCE(spend, 0)) FROM customers;`
+~rev
+COUNT(*) rows, COUNT(col) non-NULL
+Others ignore NULL
+COALESCE turns NULL into 0
+~quiz
+Values are 10, NULL, 20. AVG gives :: 15 :: 10 :: 30 :: NULL :: NULL is ignored, so 30 ÷ 2.
+SUM over zero rows gives :: NULL :: 0 :: An error :: 1 :: Use COALESCE to show 0.
+
+=== Joins | B | 18
+~def A join **combines rows from two tables** using a matching column.
+~why This is one of the most asked SQL topics. If you can write joins calmly, a big part of the SQL round is done.
+~detail
+**INNER JOIN:** only rows that match in both tables.
+**LEFT JOIN:** all rows from the left, with NULL where the right has no match.
+**RIGHT JOIN:** the reverse. **FULL JOIN:** everything from both. MySQL has no FULL JOIN, so people UNION a left and a right join.
+**CROSS JOIN:** every row with every row, m × n.
+**SELF JOIN:** a table joined with itself, such as employee and manager.
+For LEFT JOIN, put conditions about the right table in **ON**, not in WHERE. A WHERE condition on it drops the NULL rows and quietly turns it into an inner join.
+~fig joins
+Meena has no department and HR has no employee. Switch the join type and watch those two.
+~how
+Take a left row :: Asha, dept 10.
+Look for matches in the right :: Department 10 is Sales.
+Match found :: Output Asha, Sales.
+No match :: INNER drops the row. LEFT keeps it with NULL.
+~world Matching a guest list with a seating plan. INNER shows guests with seats. LEFT shows all guests, even the ones without a seat.
+~code sql
+-- Employees and their department
+SELECT e.name, d.dept
+FROM employees e
+LEFT JOIN departments d ON d.id = e.dept_id;
+
+-- Customers who never ordered
+SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;
+
+-- Self join: employee with manager
+SELECT e.name AS employee, m.name AS manager
+FROM employees e
+LEFT JOIN employees m ON m.id = e.manager_id;
+~pro
+Lets you keep data normalised and still see it together
+~con
+Missing indexes on join columns make it slow
+A wrong condition multiplies rows
+~table
+Join | Keeps
+INNER | Matches only
+LEFT | All left + matches
+RIGHT | All right + matches
+FULL | Everything
+CROSS | Every combination
+~iq
+What is the difference between INNER JOIN and LEFT JOIN? :: INNER returns only matching rows. LEFT returns every left row, with NULLs where there is no match.
+How do you find customers without orders? :: LEFT JOIN orders and keep rows where the order id IS NULL. NOT EXISTS also works.
+What is a self join? :: Joining a table to itself with two aliases, for example to show each employee with their manager.
+Table A has 3 rows and B has 4. How many rows does CROSS JOIN give? :: 12, because every row pairs with every row.
+~mis
+Forgetting the ON condition
+Filtering the right table in WHERE after a LEFT JOIN
+Expecting the row count to stay the same when the right side has several matches
+~try
+List each company with its number of contacts, including companies with zero. :: `SELECT c.name, COUNT(k.contact_id) FROM companies c LEFT JOIN contacts k ON k.company_id = c.company_id GROUP BY c.company_id, c.name;` Use COUNT(k.contact_id), not COUNT(*), or the zeros become 1.
+~rev
+INNER: match. LEFT: all left
+No match gives NULL
+Right-table filters go in ON
+Find missing: LEFT JOIN + IS NULL
+~quiz
+Which join keeps all rows of the left table? :: LEFT JOIN :: INNER JOIN :: Only a self join :: NATURAL JOIN :: Unmatched rows get NULL on the right.
+3 rows CROSS JOIN 4 rows gives :: 12 :: 7 :: 4 :: 3 :: Every pair is produced.
+To find customers with no orders, use LEFT JOIN and :: WHERE o.id IS NULL :: WHERE o.id = 0 :: HAVING o.id > 0 :: ORDER BY o.id :: No match means NULL on the right side.
+
+=== Subqueries | I | 12
+~def A subquery is a **query inside another query**.
+~why It lets you use an answer you don't know yet, like “more than the average”.
+~detail
+**Scalar** subquery returns one value. **Multi-row** returns a list for IN. A subquery in FROM works like a temporary table.
+A **correlated** subquery uses a column from the outer query, so it logically runs once per outer row.
+A **CTE** (`WITH name AS (...)`) gives a subquery a name and makes long queries readable.
+Careful: `NOT IN` returns nothing if the list contains a NULL. `NOT EXISTS` is safer.
+~how
+Inner query first :: AVG(salary) = 50,000.
+Outer query uses it :: WHERE salary > 50,000.
+Result :: People above the average.
+~world “Buy the same phone that my sister has.” First find which phone she has, then buy it.
+~code sql
+-- Second highest salary
+SELECT MAX(salary) FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);
+
+-- Highest paid in each department (correlated)
+SELECT name, dept_id, salary FROM employees e
+WHERE salary = (SELECT MAX(salary) FROM employees WHERE dept_id = e.dept_id);
+
+-- Nth highest with a CTE (N = 3)
+WITH ranked AS (
+  SELECT name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS r
+  FROM employees
+)
+SELECT name, salary FROM ranked WHERE r = 3;
+~table
+Function | Salaries 90, 90, 80 give
+ROW_NUMBER | 1, 2, 3
+RANK | 1, 1, 3
+DENSE_RANK | 1, 1, 2
+~iq
+What is a correlated subquery? :: One that refers to the outer query's row, so it is evaluated for each row. For example, the highest salary within the same department.
+Join or subquery? :: Use a join when you need columns from both tables. Use a subquery or EXISTS when you only need to check something. Optimizers often run them the same way.
+~mis
+Using `=` with a subquery that returns many rows
+Using NOT IN on a column that has NULLs
+~try
+Employees who earn more than their manager. :: `SELECT e.name FROM employees e JOIN employees m ON m.id = e.manager_id WHERE e.salary > m.salary;`
+~rev
+Scalar, list, table, correlated
+WITH gives it a name
+Nth highest: DENSE_RANK
+~quiz
+A subquery that uses a column of the outer query is :: Correlated :: Scalar :: Independent :: Recursive :: It depends on the current outer row.
+For 90, 90, 80, DENSE_RANK of 80 is :: 2 :: 3 :: 1 :: 80 :: DENSE_RANK leaves no gaps.
+
+=== Views | I | 6
+~def A view is a **saved SELECT query** that you can use like a table. It normally stores no data.
+~why It hides complex joins and lets you show people only the columns they are allowed to see.
+~detail
+Every time you read a normal view, the database runs the query behind it, so the data is always fresh.
+A **materialized view** does store the result, so it is fast, but you have to refresh it.
+Simple views on one table can often be updated. Views with GROUP BY or DISTINCT usually can't.
+~how
+CREATE VIEW :: Saves the query text.
+SELECT from the view :: The query runs on the real tables.
+Rows come back :: Fresh every time.
+~world A window looking into a room. The window holds nothing, it only shows part of the room.
+~code sql
+CREATE VIEW active_customers AS
+SELECT c.customer_id, co.name
+FROM customers c JOIN companies co ON co.company_id = c.company_id
+WHERE c.status = 'Active';
+
+SELECT * FROM active_customers;
+~iq
+Does a view store data? :: A normal view stores only the query. A materialized view stores the result and needs refreshing.
+Why use views? :: To reuse a complex query, hide sensitive columns, and give reports a stable structure.
+~mis
+Expecting a normal view to make a slow query faster
+~rev
+Saved query, no data
+Materialized view stores data
+~quiz
+A normal view stores :: Only the query :: A copy of the rows :: An index :: Nothing at all :: It runs the query each time.
+Which one must be refreshed? :: A materialized view :: A normal view :: A primary key :: A subquery :: It holds a saved copy of the result.
+
+=== Indexes | I | 10
+~def An index is an extra structure that helps the database **find rows quickly**, without scanning the whole table.
+~why “This query is slow. What will you do?” often starts with an index.
+~detail
+Most indexes are **B-trees**. They stay sorted, so finding one row among millions takes a few steps: O(log n) instead of O(n).
+A **clustered** index decides the physical order of the rows, so a table has only one. A **non-clustered** index is separate and points to the rows.
+Indexes aren't free: each INSERT, UPDATE and DELETE may have to update them too, and they use disk space.
+A composite index on (city, name) helps searches on city, or on city and name, but usually not on name alone. That is the **leftmost prefix** rule.
+~how
+WHERE email = 'a@x.com' :: Is there an index on email?
+Walk the B-tree :: Root → branch → leaf, a few steps.
+Leaf has a pointer :: It says where the row is.
+Read one row :: No full table scan.
+~world The index at the back of a textbook. You don't read 500 pages to find “deadlock”.
+~code sql
+CREATE INDEX idx_cases_customer ON support_cases(customer_id);
+EXPLAIN SELECT * FROM support_cases WHERE customer_id = 42;
+~table
+Good to index | Not useful
+Columns in WHERE and JOIN | Tiny tables
+Foreign keys | Columns with 2 or 3 values
+Columns used for sorting | Columns updated all the time
+~iq
+Why not index every column? :: Each index slows down writes and uses space, and the optimizer will ignore many of them.
+What is the difference between clustered and non-clustered? :: Clustered stores the rows in key order, so there is only one. Non-clustered is a separate structure with pointers, so there can be many.
+How do you check if an index is used? :: Run EXPLAIN (or EXPLAIN QUERY PLAN in SQLite) and see if it says index search or full scan.
+~mis
+Using a function on the column, `WHERE LOWER(email) = ...`, which skips a normal index
+~rev
+B-tree, O(log n)
+Fast reads, slower writes
+Leftmost prefix for composite indexes
+~quiz
+An index mainly slows down :: INSERT and UPDATE :: SELECT by key :: Sorting on that column :: Joins on that column :: Each write may have to update the index too.
+A table can have how many clustered indexes? :: One :: Two :: Any number :: Exactly zero :: Rows can be stored in only one physical order.
+
+=== Transactions | I | 8
+~def A transaction is a **group of operations** that must succeed **together** or not at all.
+~why In a bank transfer, taking money out and not adding it on the other side would be a disaster.
+~detail
+Start with BEGIN. End with **COMMIT** to save, or **ROLLBACK** to undo. **SAVEPOINT** marks a place to return to.
+When many transactions run together, these problems can appear. **Dirty read:** reading uncommitted data. **Non-repeatable read:** the same row changes between two reads. **Phantom read:** new rows appear.
+**Isolation levels** control this: Read Uncommitted, Read Committed, Repeatable Read, Serializable. Higher is safer but usually slower.
+~how
+BEGIN :: Start the group.
+Debit A by 500 :: Not visible to others yet.
+Credit B by 500 :: Error here? Roll back both.
+COMMIT :: Both changes become permanent.
+~world Booking a train and paying for it. If payment fails, you don't want to keep the seat, and if the seat is gone, you don't want to lose the money.
+~code sql
+BEGIN;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+COMMIT;      -- or ROLLBACK if anything failed
+~iq
+What is the difference between COMMIT and ROLLBACK? :: COMMIT makes all changes permanent. ROLLBACK cancels everything since BEGIN or a savepoint.
+What is a dirty read? :: Reading data that another transaction has changed but not committed. If it rolls back, you used a value that never existed.
+~mis
+Leaving a transaction open while waiting for user input, which holds locks
+~rev
+All or nothing
+COMMIT saves, ROLLBACK undoes
+Higher isolation: safer, slower
+~quiz
+Power fails after the debit but before COMMIT. After restart :: The debit is undone :: The debit stays :: Both accounts are empty :: The table is lost :: Uncommitted work is rolled back.
+Which isolation level is the strictest? :: Serializable :: Read Committed :: Repeatable Read :: Read Uncommitted :: It behaves as if transactions ran one after another.
+
+=== ACID Properties | I | 8
+~def ACID is four promises about transactions: **Atomicity, Consistency, Isolation, Durability**.
+~why A very common DBMS question. Use the bank transfer for all four and you won't forget.
+~detail
+**Atomicity:** all steps happen or none do. The debit never happens without the credit.
+**Consistency:** rules stay true before and after. The total money is the same.
+**Isolation:** transactions running together don't disturb each other.
+**Durability:** after COMMIT, the data survives a crash.
+~how
+Atomicity :: An undo record lets the database reverse a half-finished transaction.
+Consistency :: Constraints and correct logic keep rules true.
+Isolation :: Locks or row versions (MVCC) keep transactions apart.
+Durability :: A log is saved to disk before COMMIT is confirmed.
+~world Sending ₹500 by UPI. Either both balances change or neither does, and once it says done, it stays done.
+~code sql
+BEGIN;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;  -- CHECK (balance >= 0)
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+COMMIT;
+~table
+Letter | Promise | Transfer example
+A | All or nothing | No debit without credit
+C | Rules hold | Total stays the same
+I | No interference | Two transfers don't mix
+D | Survives a crash | Done means done
+~iq
+Explain ACID with an example. :: In a transfer of ₹500: both updates happen or none (A), the total stays equal (C), another transfer doesn't see half-done work (I), and once committed it survives a power cut (D).
+Is SQLite ACID compliant? :: Yes. It allows only one writer at a time, though, which can cause locking when many requests write together.
+~mis
+Mixing up consistency with isolation
+~rev
+A all or nothing, C rules, I separate, D permanent
+~quiz
+Data survives a crash after COMMIT. That is :: Durability :: Atomicity :: Isolation :: Consistency :: The log is on disk before the commit is confirmed.
+Debit without credit breaks :: Atomicity :: Durability :: Indexing :: Normalisation :: All steps must happen or none.
+
+=== Stored Procedures | A | 6
+~def A stored procedure is a **saved block of SQL** in the database that you call by name, with parameters.
+~why Useful when the same multi-step work is needed by many apps.
+~detail
+It can have variables, conditions, loops and several statements. A **function** returns a value and can be used inside a SELECT. A procedure is called with CALL and may return results or nothing.
+SQLite doesn't support stored procedures. MySQL and PostgreSQL do.
+~how
+CREATE PROCEDURE :: Saved in the database.
+CALL with a parameter :: The app sends one short command.
+Steps run on the server :: Less network traffic.
+~world Asking for “the usual” at your tea stall. The recipe is already known, you only say the name.
+~code sql
+DELIMITER //
+CREATE PROCEDURE customer_orders(IN cid INT)
+BEGIN
+  SELECT * FROM orders WHERE customer_id = cid;
+END //
+DELIMITER ;
+
+CALL customer_orders(5);
+~table
+Point | Procedure | Function
+Call | CALL name() | Inside a query
+Return | Zero or more | Must return a value
+Changes data | Usually yes | Usually not
+~iq
+What are the pros and cons of stored procedures? :: Less network traffic, reuse and tighter permissions. But logic is split between app and database, and it is harder to test and to move to another database.
+~mis
+Saying every database supports them. SQLite doesn't
+~rev
+Saved SQL, called by name
+Function returns a value, procedure may not
+~quiz
+Which database does not support stored procedures? :: SQLite :: MySQL :: PostgreSQL :: Oracle :: SQLite runs inside the app and leaves that logic to it.
+
+=== Triggers | A | 6
+~def A trigger is SQL that **runs automatically** when a row is inserted, updated or deleted.
+~why Good for audit logs: what changed, and when.
+~detail
+It can run **BEFORE** or **AFTER** the event. Inside it, `NEW` is the new row and `OLD` is the previous one.
+Use triggers sparingly. They are invisible from the app, so debugging becomes hard.
+~how
+UPDATE products :: Price goes from 500 to 450.
+Trigger fires :: AFTER UPDATE.
+INSERT into price_log :: OLD.price and NEW.price are saved.
+~world A door that turns on the light by itself whenever someone enters.
+~code sql
+CREATE TRIGGER log_price
+AFTER UPDATE ON products
+FOR EACH ROW
+BEGIN
+  INSERT INTO price_log(product_id, old_price, new_price)
+  VALUES (OLD.product_id, OLD.price, NEW.price);
+END;
+~iq
+What is the difference between a trigger and a stored procedure? :: A trigger fires automatically on a data change. A procedure runs only when you call it.
+~mis
+Creating triggers that fire each other in a loop
+~rev
+Automatic, on insert, update or delete
+OLD and NEW rows
+~quiz
+In an UPDATE trigger, OLD holds :: The row before the change :: The new row :: The deleted table :: The user name :: NEW holds the values after the change.
+
+=== SQL vs NoSQL | I | 8
+~def **SQL** databases store related tables with a fixed structure. **NoSQL** databases store data in flexible forms: documents, key-value pairs, graphs or wide columns.
+~why Many companies use both, so you should be able to say which fits and why.
+~detail
+SQL is strong when data is connected and must be correct: payments, orders, HR.
+NoSQL is strong when the structure varies or the data must be spread over many machines.
+“NoSQL has no schema and no transactions” is outdated. MongoDB supports validation rules and multi-document transactions.
+~how
+Is the data strongly related? :: Yes points to SQL.
+Do records vary in shape? :: Yes points to documents.
+Need multi-row correctness? :: SQL makes it natural.
+Huge scale of simple reads? :: Key-value or document stores fit well.
+~world SQL is a printed form where everyone fills the same boxes. NoSQL is a notebook where each page can look different.
+~code js
+// One product as a MongoDB document
+{ name: "Runner X", price: 4999, sizes: [6, 7, 8],
+  images: ["a.jpg"], specs: { sole: "rubber" } }
+~table
+Point | SQL | NoSQL
+Structure | Fixed tables | Flexible
+Joins | Strong | Limited, or embed the data
+Scaling | Often one bigger server | Designed to spread out
+Examples | MySQL, PostgreSQL, SQLite | MongoDB, Redis, Cassandra, Neo4j
+~iq
+When would you choose NoSQL? :: When records have different fields, the structure changes often, or I need to scale out simple reads and writes. For payments or strongly linked data I choose SQL.
+Why does a relational database suit customer data? :: The data is strongly related: company, contact, opportunity, transaction. Tables, keys and joins fit that well.
+~mis
+Saying NoSQL is always faster
+~rev
+SQL: relations and correctness
+NoSQL: flexible shape, easy to spread
+~quiz
+Best fit for bank transfers? :: A relational database :: A key-value cache :: A graph of images :: A text file :: Transactions across rows must be exact.
+
+=== MongoDB Fundamentals | I | 10
+~def MongoDB is a **document database**. It stores JSON-like documents inside collections.
+~why It is one of the most used NoSQL databases, especially with Node.js.
+~detail
+Database → **collection** (like a table) → **document** (like a row) → **field** (like a column).
+Documents are stored as **BSON**, a binary form of JSON. Each gets a unique `_id`.
+**Embed** data that is read together, like sizes inside a shoe. **Reference** data that grows without limit or is shared, like orders of a user.
+**Atlas** is the cloud version. **Mongoose** is a Node.js library that adds schemas.
+~how
+find({price: {$lt: 3000}}) :: Choose the matching documents.
+Index on price? :: Yes means a quick jump. No means a collection scan.
+Cursor returns documents :: Your Express route sends them as JSON.
+~world A folder of filled forms where each person can attach extra pages.
+~code js
+db.shoes.insertOne({ name: "Runner X", price: 4999, sizes: [6, 7] })
+db.shoes.find({ price: { $lt: 6000 }, sizes: 7 }, { name: 1 })
+db.shoes.updateOne({ name: "Runner X" }, { $set: { price: 4499 } })
+db.shoes.deleteOne({ name: "Runner X" })
+db.orders.aggregate([
+  { $match: { status: "paid" } },
+  { $group: { _id: "$userId", total: { $sum: "$amount" } } }
+])
+~table
+SQL | MongoDB
+Table | Collection
+Row | Document
+Column | Field
+WHERE | find({ ... })
+GROUP BY | aggregate with $group
+JOIN | $lookup, or embed
+~iq
+What is the difference between embedding and referencing? :: Embedding keeps related data in one document, so one read is enough. Referencing stores an id and suits large, shared or growing data.
+What is BSON? :: Binary JSON. It adds types such as Date and ObjectId and is quick to scan.
+~mis
+Embedding a list that grows forever. A document is limited to 16 MB
+Forgetting $set in an update
+~rev
+Collection, document, field
+$set, $lt, $group
+Embed what you read together
+~quiz
+A row in SQL is closest to a MongoDB :: Document :: Collection :: Field :: Cluster :: A collection is like the table.
+Which stage groups documents in aggregate? :: $group :: $match :: $set :: $lt :: $match only filters.
+
+=== SQL Interview Practice | A | 20
+~def These are the queries interviewers repeat. Write each one on paper before opening the answer.
+~why SQL answers are judged by whether they work. Reading them isn't practice, writing them is.
+~detail
+Use this sample schema: `employees(id, name, dept_id, salary, manager_id, joined_on)` and `departments(id, name)`.
+~how
+Which tables? :: Write FROM and JOIN first.
+Which rows? :: Add WHERE.
+Per what? :: Add GROUP BY, then HAVING.
+Which columns? :: Now write SELECT.
+Check NULLs and duplicates :: These two break many answers.
+~code sql
+-- Running total of sales by date
+SELECT sale_date, amount,
+       SUM(amount) OVER (ORDER BY sale_date) AS running_total
+FROM sales;
+~try
+Second highest salary. :: `SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);`
+Department with the highest average salary. :: `SELECT dept_id FROM employees GROUP BY dept_id ORDER BY AVG(salary) DESC LIMIT 1;`
+Departments with no employees. :: `SELECT d.name FROM departments d LEFT JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL;`
+Names that appear more than once. :: `SELECT name FROM employees GROUP BY name HAVING COUNT(*) > 1;`
+Top 2 earners in each department. :: Use `ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC)` in a CTE, then keep rows with number <= 2.
+Employees who joined in the last 30 days (PostgreSQL). :: `WHERE joined_on >= CURRENT_DATE - INTERVAL '30 days'`
+Delete duplicate rows but keep the lowest id. :: `DELETE FROM employees WHERE id NOT IN (SELECT MIN(id) FROM employees GROUP BY name, dept_id);` MySQL needs the subquery wrapped once more.
+~iq
+What is a window function? :: It calculates across related rows but keeps every row, unlike GROUP BY. Examples: ROW_NUMBER, RANK, LAG and SUM() OVER.
+What is the difference between UNION and UNION ALL? :: UNION removes duplicates, so it does extra work. UNION ALL keeps everything and is faster.
+~mis
+Forgetting ties in “highest salary” questions
+~rev
+Write FROM first, SELECT last
+Per group top N: ROW_NUMBER + PARTITION BY
+UNION ALL is faster
+~quiz
+Which keeps duplicates? :: UNION ALL :: UNION :: DISTINCT :: INTERSECT :: UNION removes them.
+PARTITION BY dept_id in ROW_NUMBER means :: Numbering restarts for each department :: Rows are deleted per department :: The table is split on disk :: Only one department is shown :: Each partition is numbered separately.
+
+=== MySQL | B | 10
+~def MySQL is one of the most used **open-source relational databases**. It runs as a server that many apps connect to.
+~detail
+Default engine: **InnoDB**. It supports transactions, foreign keys and row-level locking. The older MyISAM doesn't.
+Useful types: INT, BIGINT, DECIMAL(10,2) for money, VARCHAR(n), TEXT, DATE, DATETIME, ENUM.
+`AUTO_INCREMENT` makes ids. Use the **utf8mb4** character set, so ₹, Hindi and emoji work.
+MySQL has no FULL OUTER JOIN. Window functions came in version 8.
+From code, use a **connection pool** and parameters.
+~how
+App connects :: Host, user, password, port 3306.
+Sends SQL :: With parameters.
+InnoDB runs it :: Uses an index if possible.
+Rows go back :: To Python or Node.
+~world SQLite is a diary in your bag. MySQL is a college office with a counter for many people.
+~code sql
+CREATE TABLE products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+SHOW TABLES;
+DESCRIBE products;
+EXPLAIN SELECT * FROM products WHERE price < 500;
+~table
+Point | MySQL | SQLite | PostgreSQL
+Runs as | Server | One file | Server
+Many writers | Yes | One at a time | Yes
+Known for | Web apps | Small apps, phones | Advanced features
+~iq
+What is InnoDB? :: MySQL's default storage engine. It gives transactions, foreign keys and row locks.
+What is the difference between CHAR and VARCHAR in MySQL? :: CHAR has a fixed length. VARCHAR uses only what is needed, up to its limit.
+~mis
+Storing money in FLOAT
+Using utf8 and not utf8mb4
+~try
+Show the 3 newest products. :: `SELECT * FROM products ORDER BY created_at DESC LIMIT 3;`
+~rev
+InnoDB, port 3306, AUTO_INCREMENT
+utf8mb4 for all characters
+~quiz
+Which engine supports foreign keys in MySQL? :: InnoDB :: MyISAM :: Memory :: CSV :: It is the default engine.
+
+=== SQLite | B | 7
+~def SQLite is a relational database stored in **one file**, with no server. It is a library inside your program.
+~detail
+Python has it built in: `import sqlite3`.
+It is ACID, and it reads quickly. But only **one writer** at a time. Others wait, and may get “database is locked”.
+**WAL mode** lets people read while someone writes: `PRAGMA journal_mode=WAL`.
+Foreign keys are checked only after `PRAGMA foreign_keys = ON`.
+~how
+Open shop.db :: Just a file.
+SELECT from many users :: Fine.
+Two INSERTs together :: One waits.
+Too long :: “database is locked”.
+~world A shared notebook: many can read it, one can write.
+~code python
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE leads (id INTEGER PRIMARY KEY, name TEXT)")
+name = "Asha'); DROP TABLE leads;--"            # a nasty input
+db.execute("INSERT INTO leads (name) VALUES (?)", (name,))   # safe with ?
+print(db.execute("SELECT COUNT(*) FROM leads").fetchone())
+~out
+(1,)
+~iq
+What does “database is locked” mean? :: Another connection is writing. Fix: short transactions, WAL mode, fewer parallel writes, or a server database.
+~mis
+Saying SQLite isn't a real database
+~rev
+One file, no server, one writer
+Use ? parameters
+~quiz
+SQLite's main limit is :: One writer at a time :: No joins :: No transactions :: No primary keys :: It supports the other three.

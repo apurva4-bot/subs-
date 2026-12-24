@@ -1,0 +1,1240 @@
+=== What is Artificial Intelligence? | B | 6
+~def Artificial Intelligence is making computers do tasks that normally need **human intelligence**: understanding language, recognising images, making decisions.
+~detail
+**Narrow AI** does one job well. Everything in use today is narrow, even chatbots that look general in conversation. **General AI**, equal to humans in all tasks, is still a research goal.
+AI can be built with hand-written rules or by **learning from data**. The second way is machine learning.
+~how
+Input :: A photo, a sentence, numbers.
+Model or rules :: Finds a pattern.
+Output :: A label, a prediction, a reply.
+Feedback :: Used to improve it.
+~dia split What AI can do
+AI
+See :: Faces, number plates.
+Read and write :: Chat, translation.
+Predict :: Sales, risk.
+Decide :: Next move, best route.
+~world Google Maps choosing a route, spam filters, and face unlock on your phone.
+~table
+Way | How it decides | Example
+Rule-based | A person writes if-else rules | Old chess programs
+Machine learning | Learns from examples | Spam filter
+~iq
+What is AI? Give an everyday example. :: Making machines do tasks that need human-like intelligence. A spam filter decides if a mail is junk by learning from past mails.
+~mis
+Calling every program with if-else “AI”
+~rev
+Narrow AI exists, general AI doesn't yet
+Rules or learning
+~quiz
+A face unlock system is :: Narrow AI :: General AI :: Not AI :: Super AI :: It does one task.
+
+=== How AI, ML, DL, NLP and RAG Connect | B | 12
+~def **AI** is the big circle. **ML** is inside AI, and **DL** is inside ML. **NLP** is a field about language that uses all three. **RAG** is a method that joins search with an LLM.
+~why Interviewers ask “Is RAG machine learning?” or “Is NLP part of DL?”. If you can draw this picture, you answer all of them.
+~detail
+**AI ⊃ ML ⊃ DL.** Every DL model is ML, and every ML model is AI. Not the other way round.
+**NLP and Computer Vision are fields (what you work on).** ML and DL are methods (how you do it). So NLP can use simple rules, TF-IDF, or a transformer.
+**An LLM** is a deep learning model for language. So it sits where DL and NLP overlap. It is also **generative AI**.
+**RAG isn't a model.** It is a pipeline: embeddings (DL) + search (a database) + an LLM (DL and NLP). Nothing is trained in it.
+~fig family
+~dia chain From rules to RAG: how it grew
+Rules :: “If the mail has ‘lottery’, it is spam.” AI without learning.
+Classical ML :: Learns from labelled mails with TF-IDF.
+Deep learning :: RNN, then transformer. Learns features by itself.
+LLM :: One huge transformer that writes text.
+RAG :: The LLM gets your documents to read.
+Agents :: The LLM also uses tools.
+~dia map Where does each term belong?
+# Field: what you work on
+NLP :: Language: text and speech.
+Computer Vision :: Images and video.
+Tabular data :: Rows and columns, such as sales.
+# Method: how you do it
+Rules :: Written by hand.
+Classical ML :: Regression, trees, K-Means, TF-IDF + classifier.
+Deep learning :: ANN, CNN, RNN, transformer.
+# Product or pipeline: what you build with it
+Object detector :: YOLO on photos.
+~world Vehicles ⊃ cars ⊃ electric cars. “Delivery” is a field: it can use a bicycle, a car or a drone. RAG is like a delivery service that joins a store room (search) and a driver (LLM).
+~code python
+def family(name):
+    parents = {"DL": "ML", "ML": "AI", "LLM": "DL", "CNN": "DL", "RNN": "DL",
+               "Transformer": "DL", "K-Means": "ML", "Random forest": "ML"}
+    path = [name]
+    while path[-1] in parents:           ## Go up as long as there is a parent.
+        path.append(parents[path[-1]])   ## Add the bigger circle.
+    return " → ".join(path)              ## Read it as “is a kind of”.
+
+for x in ["LLM", "CNN", "K-Means"]:
+    print(family(x))
+~out
+LLM → DL → ML → AI
+CNN → DL → ML → AI
+K-Means → ML → AI
+~table One task, four ways: is this review positive?
+Way | How | Needs
+Rules | Count good and bad words | A word list
+Classical ML | TF-IDF + logistic regression | Some thousand labelled reviews
+Deep learning | LSTM or BERT | More data or a pre-trained model
+LLM | Ask with a prompt | An API and a clear prompt
+~iq
+Is RAG machine learning? :: RAG is a pipeline, not a learning method. It uses models that were trained before: an embedding model and an LLM.
+Is NLP a part of deep learning? :: No. It is a field. Many NLP tasks use deep learning today, but TF-IDF and rules are NLP too.
+Is TF-IDF machine learning? :: It is a way to turn text into numbers with statistics. Together with a classifier or K-Means, it is part of an ML system.
+What is the difference between generative AI and LLM? :: Generative AI is everything that creates content, also images and sound. An LLM is the text part.
+Is every AI system using ML? :: No. A chess program with fixed rules or a route finder is AI without learning.
+~mis
+Saying ML and AI are the same
+Saying “I trained RAG”. You built a pipeline, and you may have chosen its settings
+~try
+Place these: YOLO, chatbot with fixed answers, XGBoost, ChatGPT. :: YOLO: DL + vision. Fixed answers: AI with rules. XGBoost: classical ML. ChatGPT: a product built on an LLM (DL + NLP).
+~rev
+AI ⊃ ML ⊃ DL
+NLP and vision: fields. ML and DL: methods
+RAG: search + LLM, no training
+~quiz
+An LLM is :: DL used for language :: ML but not AI :: A database :: A search engine :: It is a deep transformer for text.
+Which one is a pipeline, not a model? :: RAG :: CNN :: Random forest :: BERT :: It joins search and an LLM.
+Which is NLP without deep learning? :: TF-IDF search :: BERT :: GPT :: LSTM :: It only uses counts.
+
+=== AI vs ML vs DL | B | 6
+~def **AI** is the big goal. **ML** is one way to reach it, by learning from data. **DL** is a part of ML that uses many-layered neural networks.
+~fig venn
+~detail
+With classical ML, a person often chooses the **features**. With deep learning, the network finds features by itself, but it needs more data and computing power.
+For a small table of data, classical ML often wins.
+~how
+AI :: Any smart behaviour, even rules.
+ML :: Learns patterns from data.
+DL :: Neural networks with many layers.
+Generative AI :: Mostly deep learning models that create text or images.
+~world Vehicles → cars → electric cars. Each is inside the bigger one.
+~table
+Point | ML | DL
+Data needed | Less | Much more
+Features | Often made by hand | Learned
+Hardware | CPU is fine | Often a GPU
+Explainable | Easier | Harder
+Example | Random forest | CNN, transformer
+~iq
+What is the difference between AI, ML and DL? :: AI is the broad goal, ML learns from data to reach it, and DL is ML with multi-layer neural networks.
+~mis
+Using the three words as if they were the same
+~rev
+AI ⊃ ML ⊃ DL
+Small data → classical ML
+~quiz
+Which is inside all the others? :: Deep learning :: AI :: Machine learning :: Data science :: DL is the innermost circle.
+
+=== Types of Machine Learning | B | 6
+~def Three main types: **supervised** (with answers), **unsupervised** (without answers) and **reinforcement** (with rewards).
+~detail
+Look at the data. Have correct labels? Supervised. Only raw data? Unsupervised. An agent acting in an environment? Reinforcement.
+There is also **semi-supervised** (few labels, much unlabelled data) and **self-supervised** (the data makes its own labels, like predicting the next word, which is how LLMs are pre-trained).
+~how
+Do you have labels? :: Yes → supervised.
+Is the label a category or a number? :: Classification or regression.
+No labels? :: Clustering or dimension reduction.
+Learning by trial? :: Reinforcement.
+~dia split Do you have the answers?
+Machine learning
+Yes → supervised :: Price, spam.
+No → unsupervised :: Groups.
+Only rewards → reinforcement :: Games, robots.
+~world Studying with an answer key, sorting your clothes without instructions, and training a dog with treats.
+~table
+Type | Data | Example
+Supervised | Input + answer | House price, spam
+Unsupervised | Input only | Customer groups
+Reinforcement | Actions + rewards | Game playing
+~iq
+~mis
+Calling K-Means supervised because you choose K
+~rev
+Labels → supervised
+No labels → unsupervised
+Rewards → reinforcement
+~quiz
+Predicting churn from past customers with known results is :: Supervised :: Unsupervised :: Reinforcement :: Clustering :: The known results are labels.
+
+=== Supervised Learning | B | 6
+~def Learning from examples that already have the **correct answer** (label).
+~detail
+The model learns a function from **features (X)** to **label (y)**.
+Two kinds: **classification** predicts a category, **regression** predicts a number.
+Good labels matter more than a fancy algorithm.
+~how
+Collect labelled data :: Past leads and whether they converted.
+Split :: Train and test.
+Fit :: The model adjusts itself to reduce mistakes.
+Evaluate :: On data it has never seen.
+Predict :: A new lead gets a score.
+~dia chain Learning with a teacher
+Questions + answers :: 1,000 mails with labels.
+Train :: The model finds the pattern.
+New mail :: Without a label.
+Prediction :: “Spam, 0.93”.
+Compare :: With the real answer on the test set.
+~world Learning with solved question papers.
+~code python
+from sklearn.linear_model import LogisticRegression
+X = [[1, 0], [2, 1], [8, 5], [9, 6]]     # calls made, meetings done
+y = [0, 0, 1, 1]                         # converted?
+model = LogisticRegression().fit(X, y)
+print(model.predict([[7, 4]]))
+~out
+[1]
+~iq
+What is a label? :: The correct answer the model learns to predict, such as converted or not converted.
+~mis
+Testing on the same data used for training
+~rev
+X → y
+Category: classification. Number: regression
+~quiz
+Predicting tomorrow's temperature in °C is :: Regression :: Classification :: Clustering :: Reinforcement :: The answer is a number.
+
+=== Unsupervised Learning | B | 5
+~def Finding patterns in data that has **no labels**.
+~detail
+**Clustering** makes groups. **Dimension reduction** (PCA) squeezes many columns into a few. **Association** finds things bought together.
+It is hard to evaluate, because there is no correct answer to compare with. We use measures like **silhouette** and human judgement.
+~how
+Unlabelled data :: Only features.
+Measure similarity :: Often a distance.
+Find structure :: Groups or directions.
+A person gives meaning :: “These look like sunscreens.”
+~dia chain No teacher
+Only data :: Customers without labels.
+Measure closeness :: Who is similar?
+Groups appear :: 3 clusters.
+You give the names :: “Bargain hunters”.
+~world Sorting a box of mixed buttons without being told how.
+~code python
+from sklearn.cluster import KMeans
+X = [[1, 1], [1, 2], [9, 9], [8, 9]]
+print(len(set(KMeans(n_clusters=2, n_init=10, random_state=42).fit_predict(X))))
+~out
+2
+~iq
+How do you evaluate clustering without labels? :: Inertia, silhouette score, and checking if the groups make sense. A silhouette near 0 means the clusters overlap.
+~mis
+Reporting “accuracy” for clustering without labels
+~rev
+No labels, find structure
+Silhouette from −1 to 1
+~quiz
+Which is unsupervised? :: Customer segmentation with K-Means :: Spam detection with labels :: Price prediction :: Churn prediction :: No labels are used.
+
+=== Reinforcement Learning | I | 6
+~def An **agent** learns by trying actions in an **environment** and getting **rewards** or penalties.
+~detail
+Terms: **state** (situation), **action**, **reward**, **policy** (how it chooses).
+The key problem is **exploration vs exploitation**: try new things or use what already works?
+Uses: games, robots, recommendations. It also helps tune chat models with human feedback (RLHF).
+~how
+Agent sees the state :: Position on a board.
+Chooses an action :: Move left.
+Environment replies :: New state + reward.
+Update the policy :: Do more of what worked.
+~dia loop Try and learn
+Agent looks :: State: position on the board.
+Action :: Makes a move.
+Reward :: +1 or −1.
+Policy changes :: Good moves become more likely.
+~world Learning to ride a bicycle. Falling is the penalty, balance is the reward.
+~iq
+What is exploration vs exploitation? :: Exploration tries new actions to learn. Exploitation uses the best known action. A good agent balances both.
+~mis
+Calling it supervised learning with rewards as labels
+~rev
+State → action → reward
+Policy = strategy
+~quiz
+The strategy an agent follows is its :: Policy :: Label :: Cluster :: Feature :: It maps states to actions.
+
+=== Classification | B | 5
+~def Predicting a **category**.
+~detail
+**Binary:** two classes (churn or not). **Multi-class:** one of many (Nykaa category). **Multi-label:** several at once (tags on a post).
+Many models give a **probability**. You choose a **threshold** (often 0.5) to turn it into a class.
+Algorithms: logistic regression, decision tree, random forest, SVM, k-NN, Naive Bayes.
+~how
+Features of a customer :: Tier, cases, last order.
+Model gives 0.72 :: Chance of leaving.
+Threshold 0.5 :: 0.72 is above it.
+Class: churn :: Call the customer.
+~dia chain From score to class
+Input :: A mail.
+Model :: Calculates a probability.
+0.83 :: Spam probability.
+Threshold 0.5 :: Above → spam.
+Class :: Spam
+~world A teacher sorting papers into pass and fail.
+~code python
+prob = [0.72, 0.31, 0.55]
+print([int(p >= 0.5) for p in prob], [int(p >= 0.6) for p in prob])
+~out
+[1, 0, 1] [1, 0, 0]
+~iq
+What happens if you raise the threshold? :: Fewer items are called positive. Precision usually goes up and recall goes down.
+~mis
+Treating 0.5 as a fixed rule
+~rev
+Category output
+Threshold changes precision and recall
+~quiz
+Tagging one photo as “beach” and “sunset” is :: Multi-label :: Binary :: Regression :: Clustering :: More than one label is allowed.
+
+=== Regression | B | 5
+~def Predicting a **number**, such as price, sales or temperature.
+~detail
+Measures: **MAE** (average error size), **MSE** (squares errors, punishes big ones), **RMSE** (square root of MSE, same unit as the answer) and **R²** (how much of the variation is explained, 1 is perfect).
+~how
+Actual 100, predicted 90 :: Error 10.
+Actual 50, predicted 70 :: Error 20.
+MAE :: (10 + 20) / 2 = 15.
+RMSE :: √((100 + 400) / 2) = 15.8.
+~dia chain From inputs to a number
+Size, area, age :: Features.
+Model :: Weights × features + bias.
+₹42 lakh :: Prediction.
+Error :: Real price was 45, so 3 off.
+~world Guessing the bill before it comes.
+~code python
+actual, pred = [100, 50], [90, 70]
+err = [a - p for a, p in zip(actual, pred)]
+print(sum(map(abs, err)) / 2, round((sum(e * e for e in err) / 2) ** 0.5, 1))
+~out
+15.0 15.8
+~iq
+MAE or RMSE? :: RMSE punishes large errors more. Use it when big mistakes are costly. MAE is easier to explain and less affected by outliers.
+~mis
+Using accuracy for a regression problem
+~rev
+Number output
+MAE, RMSE, R²
+~quiz
+Which is a regression measure? :: RMSE :: Recall :: F1 score :: Silhouette :: It measures the size of number errors.
+
+=== Clustering | B | 5
+~def Grouping similar items together **without labels**.
+~detail
+**K-Means:** you choose K, and groups are round. **Hierarchical:** builds a tree of groups. **DBSCAN:** finds dense areas of any shape and marks outliers.
+Scale the features first, because clustering uses distances.
+~how
+Choose features :: And scale them.
+Choose a method :: K-Means is the usual start.
+Make groups :: Similar items together.
+Look inside :: Name each group.
+~world Shopkeepers putting similar products on one shelf.
+~table
+Method | You choose | Good for
+K-Means | K | Round, similar-size groups
+Hierarchical | Where to cut the tree | Small data
+DBSCAN | Radius and minimum points | Odd shapes, outliers
+~iq
+Give a use of clustering. :: Customer segmentation: group customers by behaviour and treat each group differently.
+~mis
+Clustering without scaling
+~rev
+Similar together, no labels
+Scale first
+~quiz
+Which finds outliers and odd shapes? :: DBSCAN :: K-Means :: Linear regression :: PCA :: It works with density.
+
+=== Data Preprocessing | B | 6
+~def Cleaning and preparing raw data so a model can learn from it. **Garbage in, garbage out.**
+~detail
+Steps: remove duplicates, handle missing values, fix wrong values, encode categories, scale numbers, split.
+Learn everything (means, scales) from the **training set only**, then apply it to test. Otherwise information leaks. This is **data leakage**.
+A scikit-learn **Pipeline** does this safely.
+~how
+Raw table :: Missing ages, text categories.
+Split first :: Train and test.
+Fit the steps on train :: Mean, scale, categories.
+Apply to both :: Same numbers for test.
+Train the model :: On clean data.
+~dia chain Clean before you cook
+Raw data :: Gaps, text, wild values.
+Split :: Train and test first.
+Fill gaps :: Median from train.
+Encode :: Text → numbers.
+Scale :: Same size for all.
+Model :: Ready.
+~world Washing and cutting vegetables before cooking.
+~code python
+from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+nan = float("nan")
+pipe = make_pipeline(SimpleImputer(), StandardScaler(), LogisticRegression())
+pipe.fit([[20, 1], [nan, 2], [60, 9], [55, 8]], [0, 0, 1, 1])
+print(pipe.predict([[58, 9]]))
+~out
+[1]
+~iq
+What is data leakage? :: When information from the test set or the future enters training, so results look better than they really are.
+~mis
+Scaling before splitting
+~rev
+Split, then fit on train only
+Pipeline prevents leakage
+~quiz
+You scale the full data and then split. This causes :: Data leakage :: Underfitting :: Clustering :: Faster training :: The test data influenced the scale.
+
+=== Missing Values | B | 5
+~def Empty cells in the data. You can **remove** them, **fill** them, or let the model handle them.
+~detail
+Few rows missing: drop the rows. Column mostly empty: drop the column.
+Numbers: fill with the **median** (safe with outliers) or mean. Categories: the most common value, or “Unknown”.
+Sometimes missing itself is a signal. Add a column “was_missing”.
+~how
+How much is missing? :: Count per column.
+Why is it missing? :: Random or for a reason?
+Choose :: Drop, fill or mark.
+Check again :: Did the pattern change?
+~dia split An empty cell. What now?
+Missing value
+Very few rows :: Drop them.
+Number :: Fill with the median.
+Category :: Most common, or “Unknown”.
+Missing has a meaning :: Add a yes/no column.
+~world Unanswered questions in a survey form.
+~code python
+from statistics import median
+ages = [22, None, 25, 90]
+m = median(a for a in ages if a is not None)
+print([m if a is None else a for a in ages])
+~out
+[22, 25, 25, 90]
+~iq
+Mean or median for filling? :: Median when there are outliers, because extreme values pull the mean.
+~mis
+Filling with 0 when 0 has a real meaning
+~rev
+Drop, fill, or flag
+Median is safer
+~quiz
+Salaries have a few huge values. Fill missing ones with the :: Median :: Mean :: Maximum :: Zero :: Outliers don't move it much.
+
+=== Encoding | B | 5
+~def Turning categories (text) into numbers, because most models work only with numbers.
+~detail
+**Label or ordinal encoding:** Low = 0, Medium = 1, High = 2. Use it when there is a real order.
+**One-hot encoding:** one 0/1 column per category. Use it when there is no order, like city.
+Label encoding cities (Pune = 0, Nagpur = 1) makes linear models think Nagpur > Pune.
+Too many categories make too many columns. Then use target or frequency encoding.
+~how
+City column :: Pune, Nagpur, Pune.
+Columns :: city_Nagpur, city_Pune.
+Rows :: 0 1, 1 0, 0 1.
+~dia split Text → numbers
+Category
+No order (city) :: One-hot: 0, 1, 0
+With order (S, M, L) :: 0, 1, 2
+Very many values :: Frequency or embedding
+~world Ticking boxes on a form instead of writing a number.
+~code python
+cities = ["Pune", "Nagpur", "Pune"]
+cats = sorted(set(cities))
+print(cats, [[int(c == k) for k in cats] for c in cities])
+~out
+['Nagpur', 'Pune'] [[0, 1], [1, 0], [0, 1]]
+~iq
+When do you use one-hot and when label encoding? :: One-hot for categories without order. Ordinal numbers for categories with order. Tree models handle label numbers better than linear ones.
+~mis
+Giving random numbers to categories without order for a linear model
+~rev
+Order → ordinal. No order → one-hot
+~quiz
+Best encoding for city in a linear model? :: One-hot :: Label numbers :: Scaling :: None :: Cities have no order.
+
+=== Feature Scaling | B | 5
+~def Bringing numbers to a **similar range**, so one big column doesn't dominate.
+~detail
+**Normalisation (min-max):** (x − min) / (max − min), gives 0 to 1. Outliers affect it a lot.
+**Standardisation:** (x − mean) / std, gives mean 0 and spread 1.
+Needed for k-NN, K-Means, SVM, neural networks and gradient descent. Not needed for trees.
+~how
+Income 50,000 and age 25 :: Very different sizes.
+Distance uses both :: Income wins completely.
+Scale both :: Now they have equal say.
+~dia versus Before and after
+Before | After (standard)
+Age 25, salary 500000 | 0.2 and 0.4
+Salary decides everything | Both count
+K-Means goes wrong | K-Means is fair
+~world Comparing marks out of 50 and out of 100. Convert both to percent first.
+~code python
+x = [10, 20, 30]
+print([(v - min(x)) / (max(x) - min(x)) for v in x])
+~out
+[0.0, 0.5, 1.0]
+~iq
+Which models need scaling? :: Those that use distance or gradients: k-NN, K-Means, SVM, logistic regression, neural networks. Decision trees and random forests don't.
+~mis
+Scaling the label for no reason
+~rev
+Min-max: 0 to 1. Standard: mean 0, std 1
+Trees don't need it
+~quiz
+Which model doesn't need scaling? :: Random forest :: K-Means :: k-NN :: SVM :: Trees only compare values within one column.
+
+=== Train-Test Split | B | 5
+~def Keeping some data **hidden** from training, to check the model honestly.
+~detail
+Usual split: 80/20. With tuning, use three parts: train, **validation** and test. Touch the test set only at the end.
+**Stratify** keeps the class ratio the same in both parts.
+**K-fold cross-validation** trains K times, each time testing on a different part, and averages. Good for small data.
+For time-based data, train on the past and test on the future. Never shuffle.
+~how
+Shuffle the data :: Unless it is a time series.
+80% train :: The model learns.
+20% test :: Hidden until the end.
+Compare the scores :: Big gap means overfitting.
+~dia split 100 rows
+All data
+Train, 70 :: Learn here.
+Validation, 15 :: Choose settings here.
+Test, 15 :: Look once, at the end.
+~world Practise papers and the final exam. You must not see the exam in advance.
+~code python
+from sklearn.model_selection import train_test_split
+X, y = list(range(10)), [0] * 8 + [1] * 2
+a, b, ya, yb = train_test_split(X, y, test_size=0.5, stratify=y, random_state=42)
+print(sum(ya), sum(yb))
+~out
+1 1
+~iq
+What is cross-validation? :: Splitting the data into K parts, training on K − 1 and testing on the last one, K times. The average is more reliable than one split.
+~mis
+Choosing settings by looking at the test score again and again
+~rev
+Train, validation, test
+Stratify for uneven classes
+~quiz
+5-fold CV trains the model :: 5 times :: Once :: 10 times :: 4 times :: Each fold is the test set once.
+
+=== Overfitting and Underfitting | I | 6
+~def **Overfitting:** the model memorises the training data and fails on new data. **Underfitting:** it is too simple to learn the pattern.
+~detail
+Overfit: train score high, test score low. Underfit: both low.
+Fix overfitting: more data, simpler model, **regularisation** (L1, L2), dropout, early stopping, fewer features.
+Fix underfitting: a stronger model, better features, more training, less regularisation.
+~how
+Train 99%, test 70% :: Overfitting.
+Train 60%, test 58% :: Underfitting.
+Train 90%, test 88% :: Good fit.
+~dia fit
+~world Memorising answers versus understanding the chapter versus not studying at all.
+~table
+Point | Underfit | Good | Overfit
+Train score | Low | High | Very high
+Test score | Low | High | Low
+~iq
+How do you detect and fix overfitting? :: Compare train and test scores. A big gap means overfitting. I try more data, a simpler model, regularisation and cross-validation.
+What is the difference between L1 and L2? :: L1 can push some weights to exactly zero, so it also selects features. L2 makes all weights small.
+~mis
+Being happy with 100% training accuracy
+~rev
+Gap between train and test = overfitting
+Both low = underfitting
+~quiz
+Train 99%, test 65%. This is :: Overfitting :: Underfitting :: A good fit :: Data scaling :: The model memorised the training data.
+
+=== Bias and Variance | I | 6
+~def **Bias** is error from wrong, too-simple assumptions. **Variance** is error from being too sensitive to the training data.
+~detail
+High bias → underfitting. High variance → overfitting.
+Making the model more complex lowers bias and raises variance. The best point is in between: the **bias-variance trade-off**.
+Bagging (random forest) mainly lowers variance. Boosting mainly lowers bias.
+~how
+Straight line for a curve :: High bias.
+Very wavy line through each point :: High variance.
+Smooth curve :: Balanced.
+~dia versus Darts on a board
+High bias | High variance
+All together, but far off | Spread everywhere
+Too simple | Too complex
+More features help | More data helps
+~world Darts. High bias: all darts close together but far from the centre. High variance: spread everywhere.
+~iq
+Explain the bias-variance trade-off. :: A simple model misses the pattern (bias). A complex one learns noise (variance). We look for the complexity with the lowest total error on unseen data.
+~mis
+Mixing them up. Bias = under, variance = over
+~rev
+Bias ↑ simple, variance ↑ complex
+~quiz
+A deep, unlimited decision tree usually has :: High variance :: High bias :: Both low :: No error :: It memorises the training data.
+
+=== Model Evaluation | I | 6
+~def Checking **how good** a model is, with the right measure for the problem.
+~detail
+Classification: accuracy, precision, recall, F1, **ROC-AUC**. Regression: MAE, RMSE, R². Clustering: silhouette.
+**ROC-AUC** is the chance that the model scores a random positive above a random negative. 0.5 is guessing and 1.0 is perfect.
+Always compare with a simple **baseline**.
+~how
+What does a mistake cost? :: Missing a sick patient or a false alarm?
+Choose the measure :: Recall or precision.
+Compare with a baseline :: Is it really better?
+Check on unseen data :: Holdout or cross-validation.
+~dia split Which measure?
+What do you predict?
+A class, balanced :: Accuracy, F1
+A rare class :: Precision, recall
+A number :: MAE, RMSE, R²
+Groups :: Silhouette
+~world Judging a bowler by wickets, a batter by runs.
+~table
+Problem | Good measure
+Rare class, such as fraud | Precision, recall, F1
+Ranking leads | ROC-AUC
+Predicting sales | MAE or RMSE against a baseline
+Clustering | Silhouette
+~iq
+What does ROC-AUC of 0.87 mean? :: If I take one lead that converted and one that didn't, the model ranks the converted one higher about 87% of the time.
+~mis
+Reporting only accuracy
+~rev
+Right measure for the cost of mistakes
+Always beat a baseline
+~quiz
+ROC-AUC of 0.5 means :: Random guessing :: Perfect :: Half the data is missing :: 50% recall :: It can't separate the classes.
+
+=== Confusion Matrix | B | 6
+~def A table that counts **right and wrong predictions** for each class.
+~fig confusion
+~detail
+**TP:** said yes, and it was yes. **TN:** said no, and it was no. **FP:** said yes, but it was no (false alarm, Type I). **FN:** said no, but it was yes (missed, Type II).
+All other measures come from these four numbers.
+~world A fire alarm. FP: it rings without a fire. FN: a fire and no ring.
+~code python
+actual = [1, 1, 1, 0, 0, 0]
+pred   = [1, 1, 0, 0, 0, 1]
+pairs = list(zip(actual, pred))
+print("TP", pairs.count((1, 1)), "FN", pairs.count((1, 0)), "FP", pairs.count((0, 1)), "TN", pairs.count((0, 0)))
+~out
+TP 2 FN 1 FP 1 TN 2
+~iq
+What is the difference between a Type I and a Type II error? :: Type I is a false positive, a false alarm. Type II is a false negative, a missed case.
+~mis
+Mixing rows and columns. Always check which is actual
+~rev
+Second letter = what the model said
+First letter = right or wrong
+~quiz
+A sick patient is told “healthy”. This is a :: False negative :: False positive :: True negative :: True positive :: The model said no, but the truth was yes.
+
+=== Accuracy | B | 4
+~def The share of **all predictions that are right**: (TP + TN) / total.
+~detail
+Easy to understand, but misleading when classes are uneven.
+If 99 of 100 mails are normal, a model that always says “normal” has 99% accuracy and catches nothing.
+~how
+TP 40, TN 45 :: 85 right.
+Total 100 :: All predictions.
+Accuracy :: 85%.
+~world A weather app that always says “no rain” in summer. Mostly right, not useful.
+~iq
+When is accuracy a bad measure? :: When one class is rare, such as fraud. A model can ignore the rare class and still score high. Use precision, recall or F1.
+~mis
+Reporting accuracy on uneven data
+~rev
+(TP + TN) / all
+Bad for rare classes
+~quiz
+1% of transactions are fraud. Always saying “not fraud” gives accuracy :: 99% :: 1% :: 50% :: 0% :: But it catches no fraud.
+
+=== Precision | B | 4
+~def Of all the items the model **called positive**, how many really are? TP / (TP + FP).
+~detail
+Focus on precision when a **false alarm is costly**: an important mail sent to spam.
+~how
+Model says 50 are spam :: TP + FP.
+40 really are :: TP.
+Precision :: 40 / 50 = 80%.
+~dia chain Look at my “yes” answers
+I said “spam” 8 times :: Predicted positive.
+6 were right :: TP = 6
+2 were wrong :: FP = 2
+6 / 8 :: Precision = 0.75
+~world A fisher's net: of everything caught, how much is fish?
+~iq
+Give a case where precision matters more. :: Spam filtering, because losing an important mail is worse than seeing one spam.
+~mis
+Mixing it up with recall. Precision looks at predictions
+~rev
+TP / predicted positives
+Avoid false alarms
+~quiz
+TP 30, FP 10. Precision? :: 75% :: 30% :: 25% :: 90% :: 30 out of 40.
+
+=== Recall | B | 4
+~def Of all the items that **really are positive**, how many did we find? TP / (TP + FN).
+~detail
+Focus on recall when **missing one is dangerous**: disease, fraud. Also called sensitivity.
+Lowering the threshold raises recall and usually lowers precision.
+~how
+100 patients are sick :: TP + FN.
+We found 90 :: TP.
+Recall :: 90%.
+~dia chain Look at the real “yes” cases
+10 real spam mails :: Actual positive.
+I found 6 :: TP = 6
+I missed 4 :: FN = 4
+6 / 10 :: Recall = 0.60
+~world Of all the fish in the pond, how many did you catch?
+~iq
+Give a case where recall matters more. :: Cancer screening. Missing a patient is far worse than one extra test.
+~mis
+Aiming for 100% recall by calling everything positive
+~rev
+TP / actual positives
+Avoid misses
+~quiz
+TP 30, FN 20. Recall? :: 60% :: 40% :: 30% :: 75% :: 30 out of 50.
+
+=== F1 Score | B | 4
+~def One number that **balances precision and recall**: 2PR / (P + R).
+~detail
+It is the **harmonic mean**, so if one is very low, F1 is low too. Precision 100% and recall 10% gives F1 of only 18%, not 55%.
+Use it when both errors matter and classes are uneven.
+~how
+P = 0.8, R = 0.6 :: Different values.
+2 × 0.8 × 0.6 = 0.96 :: Top.
+0.8 + 0.6 = 1.4 :: Bottom.
+F1 = 0.69 :: Closer to the smaller one.
+~world A chain is as strong as its weakest link.
+~code python
+f1 = lambda p, r: round(2 * p * r / (p + r), 2)
+print(f1(0.8, 0.6), f1(1.0, 0.1))
+~out
+0.69 0.18
+~iq
+Why harmonic mean and not the normal average? :: It punishes a low value. A model can't get a good F1 by being good at only one of the two.
+~mis
+Reporting F1 without saying what the positive class is
+~rev
+2PR / (P + R)
+Low if either is low
+~quiz
+P = 0.5 and R = 0.5. F1? :: 0.5 :: 1.0 :: 0.25 :: 0.75 :: Equal values give the same F1.
+
+=== Linear Regression | B | 7
+~def Fits a **straight line** to predict a number: y = mx + c.
+~detail
+It chooses the line with the smallest **sum of squared errors** (least squares).
+With many features: y = w1x1 + w2x2 + … + b.
+Assumptions: a straight-line relation, independent errors, steady spread of errors, and features not too related to each other (**multicollinearity**).
+~how
+Start with a line :: Any slope.
+Measure the errors :: Square and add.
+Adjust slope and height :: By formula or gradient descent.
+Stop at the smallest error :: The best line.
+~dia loop Finding the line
+Start with any line :: y = wx + b
+Measure the errors :: Distance to each point, squared.
+Turn the line a little :: Change w and b.
+Smaller error? :: Keep going.
+~world Guessing the auto fare: a fixed charge (c) plus a rate per km (m).
+~code python
+x, y = [1, 2, 3, 4], [30, 50, 70, 90]
+mx, my = sum(x) / 4, sum(y) / 4
+m = sum((a - mx) * (b - my) for a, b in zip(x, y)) / sum((a - mx) ** 2 for a in x)
+print(m, my - m * mx)
+~out
+20.0 10.0
+~iq
+What does the slope mean? :: How much y changes when x goes up by 1, with other features fixed.
+What cost function does it use? :: Mean squared error, or the sum of squared errors.
+~mis
+Using it for yes/no answers
+~rev
+y = mx + c
+Minimise squared errors
+~quiz
+y = 20x + 10. Prediction for x = 5? :: 110 :: 100 :: 35 :: 130 :: 20 × 5 + 10.
+
+=== Logistic Regression | B | 6
+~def A **classification** model that gives a probability between 0 and 1.
+~detail
+It calculates a linear score, then passes it through the **sigmoid** curve: 1 / (1 + e^(−z)).
+Above the threshold → class 1. Loss function: **log loss** (cross-entropy).
+The name says regression, but the job is classification.
+~how
+z = w1x1 + w2x2 + b :: A normal score.
+Sigmoid(z) :: Squeezed to 0–1.
+0.82 ≥ 0.5 :: Class 1.
+~dia chain Line, then S-curve
+Inputs :: Hours studied = 5
+w·x + b :: 1.6
+Sigmoid :: 0.83
+≥ 0.5? :: Pass
+~world Chance of passing, based on hours studied.
+~code python
+import math
+sigmoid = lambda z: 1 / (1 + math.exp(-z))
+print(sigmoid(0), round(sigmoid(1.5), 2))
+~out
+0.5 0.82
+~table
+Point | Linear | Logistic
+Output | Any number | 0 to 1
+Used for | Numbers | Classes
+Loss | Squared error | Log loss
+~iq
+Why not use linear regression for classification? :: Its output can go below 0 or above 1, and outliers move the line. Logistic gives a proper probability.
+~mis
+Saying it predicts numbers because of the name
+~rev
+Linear score → sigmoid → probability
+Log loss
+~quiz
+Sigmoid(0) is :: 0.5 :: 0 :: 1 :: −1 :: The middle of the curve.
+
+=== Decision Trees | B | 7
+~def A model that asks a **series of yes/no questions** until it reaches an answer.
+~detail
+At each step it picks the question that makes the groups **most pure**, using **Gini** or **entropy (information gain)**.
+Easy to explain and needs no scaling. But it overfits easily. Limit it with `max_depth`, `min_samples_leaf` or pruning.
+~how
+All customers :: Mixed.
+Support cases > 3? :: Best first question.
+Yes: tier = basic? :: Next question.
+Leaf :: “Likely to churn.”
+~dia split Will the customer buy?
+Visited more than 3 times?
+Yes, and cart is full :: Buys
+Yes, but cart is empty :: Maybe
+No :: Doesn't buy
+~world The game of 20 questions.
+~code python
+def gini(yes, no):
+    t = yes + no
+    return round(1 - (yes / t) ** 2 - (no / t) ** 2, 2)
+print(gini(5, 5), gini(9, 1), gini(10, 0))
+~out
+0.5 0.18 0.0
+~iq
+What is Gini impurity? :: How mixed a group is. 0 means pure. For two classes, the maximum is 0.5.
+How do you stop a tree from overfitting? :: Limit depth, need a minimum number of samples in a leaf, prune it, or use a random forest.
+~mis
+Growing the tree without a limit
+~rev
+Best question = most pure groups
+Overfits easily
+~quiz
+Gini of a group with only one class is :: 0 :: 1 :: 0.5 :: 100 :: It is completely pure.
+
+=== Random Forest | I | 6
+~def Many decision trees that **vote** together.
+~detail
+Each tree sees a random sample of rows (**bootstrap**) and a random set of columns at each split. So trees make different mistakes, and voting cancels many of them. This is **bagging**.
+More accurate and stable than one tree, but slower and harder to explain. It gives **feature importance**.
+**Boosting** (XGBoost) builds trees one after another, each fixing the last one's mistakes.
+~how
+Take random samples :: One for each tree.
+Grow different trees :: Random columns at each split.
+Each tree votes :: Yes, no, yes…
+Majority wins :: For numbers, take the average.
+~dia split Many trees vote
+New customer
+Tree 1 :: Buys
+Tree 2 :: Doesn't buy
+Tree 3 :: Buys
+Vote :: Buys (2 of 3)
+~world Asking 100 people instead of one expert.
+~code python
+votes = ["convert", "convert", "lost"]
+print(max(set(votes), key=votes.count))
+~out
+convert
+~table
+Point | Bagging | Boosting
+Trees built | Independently | One after another
+Mainly lowers | Variance | Bias
+Example | Random forest | XGBoost
+~iq
+Why is a random forest better than one tree? :: Different trees make different mistakes, and averaging lowers variance, so it overfits less.
+~mis
+Saying random forest can never overfit
+~rev
+Random rows + random columns + vote
+Bagging lowers variance
+~quiz
+Random forest is an example of :: Bagging :: Boosting :: Clustering :: Regression only :: Trees are trained independently.
+
+=== K-Means Clustering | I | 8
+~def Splits data into **K groups**, each around its own centre (**centroid**).
+~fig kmeans
+~detail
+It repeats two steps until nothing moves: assign each point to the nearest centre, then move each centre to the average of its points.
+**Choosing K:** the elbow method (inertia vs K) or the silhouette score.
+**k-means++** spreads the starting centres. `n_init=10` tries ten starts and keeps the best.
+Weak points: you must choose K, it likes round groups, outliers pull the centres, and it struggles with many columns.
+~world Placing 3 water tanks in a village so each house uses the nearest one, then moving the tanks to the middle of their users.
+~code python
+from sklearn.cluster import KMeans
+km = KMeans(n_clusters=2, n_init=10, random_state=42).fit([[1], [2], [10], [11]])
+print(sorted(c[0] for c in km.cluster_centers_.tolist()), km.inertia_)
+~out
+[1.5, 10.5] 1.0
+~iq
+How does K-Means work? :: Pick K centres, assign points to the nearest one, move centres to the average, and repeat until they stop moving.
+Why K = 7? :: It was chosen by hand to get readable families. The code has no elbow method. Say this honestly.
+~mis
+Claiming that K-Means makes the recommendations
+Mixing up K-Means with k-NN
+~rev
+Assign, move, repeat
+Elbow or silhouette for K
+~quiz
+Inertia measures :: Squared distance to the centres :: Number of clusters :: Accuracy :: Time taken :: Lower means tighter groups.
+K-Means stops when :: Centres stop moving :: K becomes 1 :: Accuracy is 100% :: All points are used once :: That is called convergence.
+
+=== Neural Networks | I | 7
+~def A model made of layers of connected **neurons**. Each does a small calculation and passes the result on.
+~fig nn
+~detail
+One neuron: multiply inputs by **weights**, add a **bias**, pass through an **activation function**.
+Layers: input, hidden, output. More than one hidden layer is usually called **deep**.
+Training: forward pass → loss → backpropagation → update the weights. One pass through all data is an **epoch**. A **batch** is a small part of it.
+~how
+Inputs × weights + bias :: A weighted sum.
+Activation :: Adds a bend, so it can learn curves.
+Next layer :: Same again.
+Output :: Compare with the truth and learn.
+~world A group of people passing on a decision, each giving more importance to some voices.
+~code python
+def neuron(x, w, b):
+    z = sum(a * c for a, c in zip(x, w)) + b
+    return max(0, z)          # ReLU
+print(neuron([1, 2], [0.5, 1.0], -1))
+~out
+1.5
+~iq
+What are weights and bias? :: Weights say how important each input is. Bias moves the result up or down. Both are learned.
+What is an epoch? :: One full pass over the training data.
+~mis
+Saying it works exactly like the brain
+~rev
+Weighted sum + bias → activation
+Epoch: all data once. Batch: a part
+~quiz
+1,000 samples with batch size 100. Updates per epoch? :: 10 :: 100 :: 1,000 :: 1 :: 1,000 / 100.
+
+=== Activation Functions | I | 6
+~def A function that adds a **bend (non-linearity)** to a neuron's output.
+~fig activation
+~detail
+Without it, many layers together would still be one straight line.
+**ReLU** for hidden layers: simple and fast. **Sigmoid** for a yes/no output. **Softmax** for one of many classes: outputs add up to 1. **Tanh** is centred on zero.
+Sigmoid and tanh become flat at the ends, so gradients become tiny: the **vanishing gradient** problem.
+**Dying ReLU:** a neuron stuck at 0. Leaky ReLU helps.
+~how
+Hidden layers :: ReLU.
+Two classes :: Sigmoid at the end.
+Many classes :: Softmax at the end.
+A number :: No activation (linear).
+~world A dimmer switch decides how much light passes.
+~code python
+import math
+def softmax(z):
+    e = [math.exp(v) for v in z]
+    return [round(v / sum(e), 2) for v in e]
+print(softmax([2.0, 1.0, 0.1]))
+~out
+[0.66, 0.24, 0.1]
+~iq
+Why do we need activation functions? :: Without them, stacked layers are the same as one linear layer, so the network couldn't learn curves.
+~mis
+Using softmax in hidden layers without a reason
+~rev
+Hidden: ReLU. Two classes: sigmoid. Many: softmax
+~quiz
+ReLU(−3) is :: 0 :: −3 :: 3 :: 1 :: Negative values become zero.
+
+=== Backpropagation | A | 7
+~def The method that finds **how much each weight caused the error**, working from the output back to the input.
+~detail
+It uses the **chain rule** from calculus to find the **gradient** of the loss for each weight.
+Backpropagation only calculates gradients. The **optimizer** (gradient descent, Adam) uses them to change the weights.
+~how
+Forward pass :: Calculate the prediction.
+Loss :: How wrong is it?
+Backward pass :: Send the error back, layer by layer.
+Gradients :: One for each weight.
+Optimizer :: Changes the weights a little.
+~fig backprop
+~world A wrong bill in a restaurant. You go back: cashier, waiter, kitchen, and see who caused how much of it.
+~code python
+# prediction = w * x, loss = (prediction - y)^2
+w, x, y, lr = 1.0, 2.0, 10.0, 0.1
+for _ in range(3):
+    pred = w * x
+    grad = 2 * (pred - y) * x      # chain rule
+    w -= lr * grad
+    print(round(w, 3))
+~out
+4.2
+4.84
+4.968
+~iq
+Is backpropagation the same as gradient descent? :: No. Backpropagation calculates the gradients. Gradient descent uses them to update the weights.
+~mis
+Mixing the two up
+~rev
+Forward, loss, backward, update
+Chain rule
+~quiz
+Backpropagation calculates :: Gradients :: Accuracy :: New data :: The learning rate :: The optimizer does the update.
+
+=== Gradient Descent | I | 7
+~def A way to **reduce error step by step**, by moving the weights downhill.
+~fig gradient
+~detail
+new weight = old weight − **learning rate** × gradient.
+Too large a learning rate jumps around. Too small is slow.
+**Batch** uses all data per step. **Stochastic** uses one sample. **Mini-batch** uses a small group, and it is what people normally use.
+**Adam** adjusts the step size for each weight.
+~world Walking down a hill in fog. You feel the slope and take a step.
+~code python
+w = 4.5
+for _ in range(20):
+    w -= 0.2 * 2 * w       # gradient of w^2 is 2w
+print(round(w, 4))
+~out
+0.0002
+~iq
+What is the learning rate? :: The size of each step. Too high can overshoot, too low makes training very slow.
+What is the difference between batch, stochastic and mini-batch? :: The amount of data used per update: all, one, or a small group.
+~mis
+Changing many settings together when the loss explodes. Lower the learning rate first
+~rev
+w = w − lr × gradient
+Mini-batch is standard
+~quiz
+The loss is jumping up and down wildly. First try :: A smaller learning rate :: A larger learning rate :: More layers :: Less data :: The steps are too big.
+
+=== CNN | A | 7
+~def A Convolutional Neural Network is made for **images**. Small filters slide over the picture to find patterns.
+~detail
+**Convolution** layers find edges, then shapes, then objects. **Pooling** makes the picture smaller and keeps the important part. **Fully connected** layers give the final answer.
+The same filter is used everywhere (**weight sharing**), so it has far fewer weights than a normal network.
+Output size = (N − F + 2P) / S + 1.
+~how
+Image :: Pixels.
+Convolution + ReLU :: Edges and textures.
+Pooling :: Half the size.
+More layers :: Eyes, wheels, letters.
+Softmax :: “Cat: 0.93”.
+~dia chain What a CNN sees
+Photo :: Pixels.
+First filters :: Edges.
+Next filters :: Corners and curves.
+Deeper filters :: Strap, heel.
+Dense layer :: Joins everything.
+Softmax :: “Heel 0.91”
+~world Checking a big photo through a small moving window.
+~code python
+n, f, p, s = 32, 5, 0, 1
+print((n - f + 2 * p) // s + 1)
+~out
+28
+~iq
+Why use a CNN for images instead of a normal network? :: It keeps the position of pixels, shares weights, and needs far fewer parameters.
+What does pooling do? :: Reduces the size, saves work, and makes the model less sensitive to small shifts.
+~mis
+Skipping data augmentation when you have few images
+~rev
+Convolution → pooling → dense
+Weight sharing
+~quiz
+Max pooling 2×2 on [[1, 3], [2, 9]] gives :: 9 :: 15 :: 3.75 :: 1 :: It keeps the maximum.
+
+=== RNN | A | 6
+~def A Recurrent Neural Network reads **sequences** one step at a time and keeps a small memory.
+~detail
+The **hidden state** carries information from earlier words to later ones.
+Problem: over long sequences, gradients vanish, so it forgets the beginning.
+**LSTM** uses gates (forget, input, output) to keep important things longer. **GRU** is a simpler version.
+Transformers replaced RNNs in most language work, because they see the whole sequence together and train in parallel.
+~how
+Word 1 :: Creates memory h1.
+Word 2 + h1 :: Creates h2.
+Word 3 + h2 :: And so on.
+Last state :: Used for the answer.
+~dia chain Reading “not good at all”
+not :: Memory: something negative?
+good :: Memory: “not good”.
+at :: Memory stays.
+all :: Memory: strong “not good”.
+Output :: Negative
+~world Listening to a long story and remembering only the recent part clearly.
+~table
+Point | RNN | LSTM | Transformer
+Long memory | Weak | Better | Strong
+Parallel training | No | No | Yes
+~iq
+Why were LSTMs created? :: Simple RNNs forget long-distance information because gradients vanish. LSTM gates decide what to keep and what to forget.
+~mis
+Saying RNNs are never used now
+~rev
+Sequence + hidden state
+Vanishing gradient → LSTM, GRU
+~quiz
+Which helps an LSTM remember longer? :: Gates :: Pooling :: Softmax :: Dropout :: They control what stays in memory.
+
+=== Transformers | A | 8
+~def A neural network that uses **attention** to look at all words at once and decide which ones matter to each other.
+~detail
+In “The bag didn't fit in the car because **it** was too big”, attention links “it” with “bag”.
+Each word gives a **Query** (what I look for), a **Key** (what I offer) and a **Value** (my content). Score = Query · Key. Softmax turns scores into weights, and we mix the Values.
+**Multi-head** attention looks for several relations together. **Positional encoding** adds word order.
+**Encoder** models like BERT understand text. **Decoder** models like GPT write text.
+It was introduced in the 2017 paper “Attention Is All You Need”.
+~how
+Tokens → embeddings :: Plus position.
+Self-attention :: Each word looks at the others.
+Feed-forward layer :: More processing.
+Repeat many times :: Dozens of layers.
+Output :: Meaning, or the next token.
+~fig attention
+~dia chain Inside a transformer
+Tokens :: Pieces of text.
+Embedding + position :: Meaning and order.
+Self-attention :: Who is important for whom?
+Feed-forward :: Think about each token.
+Repeat many times :: Many layers.
+Next token :: With probabilities.
+~world In a meeting, you listen more to the people related to your question.
+~iq
+What is self-attention? :: Each word compares itself with all words in the sentence and takes more information from the relevant ones.
+What is the difference between BERT and GPT? :: BERT is an encoder that reads in both directions and is good for understanding. GPT is a decoder that predicts the next token and is good for writing.
+~mis
+Forgetting positional encoding. Attention alone doesn't know the order
+~rev
+Query, Key, Value
+Parallel, long-range
+~quiz
+What gives a transformer word order? :: Positional encoding :: Softmax :: Pooling :: The loss function :: Attention itself has no order.
+
+=== Generative AI | I | 6
+~def AI that **creates new content**: text, images, code, audio.
+~detail
+**Discriminative** models decide between classes (spam or not). **Generative** models learn what data looks like and make new samples.
+Text: LLMs. Images: **diffusion** models start from noise and clean it step by step. Older image models: **GANs**, where a generator and a judge compete.
+Risks: wrong facts, bias, copyright, private data. So keep a human check.
+~how
+Prompt :: “Write a follow-up mail.”
+Model predicts :: One token after another.
+Settings :: Temperature controls randomness.
+Person checks :: Before using it.
+~dia split What it creates
+Generative AI
+Text :: LLM
+Images :: Diffusion models
+Speech :: Text to speech
+Code :: LLM trained on code
+~world A cook who tasted thousands of dishes and now makes a new one.
+~table
+Point | Discriminative | Generative
+Question | Which class is it? | What could it look like?
+Example | Lead scoring | Chat assistant
+~iq
+What is temperature? :: It controls randomness. Low gives steady, focused answers. High gives more variety.
+~mis
+Trusting the output without checking
+~rev
+Creates new content
+Low temperature for facts
+~quiz
+For answers from company documents, temperature should be :: Low :: Very high :: Random :: Negative :: We want steady answers.
+
+=== Large Language Models | I | 8
+~def An LLM is a very large transformer trained on huge amounts of text to **predict the next token**.
+~detail
+**Pre-training** learns language in general. **Fine-tuning** and human feedback make it follow instructions.
+**Tokens** are pieces of words. The **context window** is how much it can read at once.
+It doesn't look up facts in a database, so it can sound sure and still be wrong: a **hallucination**.
+Ways to improve answers: better **prompts**, **RAG** (give it documents), **fine-tuning** (change its behaviour or style).
+~how
+“The capital of India is” :: Turned into tokens.
+Model gives probabilities :: New: 0.9, Mumbai: 0.02…
+Pick one :: “New”.
+Repeat :: “Delhi”. Until it is finished.
+~dia chain How an LLM is made and used
+Huge text :: Books, web, code.
+Pre-training :: Predict the next token.
+Instruction tuning :: Learn to follow requests.
+Human feedback :: Prefer helpful, safe answers.
+Your prompt :: Token after token comes the answer.
+~world The keyboard suggestion on your phone, but trained on a huge library.
+~table
+Way | Use when | Changes the model?
+Prompting | The model already knows | No
+RAG | It needs your own or fresh facts | No
+Fine-tuning | It needs a style or special behaviour | Yes
+~iq
+RAG or fine-tuning for company documents? :: RAG, because documents change often, sources can be shown, and it is cheaper. Fine-tuning teaches style, and is weak at adding facts you can trace.
+What is a token? :: A piece of text the model reads, often a part of a word. Cost and limits are counted in tokens.
+~mis
+Saying the LLM “searches the internet” by itself
+~rev
+Predicts the next token
+Prompt → RAG → fine-tune
+~quiz
+Company policy changes every month. Best choice? :: RAG :: Fine-tuning each time :: A bigger model :: Higher temperature :: Just update the documents.
+
+=== scikit-learn | B | 12
+~def scikit-learn is the standard Python library for **classical machine learning**. Every model is used in the same way.
+~detail
+Three methods to know: **fit** (learn), **predict** (answer), **transform** (change data). `fit_transform` does fit and transform together.
+**Estimator:** learns with fit. **Transformer:** changes data (scaler, TfidfVectorizer). **Pipeline:** steps in one object, which prevents leakage.
+**GridSearchCV** tries many settings with cross-validation. **ColumnTransformer** treats number and text columns differently.
+On test data call only `transform` or `predict`. Never `fit`.
+~how
+Split :: train_test_split.
+Pipeline :: Scaler + model.
+fit on train :: Learns scale and weights.
+predict on test :: Uses the same scale.
+Measure :: classification_report.
+~dia chain One style for every model
+fit :: Learn.
+transform :: Change the data.
+predict :: Answer.
+score :: Check.
+~world Every TV remote has the same power button. Every sklearn model has fit and predict.
+~code python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+X, y = load_iris(return_X_y=True)
+Xa, Xb, ya, yb = train_test_split(X, y, stratify=y, random_state=1)
+pipe = make_pipeline(StandardScaler(), KNeighborsClassifier())
+grid = GridSearchCV(pipe, {"kneighborsclassifier__n_neighbors": [3, 5, 7]}, cv=5).fit(Xa, ya)
+print(grid.best_params_["kneighborsclassifier__n_neighbors"] in (3, 5, 7), grid.score(Xb, yb) > 0.9)
+~out
+True True
+~table
+Method | Use on train | Use on test
+fit | Yes | No
+transform | Yes | Yes
+fit_transform | Yes | No
+predict | For checking | Yes
+~iq
+What is the difference between fit, transform and fit_transform? :: fit learns from the data, transform applies it, and fit_transform does both. On test data I use only transform.
+What is a Pipeline and why use it? :: It joins the preparation steps and the model in one object. It avoids leakage and is easy to save.
+What does GridSearchCV do? :: It tries every combination of given settings with cross-validation and keeps the best.
+~mis
+Calling fit_transform on the test set
+~rev
+fit, transform, predict
+Pipeline prevents leakage
+~quiz
+On test data, a StandardScaler should call :: transform :: fit :: fit_transform :: predict :: It must use the training mean.

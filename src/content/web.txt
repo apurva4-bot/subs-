@@ -1,0 +1,1315 @@
+=== Introduction | B | 6 | HTML
+~def HTML (HyperText Markup Language) gives a web page its **structure**: headings, text, images, links and forms.
+~detail
+HTML is structure, CSS is looks, JavaScript is behaviour. HTML is a markup language, not a programming language.
+The browser reads HTML and builds the **DOM**, a tree of elements in memory.
+`<head>` holds information about the page. `<body>` holds what people see.
+~how
+Browser asks for a URL :: The server sends HTML.
+Parse HTML :: The DOM tree is built.
+Load CSS and JS :: Styles and scripts are fetched.
+Paint :: The page appears.
+~world A house: HTML is the walls, CSS is the paint, JavaScript is the electricity.
+~code html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dupe Finder</title>
+</head>
+<body>
+  <h1>Find a cheaper dupe</h1>
+  <p>Compare ingredients, not brands.</p>
+</body>
+</html>
+~iq
+What does <!DOCTYPE html> do? :: It tells the browser to use standards mode for modern HTML. Without it, old “quirks mode” layout may be used.
+Is HTML a programming language? :: No, it is a markup language. It describes structure and has no logic such as loops.
+~mis
+Forgetting the viewport meta tag, so the page looks tiny on phones
+~rev
+Structure, style, behaviour = HTML, CSS, JS
+Browser turns HTML into the DOM
+~quiz
+What does the browser build from HTML? :: The DOM tree :: A database :: Bytecode :: A JSON file :: JavaScript works on this tree.
+
+=== Elements and Tags | B | 6 | HTML
+~def A **tag** is the word in angle brackets. An **element** is the opening tag, the content and the closing tag together.
+~detail
+**Attributes** add information: `<a href="/about">`.
+**Block** elements (div, p, h1) start on a new line. **Inline** elements (span, a, strong) stay in the line.
+**Void** elements have no closing tag: img, br, input.
+`id` is unique on a page. `class` can be shared by many elements.
+~how
+<a :: The tag starts.
+href="/about" :: An attribute.
+>About :: The content.
+</a> :: The closing tag.
+~world A box with a label. The tag is the label, the content is inside.
+~code html
+<div class="card" id="serum">
+  <img src="serum.jpg" alt="Bottle of serum">
+  <h2>Hydrating Serum</h2>
+  <p>Price: <strong>₹599</strong></p>
+  <a href="/products/serum">Details</a>
+</div>
+~table
+Point | id | class
+Unique | Yes, one per page | No, reused
+CSS selector | #serum | .card
+~iq
+What is the difference between div and span? :: div is a block container and starts on a new line. span is inline and is used inside text.
+Why is alt text important? :: Screen readers speak it, and it shows when the image fails to load.
+~mis
+Using the same id twice
+Leaving images without alt
+~rev
+Element = tag + content
+Block takes a line, inline flows
+~quiz
+Which element is inline? :: span :: div :: p :: h1 :: span stays within the line.
+
+=== Forms | B | 7 | HTML
+~def A form collects input from the user and sends it somewhere.
+~detail
+Each input needs a **label** (linked with `for` and `id`) and a **name**, because the name becomes the key in the data.
+Useful types: text, email, password, number, date, checkbox, radio, file.
+HTML can check simple rules: `required`, `min`, `pattern`. The server must check again, because anyone can skip the browser.
+In React we usually stop the normal submit with `e.preventDefault()` and send JSON.
+~how
+User presses submit :: The browser checks required fields.
+submit event :: JavaScript can take over here.
+Request :: Data goes to the API.
+Server validates again :: Never trust the browser alone.
+~world A bank form with boxes and a clerk who checks it again.
+~code html
+<form action="/search" method="get">
+  <label for="q">Product name</label>
+  <input id="q" name="q" type="search" required minlength="2">
+  <button>Find dupe</button>
+</form>
+~table
+Point | GET | POST
+Data goes in | The URL | The request body
+Use for | Searching | Creating or logging in
+Bookmark | Yes | No
+~iq
+Why must the server validate again? :: Browser checks can be turned off or skipped by calling the API directly.
+~mis
+Using a placeholder instead of a label
+Sending a password with GET
+~rev
+label + name on every input
+Validate on both sides
+~quiz
+Which attribute becomes the key in submitted data? :: name :: id :: class :: type :: An input without a name isn't sent.
+
+=== Semantic HTML | B | 5 | HTML
+~def Semantic HTML uses tags that **say what the content is**: header, nav, main, article, section, footer.
+~why It helps screen readers, search engines and other developers.
+~detail
+`<div>` means nothing. `<nav>` means navigation.
+Use one `<main>` per page and headings in order: h1, then h2.
+Use `<button>` for actions and `<a>` for going to another page. A clickable div doesn't work with a keyboard.
+~how
+<header> :: Logo and menu.
+<main> :: The content of this page.
+<article> :: A piece that makes sense alone.
+<footer> :: Contact, copyright.
+~world A newspaper with clear sections, instead of one page of same-looking text.
+~code html
+<header><nav><a href="/">Home</a></nav></header>
+<main>
+  <article>
+    <h1>Fenty vs Swiss Beauty</h1>
+    <p>88% ingredient match.</p>
+  </article>
+</main>
+<footer>Contact us</footer>
+~iq
+What are the benefits of semantic HTML? :: Better accessibility, better search understanding and more readable code.
+What is the difference between section and article? :: An article makes sense on its own, like a blog post. A section is a themed part of a page.
+~mis
+Building the whole page from div
+~rev
+Tag tells meaning
+button = action, a = link
+~quiz
+Which tag is semantic? :: nav :: div :: span :: b :: It tells what the content is for.
+
+=== Tables | B | 4 | HTML
+~def An HTML table shows data in rows and columns with `<table>`, `<tr>`, `<th>` and `<td>`.
+~detail
+`<thead>` holds headings and `<tbody>` holds data. Use `<th>` for headings so screen readers understand them.
+`colspan` joins columns and `rowspan` joins rows.
+Use tables for data, not for page layout. For layout use Flexbox or Grid.
+~how
+<table> :: The whole table.
+<tr> :: One row.
+<th> or <td> :: Heading cell or data cell.
+~world A timetable on the college notice board.
+~code html
+<table>
+  <thead><tr><th>Product</th><th>Price</th></tr></thead>
+  <tbody>
+    <tr><td>Serum</td><td>₹599</td></tr>
+    <tr><td colspan="2">More coming soon</td></tr>
+  </tbody>
+</table>
+~iq
+Why not use tables for layout? :: They are hard to make responsive and confuse screen readers. CSS Grid and Flexbox are made for layout.
+~mis
+Forgetting horizontal scroll for wide tables on phones
+~rev
+tr row, th heading, td data
+colspan joins columns
+~quiz
+Which tag is a heading cell? :: th :: td :: tr :: thead :: thead is the group of heading rows.
+
+=== Selectors | B | 7 | CSS
+~def A selector tells CSS **which elements** to style.
+~detail
+`p` by tag, `.card` by class, `#menu` by id, `a:hover` by state, `.card > h2` for direct children, `input[type=email]` by attribute.
+When two rules clash, **specificity** decides: inline style beats id, id beats class, class beats tag. If equal, the later rule wins.
+`!important` jumps the queue. Avoid it, because it makes later changes painful.
+~how
+p {color: black} :: Weight 0-0-1.
+.price {color: green} :: Weight 0-1-0. Beats p.
+#main .price {color: red} :: Weight 1-1-0. Beats both.
+style="..." :: Beats all of them.
+~world Calling people in class: “everyone”, “the cricket team”, or “roll number 12”. The most exact call wins.
+~code css
+p { color: gray; }
+.price { color: green; }
+.card:hover { transform: translateY(-2px); }
+.card > h2 { margin: 0; }
+~table
+Selector | Matches
+.a .b | .b anywhere inside .a
+.a > .b | .b directly inside .a
+.a.b | One element with both classes
+.a, .b | Either one
+~iq
+What is CSS specificity? :: The weight that decides which rule wins: inline, then id, then class, then tag. With equal weight, the last one wins.
+What is a pseudo-class? :: A state such as :hover, :focus or :first-child. A pseudo-element such as ::before styles a part of an element.
+~mis
+Fixing every clash with !important
+~rev
+id > class > tag
+Equal weight: last rule wins
+~quiz
+Which wins: #a, .b or p? :: #a :: .b :: p :: The last one written :: An id has the most weight here.
+
+=== Box Model | B | 7 | CSS
+~def Every element is a box with four layers: **content, padding, border, margin**.
+~why “Why is my box wider than 200px?” is explained by this.
+~detail
+By default, `width` sets only the **content**. Padding and border are added on top.
+With `box-sizing: border-box`, width **includes** padding and border. Most projects set it for everything, and Tailwind does too.
+Vertical margins of neighbours can **collapse** into one: 20px and 30px become 30px, not 50px.
+~fig box
+~world A photo in a frame: photo (content), white mount (padding), frame (border), gap to the next frame (margin).
+~code css
+*, *::before, *::after { box-sizing: border-box; }
+.card { width: 200px; padding: 20px; border: 2px solid; margin: 16px; }
+~iq
+What does box-sizing: border-box do? :: It makes width and height include padding and border, so the box keeps the size you set.
+What is margin collapsing? :: Vertical margins of blocks that touch combine into the larger one. It doesn't happen between flex or grid items.
+~mis
+Using margin when you want space inside the background colour. That is padding
+~rev
+Content → padding → border → margin
+border-box keeps the width you set
+~quiz
+width 100, padding 10, border 5, default box-sizing. Visible width? :: 130 :: 100 :: 115 :: 120 :: 100 + 20 + 10.
+
+=== Flexbox | B | 7 | CSS
+~def Flexbox arranges items in **one direction**: a row or a column.
+~detail
+Put `display: flex` on the **parent**.
+`justify-content` moves items along the main axis. `align-items` moves them across it.
+When `flex-direction` is column, the axes swap.
+`flex: 1` lets an item grow to share free space. `gap` adds space between. `flex-wrap: wrap` lets items go to the next line.
+~fig flex
+~world Hanging clothes on one rope: you choose the spacing and how they line up.
+~code css
+.navbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.center { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+~iq
+How do you centre a div? :: On the parent: `display: flex; justify-content: center; align-items: center;` and a height. With Grid, `display: grid; place-items: center`.
+What does flex: 1 mean? :: Grow 1, shrink 1, basis 0. Items share the space equally.
+~mis
+Putting justify-content on the child
+~rev
+Parent gets display: flex
+justify = main axis, align = cross axis
+~quiz
+In a row, which property centres items vertically? :: align-items :: justify-content :: text-align :: flex-wrap :: It works on the cross axis.
+
+=== Grid | I | 6 | CSS
+~def CSS Grid arranges items in **rows and columns** at the same time.
+~detail
+`grid-template-columns: repeat(3, 1fr)` makes three equal columns. `fr` is a share of the free space.
+`repeat(auto-fill, minmax(220px, 1fr))` makes a responsive card grid without any media query.
+Use Flexbox for one direction, like a navbar. Use Grid for two, like a product page.
+~how
+display: grid :: The parent becomes a grid.
+Define columns :: For example 220px and 1fr.
+Items fill the cells :: In order, row by row.
+grid-column: span 2 :: One item can take more cells.
+~world Seats in a cinema: rows and columns together.
+~code css
+.products {
+  display: grid; gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+~table
+Point | Flexbox | Grid
+Direction | One | Two
+Best for | Navbars, button rows | Page layout, galleries
+~iq
+When do you use Grid instead of Flexbox? :: When I need rows and columns to line up together. For a single row or column, Flexbox is simpler. They also work well inside each other.
+~mis
+Fixing column widths in px, which breaks on phones
+~rev
+fr = share of free space
+auto-fill + minmax = responsive cards
+~quiz
+What is 1fr? :: One share of the free space :: One pixel :: One frame :: 1% of the screen :: Two 1fr columns are equal.
+
+=== Positioning | I | 6 | CSS
+~def `position` decides how an element is placed: static, relative, absolute, fixed or sticky.
+~detail
+**static** is normal flow. **relative** moves from its own place and keeps the gap.
+**absolute** leaves the flow and is placed from the nearest **positioned** ancestor.
+**fixed** sticks to the screen. **sticky** scrolls normally, then sticks at a limit.
+`z-index` decides which one is on top, and works on positioned elements (and flex or grid items).
+~how
+Parent: position relative :: It becomes the reference.
+Badge: position absolute :: It leaves the normal flow.
+top: 8px; right: 8px :: Measured from the parent's corner.
+~world Sticky is a note on your fridge door that stays when you scroll the shopping list.
+~code css
+.card { position: relative; }
+.badge { position: absolute; top: 8px; right: 8px; }
+.header { position: sticky; top: 0; z-index: 10; }
+~iq
+What is the difference between absolute and fixed? :: absolute is placed from the nearest positioned ancestor and scrolls with it. fixed is placed from the screen and stays when you scroll.
+~mis
+Using absolute without position: relative on the parent
+~rev
+absolute needs a positioned parent
+sticky needs top or another offset
+~quiz
+A header scrolls and then stays at the top. Which position? :: sticky :: static :: relative :: absolute :: It switches when it reaches the limit.
+
+=== Responsive Design | B | 6 | CSS
+~def Responsive design makes one page look good on **every screen size**.
+~detail
+Start with the phone layout, then add rules for bigger screens. This is **mobile-first**.
+Use flexible units: %, rem, fr, `clamp()`. Set `img { max-width: 100% }`.
+Media queries change the layout at a width. In Tailwind, `md:grid-cols-3` means “three columns from 768px”.
+~how
+Viewport meta tag :: Tells the phone to use its real width.
+Base styles :: One column for phones.
+@media (min-width: 768px) :: Two or three columns.
+Test at 360, 768 and 1280 :: Common widths.
+~world Water in a glass, a bottle or a bowl. Same water, new shape.
+~code css
+.grid { display: grid; gap: 16px; }
+@media (min-width: 768px)  { .grid { grid-template-columns: repeat(3, 1fr); } }
+h1 { font-size: clamp(1.75rem, 5vw, 3rem); }
+~iq
+How do you make a website responsive? :: For example with Tailwind's breakpoint classes, for example `md:grid-cols-3 lg:grid-cols-4` for product cards: fewer columns on phones, more on large screens.
+What is the difference between em and rem? :: rem is relative to the root font size. em is relative to the element's own font size, so nested values multiply.
+~mis
+Testing only by looking at your laptop
+~rev
+Mobile-first, then min-width
+Flexible units and max-width images
+~quiz
+Mobile-first media queries usually use :: min-width :: max-height :: print :: orientation only :: You add styles as the screen grows.
+
+=== Variables | B | 6 | JavaScript
+~def JavaScript variables are made with `const`, `let`, and the old `var`.
+~detail
+Use **const** by default. Use **let** when the value must change. Avoid **var**.
+const stops **reassigning**, not changing the content. A const array can still get `push`.
+let and const are **block scoped**. var is **function scoped**.
+**Hoisting:** declarations are known before the code runs. var gives `undefined` early, while let and const give an error until their line. That gap is the **temporal dead zone**.
+~how
+const x = 1 :: Known in this block.
+Read x before its line :: ReferenceError (temporal dead zone).
+Block ends :: x is gone.
+~world const is a permanent marker label on a box. The label stays, but you can still change what is in the box.
+~code js
+const cart = [];
+cart.push("shoe");          // allowed
+if (true) { var a = 1; let b = 2; }
+console.log(cart.length, a);
+console.log(typeof b);      // b is not visible here
+~out
+1 1
+undefined
+~table
+Point | var | let | const
+Scope | Function | Block | Block
+Reassign | Yes | Yes | No
+Redeclare | Yes | No | No
+~iq
+What is the difference between var, let and const? :: var is function scoped and can be redeclared. let is block scoped and can change. const is block scoped and can't be reassigned.
+What is hoisting? :: The engine registers declarations before running the code. var starts as undefined, and let and const can't be used before their line.
+~mis
+Thinking const makes an object unchangeable
+~rev
+const first, let if needed, never var
+Block scope
+~quiz
+const a = [1]; a.push(2); What happens? :: a is [1, 2] :: TypeError :: a stays [1] :: SyntaxError :: Only reassigning a is blocked.
+
+=== Data Types | B | 6 | JavaScript
+~def JavaScript has **primitives** (string, number, bigint, boolean, undefined, null, symbol) and **objects**.
+~detail
+Arrays and functions are objects too.
+**undefined** means no value was given. **null** means “empty on purpose”.
+`==` converts types before comparing. `===` doesn't. Use `===`.
+All normal numbers are floating point, so `0.1 + 0.2` is 0.30000000000000004.
+~how
+"5" == 5 :: "5" becomes the number 5, so true.
+"5" === 5 :: Different types, so false.
+"5" + 1 :: + joins, so "51".
+"5" - 1 :: − converts, so 4.
+~world == asks “do they look alike?”. === checks the ID card too.
+~code js
+console.log("5" == 5, "5" === 5);
+console.log("5" + 1, "5" - 1);
+console.log(typeof null, typeof [], Array.isArray([]));
+~out
+true false
+51 4
+object object true
+~iq
+What is the difference between == and ===? :: == converts types first, === compares type and value. I use === to avoid surprises.
+Why is typeof null "object"? :: It is an old bug in JavaScript that was kept so existing websites don't break.
+~mis
+Checking arrays with typeof
+~rev
+Always use the triple equals sign
+undefined: not given, null: empty on purpose
+~quiz
+What is "2" + 2? :: "22" :: 4 :: NaN :: An error :: + with a string joins text.
+[] == false gives true because of :: Type conversion :: A bug in arrays :: Hoisting :: Closures :: == converts both sides.
+
+=== Functions | B | 7 | JavaScript
+~def Functions are reusable blocks. In JavaScript they are values, so you can pass them around.
+~detail
+Three styles: declaration `function f() {}`, expression `const f = function () {}`, arrow `const f = () => {}`.
+**Arrow functions** have no own `this`. They use the one from outside, which is why they are handy in callbacks.
+A **callback** is a function you pass to another function.
+A **closure** is a function that remembers variables from where it was created.
+~how
+counter() is called :: count starts at 0 inside it.
+Returns a small function :: It still remembers count.
+Call it again and again :: The same count keeps growing.
+~world A closure is a tiffin box carried from home. You left home, but the food came with you.
+~code js
+const counter = () => { let count = 0; return () => ++count; };
+const next = counter();
+next();
+console.log(next());
+console.log([395, 499].map(p => p * 0.9));
+~out
+2
+[ 355.5, 449.1 ]
+~iq
+What is a closure? Where is it used? :: A function together with the outer variables it remembers. Uses: private counters, debouncing a search box, React hooks.
+What is debouncing? :: Waiting until the user stops for a moment before running the function. For example, wait 200 ms after typing before asking for suggestions.
+~mis
+Writing `onClick={save()}` in React, which runs at once. Pass `save`
+~rev
+Functions are values
+Arrow: no own this
+Closure remembers
+~quiz
+Which has no `this` of its own? :: Arrow function :: Function declaration :: Class method :: Constructor :: It takes `this` from outside.
+
+=== Arrays | B | 7 | JavaScript
+~def An array is an ordered list with many helpful methods.
+~detail
+**map** changes every item and returns a new array. **filter** keeps some. **reduce** combines all into one value.
+**find** returns the first match. **some** and **every** return true or false.
+`push`, `pop`, `sort` and `splice` change the original. `map`, `filter` and `slice` don't.
+In React, never change state arrays directly. Make a new one: `[...items, item]`.
+~how
+products :: [599, 1200, 395]
+.filter(p => p < 1000) :: [599, 395]
+.map(p => p * 2) :: [1198, 790]
+.reduce((a, b) => a + b, 0) :: 1988
+~world An assembly line: remove bad pieces (filter), paint the rest (map), pack into one box (reduce).
+~code js
+const items = [{ n: "A", p: 599 }, { n: "B", p: 1200 }];
+console.log(items.filter(i => i.p < 1000).map(i => i.n));
+console.log(items.reduce((sum, i) => sum + i.p, 0));
+console.log([10, 9, 1].sort(), [10, 9, 1].sort((a, b) => a - b));
+~out
+[ 'A' ]
+1799
+[ 1, 10, 9 ] [ 1, 9, 10 ]
+~iq
+What is the difference between map and forEach? :: map returns a new array. forEach returns undefined and is only for side effects.
+Why does [10, 9, 1].sort() give 1, 10, 9? :: The default sort compares as text. Pass `(a, b) => a - b` for numbers.
+~mis
+Using map without returning anything
+~rev
+map, filter, reduce return new values
+sort needs a compare function for numbers
+~quiz
+Which method changes the original array? :: splice :: slice :: map :: filter :: slice only copies a part.
+
+=== Objects | B | 6 | JavaScript
+~def An object stores **key: value** pairs, like a Python dictionary.
+~detail
+Read with `user.name` or `user["name"]`.
+**Destructuring** takes values out: `const { name, price } = product`.
+**Spread** copies: `{ ...product, price: 499 }`. It is a **shallow** copy.
+**Optional chaining** `user?.address?.city` gives undefined instead of an error.
+~how
+const p = { name: "Serum", price: 599 } :: One object in memory.
+const q = p :: Same object, second name.
+const r = { ...p, price: 499 } :: New object, one value changed.
+~world A form with labelled boxes.
+~code js
+const p = { name: "Serum", price: 599 };
+const { name, stock = 0 } = p;
+console.log(name, stock);
+const r = { ...p, price: 499 };
+console.log(p.price, r.price, p.brand?.logo);
+~out
+Serum 0
+599 499 undefined
+~iq
+How do you copy an object? :: Shallow with spread or Object.assign. Deep with structuredClone(obj).
+~mis
+Comparing two objects with ===. It compares references
+~rev
+Destructure, spread, optional chaining
+Spread is shallow
+~quiz
+{a: 1} === {a: 1} gives :: false :: true :: An error :: undefined :: They are two different objects.
+
+=== DOM | B | 6 | JavaScript
+~def The DOM (Document Object Model) is the page as a **tree of objects** that JavaScript can read and change.
+~detail
+Find elements with `document.querySelector(".card")` or `querySelectorAll`.
+Change text with `textContent`, classes with `classList`, and add elements with `createElement` and `append`.
+Avoid putting user text in `innerHTML`. It can run harmful code, which is an **XSS** attack.
+React updates the DOM for you: it compares a **virtual DOM** and changes only what is different.
+~how
+HTML arrives :: <ul><li>A</li></ul>
+Browser builds the tree :: ul → li → text.
+JS changes a node :: li.textContent = "B".
+Browser repaints :: Only the needed part.
+~world A family tree on the wall where you can add or rename a person.
+~code js
+const list = document.querySelector("#list");
+const li = document.createElement("li");
+li.textContent = userInput;      // safe: treated as text
+list.append(li);
+~iq
+What is the virtual DOM? :: A light copy of the UI in memory. React compares the new one with the old one and updates only the changed real DOM nodes.
+What is the difference between textContent and innerHTML? :: textContent sets plain text and is safe. innerHTML parses HTML, so user input there can cause XSS.
+~mis
+Changing the DOM by hand inside a React component
+~rev
+Page = tree of nodes
+textContent for user text
+~quiz
+Which is safest for showing user input? :: textContent :: innerHTML :: outerHTML :: document.write :: It never runs as HTML.
+
+=== Events | B | 6 | JavaScript
+~def An event is something that happens: a click, a key press, a form submit. You **listen** and respond.
+~detail
+`element.addEventListener("click", handler)`.
+Events **bubble** up from the element to its parents.
+**Event delegation:** put one listener on the parent and check `e.target`. It also works for items added later.
+`e.preventDefault()` stops the default action. `e.stopPropagation()` stops the bubbling.
+~how
+Click on a button :: The target.
+Goes up to the card :: Its listener runs too.
+Goes up to body and document :: Unless someone stops it.
+~world You ring the bell of one flat, and the sound goes up the staircase.
+~code js
+list.addEventListener("click", (e) => {
+  const li = e.target.closest("li");
+  if (li) li.classList.toggle("done");
+});
+form.addEventListener("submit", (e) => { e.preventDefault(); save(); });
+~iq
+What is event bubbling? :: The event starts at the clicked element and then moves up through its parents.
+What is event delegation? :: One listener on a parent handles events for all its children, even ones added later.
+~mis
+Adding a listener to 500 list items instead of the list
+~rev
+Bubbling goes up
+Delegation: one parent listener
+~quiz
+Which stops a form from reloading the page? :: preventDefault() :: stopPropagation() :: return true :: removeChild() :: It cancels the browser's default action.
+
+=== ES6 | I | 8 | JavaScript
+~def ES6 (2015) and later versions added the modern features you use every day.
+~detail
+let and const, arrow functions, template strings, destructuring, spread, default parameters, classes, modules, and **Promises**.
+A **Promise** is a value that will come later: pending, then fulfilled or rejected.
+`async`/`await` (ES2017) makes promise code read like normal code.
+JavaScript has one main thread. Waiting work is handed to the browser, and the **event loop** runs the callback when the stack is empty.
+~how
+Call stack runs normal code :: One thing at a time.
+fetch() starts :: The browser waits for the network, not your code.
+Promise finishes :: Its callback goes to the microtask queue.
+Stack is empty :: The event loop runs microtasks first, then timers.
+~world You order at a counter, get a token (promise), and keep chatting until your number is called.
+~code js
+console.log("1");
+setTimeout(() => console.log("4"), 0);
+Promise.resolve().then(() => console.log("3"));
+console.log("2");
+
+async function load() {
+  try {
+    const res = await fetch("/api/products");
+    if (!res.ok) throw new Error(res.status);
+    return await res.json();
+  } catch (e) { console.error("Could not load", e); }
+}
+~out
+1
+2
+3
+4
+~iq
+What is a Promise? :: An object for a result that arrives later. It is pending, then fulfilled or rejected. We handle it with then/catch or async/await.
+Does fetch reject on a 404? :: No. It rejects only on network failure, so you must check res.ok.
+What is the event loop? :: It moves waiting callbacks to the call stack when the stack is empty. Promise callbacks run before setTimeout callbacks.
+~mis
+Forgetting await and getting a Promise object instead of data
+~rev
+Promise: pending → fulfilled or rejected
+Microtasks before timers
+Check res.ok
+~quiz
+Which runs first after normal code? :: Promise callbacks :: setTimeout 0 :: setInterval :: They run together :: Microtasks have priority.
+
+=== Components | B | 7 | React
+~def A component is a **reusable piece of UI**, written as a function that returns JSX.
+~why Every React app is a tree of components, for example ProductCard and SearchBar.
+~detail
+Names start with a **capital letter**. Small letters mean normal HTML tags.
+Components form a tree: App → Layout → Search → ProductCard.
+Keep each one focused on one job. If it grows too big, split it.
+Function components with hooks are the modern way. Class components still exist in old code.
+~how
+<ProductCard /> is used :: React calls the function.
+Function returns JSX :: A description of the UI.
+React compares :: New description against the old one.
+DOM is updated :: Only the changed parts.
+~world Lego blocks. Make a wheel once, use it four times.
+~code jsx
+function ProductCard({ product }) {
+  return (
+    <article>
+      <h2>{product.name}</h2>
+      <p>₹{product.price}</p>
+    </article>
+  );
+}
+function Grid({ items }) {
+  return items.map(p => <ProductCard key={p.id} product={p} />);
+}
+~iq
+What is React? :: A JavaScript library for building user interfaces from components. It updates the page when data changes.
+Why does a list need keys? :: Keys tell React which item is which between renders, so it updates correctly. Use a stable id, not the array index when the order can change.
+~mis
+Using the index as key in a list that can be sorted
+~rev
+Function → JSX
+Capital letter
+key = stable id
+~quiz
+Why must component names start with a capital? :: React treats small letters as HTML tags :: It runs faster :: CSS needs it :: It is only a style rule :: <card> would be read as an HTML element.
+
+=== JSX | B | 5 | React
+~def JSX lets you write HTML-like code inside JavaScript.
+~detail
+A build tool turns JSX into function calls. The browser never sees JSX.
+Differences from HTML: `className`, `htmlFor`, `onClick`, and every tag must be closed: `<img />`.
+Put JavaScript **expressions** in `{ }`. An if statement doesn't fit there, so use a ternary or `&&`.
+Return one parent. Use `<>...</>` if you don't want an extra div.
+~how
+<h1>Hi</h1> :: You write JSX.
+Vite compiles it :: It becomes a jsx() function call.
+React element :: A plain object that describes the UI.
+~world Writing a letter in your own style, and a translator converts it.
+~code jsx
+<>
+  <h1 className="title">Results</h1>
+  {items.length ? <Grid items={items} /> : <p>No match found.</p>}
+  {error && <p role="alert">{error}</p>}
+</>
+~iq
+Can browsers read JSX directly? :: No. A tool such as Vite compiles it to JavaScript first.
+Is JSX safe from XSS? :: React escapes text in { }, so it is safe by default. dangerouslySetInnerHTML removes that protection.
+~mis
+`{count && <p>...</p>}` shows 0 when count is 0. Use `count > 0 &&`
+~rev
+className, htmlFor, closed tags
+Expressions in { }
+~quiz
+Which is right in JSX? :: className="card" :: class="card" :: css="card" :: style="card" :: class is a reserved word in JavaScript.
+
+=== Props | B | 5 | React
+~def Props are **inputs** given by a parent component to a child.
+~detail
+They are **read-only**. A child must not change them.
+Data flows down through props. To send something up, the parent passes a **function** as a prop.
+`children` is a special prop: whatever you place between the tags.
+Passing a prop through many levels is **prop drilling**. Context can avoid it.
+~how
+Parent :: <SearchBar onSearch={run} />
+Child gets props :: { onSearch }
+User submits :: Child calls onSearch("serum").
+Parent's function runs :: Data has travelled up.
+~world Parents give pocket money. The child can use it but can't decide the amount.
+~code jsx
+function SearchBar({ onSearch, placeholder = "Search" }) {
+  return <input placeholder={placeholder}
+    onKeyDown={e => e.key === "Enter" && onSearch(e.target.value)} />;
+}
+~iq
+What is the difference between props and state? :: Props come from the parent and are read-only. State belongs to the component and changes over time through its setter.
+What is prop drilling? :: Passing a prop through components that don't need it. Context or better component structure solves it.
+~mis
+Writing `props.name = "x"`
+~rev
+Down by props, up by functions
+Props are read-only
+~quiz
+How does a child send data to its parent? :: By calling a function prop :: By changing props :: By returning a value :: By editing the DOM :: The parent passes the function down.
+
+=== State | B | 5 | React
+~def State is data that a component **remembers**. When it changes, the component renders again.
+~detail
+A normal variable doesn't work, because React doesn't notice it, and it resets on every render.
+Never change state directly. Always use the setter with a **new** object or array.
+If two components need the same state, move it to their closest shared parent. This is **lifting state up**.
+Don't store what you can calculate from other state.
+~how
+User types "se" :: onChange runs.
+setQuery("se") :: React saves the new state.
+Component renders again :: query is now "se".
+Screen updates :: The input and results change.
+~world A scoreboard: change the score, and the board shows it.
+~code jsx
+const [items, setItems] = useState([]);
+// wrong: items.push(x)           same array, React sees no change
+setItems([...items, x]);                     // add
+setItems(items.filter(i => i.id !== id));    // remove
+~iq
+Why shouldn't you change state directly? :: React compares references. If the same object is changed, React may skip the update.
+What is lifting state up? :: Moving shared state to the nearest common parent and passing it down as props.
+~mis
+Reading the new value right after calling the setter. It arrives in the next render
+~rev
+State change → render again
+New object, not a changed one
+~quiz
+Which adds an item correctly? :: setItems([...items, x]) :: items.push(x) :: setItems(items.push(x)) :: items = [...items, x] :: A new array goes to the setter.
+
+=== Hooks | I | 6 | React
+~def Hooks are functions starting with `use` that give function components extra powers such as state and effects.
+~detail
+Two rules. Call them only at the **top level** (not in loops or ifs), and only in components or other hooks.
+React remembers hooks by their **order**, so the order must be the same in every render.
+Common: useState, useEffect, useRef, useContext, useMemo, useCallback.
+A **custom hook** shares logic. For example, `useLoad` below loads data.
+~how
+First render :: Hook 1, hook 2 are stored in order.
+Next render :: React matches them by the same order.
+Hook inside an if :: The order may change, so state gets mixed. That is why it's banned.
+~world Lockers with numbers. If everybody skips one locker, all later keys are wrong.
+~code jsx
+function useLoad(fn, key) {
+  const [state, set] = useState({ loading: true });
+  useEffect(() => {
+    let live = true;                       // ignore old replies
+    set({ loading: true });
+    fn(key).then(data => live && set({ data }), error => live && set({ error }));
+    return () => { live = false; };
+  }, [key]);
+  return state;
+}
+~table
+Hook | Use
+useState | Remember a value
+useEffect | Sync with something outside React
+useRef | Keep a value without a render, or reach a DOM node
+useMemo | Cache a heavy calculation
+useContext | Read shared data
+~iq
+What are the rules of hooks? :: Call them at the top level and only from components or custom hooks, so React sees them in the same order each time.
+What is a custom hook? :: A function named useSomething that uses other hooks to share logic between components.
+~mis
+Calling a hook inside a condition
+~rev
+Top level only
+Order matters
+~quiz
+Why can't hooks go inside an if? :: Their order must stay the same :: They are too slow :: JSX blocks it :: They need a class :: React matches hooks by order.
+
+=== useState | B | 5 | React
+~def `useState` creates one piece of state and a function to update it.
+~detail
+`const [value, setValue] = useState(initial)`.
+If the new value depends on the old one, pass a function: `setCount(c => c + 1)`.
+React **batches** updates, so several setters in one event cause one render.
+For a costly initial value, pass a function: `useState(() => readStorage())`.
+~how
+Click :: setCount(count + 1) three times, count is 0.
+All three say “set to 1” :: Each used the old count.
+Result is 1 :: Not 3.
+With c => c + 1 :: Each uses the latest value. Result is 3.
+~world Telling your friend “write 1” three times, versus “add 1” three times.
+~code jsx
+function Counter() {
+  const [count, setCount] = useState(0);
+  const addThree = () => { for (let i = 0; i < 3; i++) setCount(c => c + 1); };
+  return <button onClick={addThree}>{count}</button>;
+}
+~iq
+Why use the function form of the setter? :: Because it always gets the latest value, even when several updates happen in one event.
+~mis
+Writing `onClick={setCount(1)}`, which loops forever
+~rev
+[value, setter]
+c => c + 1 for updates based on the old value
+~quiz
+count is 0. setCount(count + 1) is called twice in one click. count becomes :: 1 :: 2 :: 0 :: 3 :: Both calls used the old value 0.
+
+=== useEffect | I | 8 | React
+~def `useEffect` runs code **after** the screen updates, to sync with something outside React: an API, a timer, the page title.
+~detail
+The **dependency array** decides when. No array: after every render. `[]`: once after the first. `[query]`: when query changes.
+Return a **cleanup** function to stop timers or ignore old requests.
+In development, StrictMode runs effects twice on purpose, to help you find missing cleanup.
+Don't use an effect to calculate something from props. Just calculate it while rendering.
+~how
+Render :: React puts the UI on screen.
+Effect runs :: Fetch suggestions for "se".
+query changes to "ser" :: Cleanup of the old effect runs first.
+New effect runs :: Only the latest reply is used.
+~world After you change address, you tell the bank. Only when the address changes, not every day.
+~code jsx
+useEffect(() => {
+  if (query.length < 2) return;
+  const t = setTimeout(async () => setList(await getSuggestions(query)), 200);
+  return () => clearTimeout(t);     // debounce
+}, [query]);
+~table
+Dependency array | Runs
+Not given | After every render
+[] | Once, after the first render
+[a, b] | When a or b changes
+~iq
+What is the dependency array? :: The list of values the effect uses. React runs the effect again only when one of them changes.
+What is the cleanup function for? :: It runs before the next effect and when the component is removed. It clears timers, listeners and old requests.
+~mis
+Setting state in an effect without dependencies, which loops forever
+~rev
+After render, by dependencies
+Return a cleanup
+~quiz
+useEffect(fn, []) runs :: Once after the first render :: After every render :: Before the first render :: Never :: There is nothing that can change.
+
+=== Component Lifecycle | I | 5 | React
+~def A component is **mounted** (added), **updated** (rendered again) and **unmounted** (removed).
+~detail
+Class components had methods for each stage. With hooks, `useEffect` covers them.
+A component updates when its state changes, its parent renders, or its context changes.
+~how
+Mount :: First render, then effects run.
+Update :: State or props change, then changed effects run.
+Unmount :: Cleanup functions run.
+~world Opening a shop, serving through the day, then switching off the lights.
+~code jsx
+useEffect(() => {
+  const id = setInterval(tick, 1000);   // mount
+  return () => clearInterval(id);       // unmount
+}, []);
+~table
+Class method | Hook version
+componentDidMount | useEffect(fn, [])
+componentDidUpdate | useEffect(fn, [x])
+componentWillUnmount | The returned cleanup
+~iq
+What causes a component to render again? :: Its state changes, its parent renders, or a context it uses changes.
+~mis
+Forgetting to clear an interval on unmount
+~rev
+Mount, update, unmount
+useEffect covers all three
+~quiz
+Where do you clear a timer? :: In the effect's cleanup :: In the JSX :: In useState :: In props :: It runs on unmount.
+
+=== Routing | I | 6 | React
+~def Routing shows a different component for each URL **without reloading** the page.
+~detail
+This makes a **single-page application**. React Router is the usual library.
+`<Route path="/products/:slug">` catches the changing part, and `useParams()` reads it.
+Use `<Link>`, not `<a>`, so the page doesn't reload.
+On a static host, refreshing `/products/serum` gives a 404 unless every path is sent to `index.html`. On Vercel, a rewrite in `vercel.json` does this.
+~how
+Click <Link to="/search"> :: No page load.
+URL changes :: React Router notices.
+Matching route :: The Search component is shown.
+Refresh :: The host must return index.html.
+~world One hall where only the stage set changes between scenes.
+~code jsx
+<Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/products/:slug" element={<Product />} />
+  <Route path="*" element={<NotFound />} />
+</Routes>
+// in Product: const { slug } = useParams();
+~iq
+What is a single-page application? :: The browser loads one HTML page and JavaScript changes the content as you navigate.
+Why do single-page apps need a rewrite rule? :: To send all paths to index.html, so refreshing an inner page doesn't give a 404.
+~mis
+Using <a href> for pages inside the app
+~rev
+Link, Route, useParams
+Rewrite all paths to index.html
+~quiz
+How do you read :slug from the URL? :: useParams() :: useState() :: useSlug() :: window.slug :: It returns an object with the values.
+
+=== Node.js | B | 6 | Backend
+~def Node.js lets JavaScript run **outside the browser**, so you can write servers with it.
+~detail
+It uses Chrome's **V8** engine and an event loop.
+It is **single-threaded** for your code but **non-blocking**: while waiting for a database, it serves other requests.
+Great for APIs with lots of waiting. Not ideal for heavy calculation, which blocks everyone.
+`npm` installs packages, and `package.json` lists them.
+~how
+Request A needs the database :: Node starts the query and moves on.
+Request B arrives :: Served right away.
+Database replies for A :: The callback runs and A gets its answer.
+~world One waiter serves ten tables by not standing in the kitchen while the food cooks.
+~code js
+import { readFile } from "node:fs/promises";
+console.log("start");
+readFile("data.json", "utf8").then(t => console.log(t.length, "characters"));
+console.log("not blocked");
+~iq
+Is Node.js single-threaded? :: Your JavaScript runs on one main thread. File and some other work uses a thread pool behind it.
+When is Node a bad choice? :: For heavy CPU work, because a long calculation blocks every other request.
+~mis
+Saying Node.js is a language or a framework. It is a runtime
+~rev
+Runtime on V8
+Non-blocking, one main thread
+~quiz
+Node.js is a :: Runtime :: Framework :: Database :: Browser :: Express is the framework on top of it.
+
+=== Express.js | B | 6 | Backend
+~def Express is a small **web framework for Node.js** that handles routes and middleware.
+~why It is the most common way to write an API in Node.js.
+~detail
+A route joins a method and a path to a handler: `app.get("/api/products", handler)`.
+`req` has the request: `req.params`, `req.query`, `req.body`. `res` sends the reply.
+`app.use(express.json())` is needed to read JSON bodies.
+Put big apps into **routers**, one file per resource.
+~how
+GET /api/products/5 :: Request comes in.
+Middleware :: JSON, CORS, login check.
+Route handler :: Reads req.params.id.
+Database :: Finds the product.
+res.json(product) :: Reply goes back.
+~world A reception desk that sends each visitor to the right room.
+~code js
+import express from "express";
+const app = express();
+app.use(express.json());
+
+app.get("/api/products/:id", async (req, res) => {
+  const p = await Product.findById(req.params.id);
+  if (!p) return res.status(404).json({ error: "Product not found" });
+  res.json(p);
+});
+app.listen(process.env.PORT || 5000);
+~iq
+What is the difference between req.params, req.query and req.body? :: params come from the path (/products/5), query from after the ? (?sort=price), and body from the data sent with POST or PUT.
+Why use process.env.PORT? :: Hosts like Render choose the port and pass it in that variable.
+~mis
+Forgetting express.json(), so req.body is undefined
+~rev
+params, query, body
+Middleware, then route
+~quiz
+/shoes?size=7. Where is 7? :: req.query.size :: req.params.size :: req.body.size :: req.size :: It comes after the question mark.
+
+=== FastAPI | B | 7 | Backend
+~def FastAPI is a modern **Python framework for APIs**. It uses type hints to check data and create documentation.
+~why It is a popular choice for Python APIs, especially with ML code.
+~detail
+**Pydantic** models describe the data. Wrong data gets an automatic **422** error.
+**Uvicorn** is the ASGI server that runs the app.
+Automatic docs are at `/docs` (Swagger UI).
+`async def` helps when waiting for the network. Normal `def` routes run in a thread pool, so they don't block the app.
+**Depends** gives a route what it needs, like a database session or the current user.
+~how
+Request arrives :: Uvicorn passes it to FastAPI.
+Match the route :: By method and path.
+Validate :: Types and Pydantic models. Wrong → 422.
+Run your function :: Calls the service or database.
+Return a dict :: FastAPI turns it into JSON.
+~world A strict but helpful receptionist who checks your form before letting you in.
+~code python
+from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel
+
+app = FastAPI()
+DB = {1: {"name": "Zoho", "status": "Active"}}
+
+class Company(BaseModel):
+    name: str
+    status: str = "Active"
+
+@app.get("/api/companies/{cid}")
+def read(cid: int):
+    if cid not in DB:
+        raise HTTPException(404, "Company not found")
+    return DB[cid]
+
+@app.post("/api/companies", status_code=201)
+def create(c: Company):
+    DB[len(DB) + 1] = c.model_dump()
+    return c
+
+@app.get("/cluster/search")
+def search(q: str = Query(min_length=1)):
+    return {"query": q}
+~table
+Point | FastAPI | Flask
+Validation | Built in | Add a library
+Docs | Automatic | Add a library
+Async | Native (ASGI) | Limited
+~iq
+Why FastAPI and not Flask? :: It validates input automatically, creates docs at /docs, and supports async. It also fits Python ML code well.
+What is Pydantic? :: A library that checks data against Python types. FastAPI uses it for request and response models.
+What is dependency injection in FastAPI? :: With Depends, FastAPI prepares something the route needs, such as a database session, and passes it in. It avoids repetition and makes testing easy.
+~mis
+Calling blocking code inside `async def`, which stops the whole server
+~rev
+Type hints → validation + docs
+422 for bad input
+Uvicorn runs it
+~quiz
+Invalid input in FastAPI returns :: 422 :: 200 :: 301 :: 500 :: Pydantic rejects it before your code runs.
+Which program runs a FastAPI app? :: Uvicorn :: Pydantic :: npm :: SQLite :: It is the ASGI server.
+
+=== Middleware | I | 5 | Backend
+~def Middleware is code that runs **between** the request and your route, for every request.
+~detail
+Uses: logging, CORS, login checks, parsing JSON, errors.
+In Express, call `next()` to pass control on. If you forget it and send no reply, the request hangs.
+**Order matters.** The login check must come before protected routes.
+~how
+Request :: Comes from the browser.
+Logger :: Notes the time.
+Auth check :: No token? Reply 401 and stop.
+Route :: Does the real work.
+Response goes back :: Middleware can also add headers here.
+~world Airport security: everyone passes through it before the gate.
+~code python
+import time
+@app.middleware("http")
+async def timer(request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    response.headers["X-Time"] = f"{time.perf_counter() - start:.3f}"
+    return response
+~iq
+What is middleware? Give an example. :: Code that runs for every request before or after the route, such as CORS handling or checking a login token.
+~mis
+Forgetting next() in Express
+~rev
+Between request and route
+Order matters
+~quiz
+In Express, what passes control to the next function? :: next() :: res.send() :: return :: app.use() :: Without it, the request stops there.
+
+=== Routing | B | 4 | Backend
+~def Backend routing connects a **method + path** to the function that handles it.
+~detail
+`GET /products` and `POST /products` are two different routes.
+Put fixed paths before changing ones: `/products/new` before `/products/{id}`.
+Group routes by resource: APIRouter in FastAPI, Router in Express.
+~how
+GET /api/leads/7 :: Method + path.
+Look through the routes :: First match wins.
+Take 7 from the path :: And change it to an int.
+Call read_lead(7) :: Your function.
+~world The address on an envelope: city, street, house.
+~code python
+from fastapi import APIRouter
+router = APIRouter(prefix="/api/leads", tags=["Leads"])
+
+@router.get("/")
+def list_leads(): ...
+@router.get("/{lead_id}")
+def read_lead(lead_id: int): ...
+# main.py: app.include_router(router)
+~iq
+What is the difference between frontend and backend routing? :: Frontend routing chooses which screen to show. Backend routing chooses which function answers a request.
+~mis
+Placing /{id} before /export, so “export” is read as an id
+~rev
+Method + path → function
+Fixed paths first
+~quiz
+Are GET /leads and POST /leads the same route? :: No :: Yes :: Only in Express :: Only in FastAPI :: The method is part of the route.
+
+=== REST APIs | B | 7 | Backend
+~def REST is a style for designing APIs: **URLs name things** (resources) and **HTTP methods are actions**.
+~detail
+Good: `GET /customers/5/orders`. Not so good: `/getCustomerOrders?id=5`.
+**Stateless:** each request carries everything the server needs. The server doesn't remember the last one.
+Use proper **status codes**. 2xx success, 3xx redirect, 4xx the client's mistake, 5xx the server's mistake.
+~how
+Client :: DELETE /api/contacts/9 with a token.
+Server checks :: Who is it? Allowed? Does it exist?
+Action :: The row is deleted.
+Reply :: 204 No Content.
+~world A menu card. Everyone orders the same way, and nobody walks into the kitchen.
+~table
+Code | Meaning
+200, 201, 204 | OK, created, done with no content
+400, 422 | Bad request, failed validation
+401, 403 | Not logged in, not allowed
+404, 409 | Not found, conflict
+500, 502, 503 | Server error, bad gateway, unavailable
+~code js
+const res = await fetch("/api/contacts", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "Asha" }),
+});
+if (res.status === 201) console.log(await res.json());
+~iq
+What makes an API RESTful? :: Resource URLs, correct HTTP methods, stateless requests and proper status codes, usually with JSON.
+What is the difference between 401 and 403? :: 401 means we don't know who you are, so log in. 403 means we know you, but you aren't allowed.
+~mis
+Returning 200 with an error message inside for every failure
+~rev
+Nouns in URLs, verbs in methods
+Stateless
+4xx client, 5xx server
+~quiz
+Logged in, but not allowed. Which code? :: 403 :: 401 :: 404 :: 500 :: The identity is known, the permission is missing.
+
+=== HTTP Methods | B | 5 | Backend
+~def HTTP methods say **what you want to do**: GET, POST, PUT, PATCH, DELETE.
+~detail
+**Safe** methods don't change data: GET.
+**Idempotent** means repeating it has the same effect as doing it once: GET, PUT, DELETE. POST isn't: sending it twice can create two orders.
+PUT replaces the whole thing. PATCH changes a part.
+~how
+GET /shoes :: Read all.
+POST /shoes :: Create one. Returns 201.
+PATCH /shoes/3 :: Change only the price.
+DELETE /shoes/3 :: Remove it.
+~world Pressing a lift button five times still calls one lift (idempotent). Ordering five teas brings five teas (not idempotent).
+~table
+Method | Action | Idempotent
+GET | Read | Yes
+POST | Create | No
+PUT | Replace | Yes
+PATCH | Change a part | Not guaranteed
+DELETE | Remove | Yes
+~code python
+@app.patch("/shoes/{sid}")
+def change(sid: int, data: ShoePatch):
+    shoe.update(data.model_dump(exclude_unset=True))
+~iq
+What is the difference between PUT and PATCH? :: PUT sends the complete new version. PATCH sends only the changed fields.
+What does idempotent mean? :: Repeating the same request leaves the server in the same state as sending it once.
+~mis
+Using GET to delete something
+~rev
+POST isn't idempotent
+PUT whole, PATCH part
+~quiz
+Which method is not idempotent? :: POST :: GET :: PUT :: DELETE :: Two POSTs can create two records.
+
+=== JSON | B | 4 | Backend
+~def JSON (JavaScript Object Notation) is a **text format** for sending data between systems.
+~detail
+Types: object, array, string, number, true/false, null. No comments, no trailing commas, and keys need **double quotes**.
+JavaScript: `JSON.stringify` and `JSON.parse`. Python: `json.dumps` and `json.loads`.
+JSON has no date type. Send dates as ISO text: "2026-12-22".
+~how
+Python dict :: {"price": 750, "ok": True}
+json.dumps :: '{"price": 750, "ok": true}' as text.
+Travels over HTTP :: As bytes.
+JSON.parse :: Becomes a JavaScript object.
+~world A parcel packed in a way that every country can open.
+~code python
+import json
+text = json.dumps({"brand": "Fenty", "in_stock": True, "offer": None})
+print(text)
+print(json.loads(text)["brand"])
+~out
+{"brand": "Fenty", "in_stock": true, "offer": null}
+Fenty
+~iq
+What is the difference between JSON and a JavaScript object? :: JSON is text with strict rules. An object lives in memory and can hold functions.
+~mis
+Using single quotes in JSON
+~rev
+Text format, double quotes
+True → true, None → null
+~quiz
+Which is valid JSON? :: {"a": 1} :: {'a': 1} :: {a: 1} :: {"a": 1,} :: Double-quoted keys and no trailing comma.
+
+=== CORS | I | 6 | Backend
+~def CORS (Cross-Origin Resource Sharing) is the rule that lets a page read a response from **another origin** only if that server allows it.
+~why A frontend on Vercel and an API on Render have different origins, so CORS applies.
+~detail
+**Origin** = protocol + domain + port. `localhost:5173` and `localhost:8000` are different.
+The **browser** enforces it. Postman and servers don't care, so “it works in Postman” proves nothing about CORS.
+For some requests, the browser first sends an **OPTIONS preflight** to ask permission.
+Fix it on the **server**, not in React.
+~how
+React calls the API :: From another origin.
+Preflight (sometimes) :: OPTIONS: may I send this?
+Server replies :: Access-Control-Allow-Origin.
+Allowed? :: Yes: React gets the data. No: the browser blocks reading it.
+~world A guard who lets a visitor in only if the flat owner says yes on the intercom.
+~code python
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://my-shop.example"],   # tighter than "*"
+    allow_methods=["GET"],
+)
+~iq
+What is CORS and how do you fix a CORS error? :: A browser rule about reading data from another origin. The server must send Access-Control-Allow-Origin for my site. In FastAPI I add CORSMiddleware.
+Is allow_origins=["*"] safe? :: It is fine for public, read-only data. For private data, allow only your own site.
+~mis
+Trying to fix CORS in the frontend
+~rev
+Origin = protocol + domain + port
+Browser enforces, server allows
+~quiz
+Who blocks a CORS violation? :: The browser :: The database :: The server's firewall :: React :: The request may reach the server, but the page can't read the reply.
+
+=== Authentication | I | 6 | Backend
+~def **Authentication** checks who you are. **Authorization** checks what you may do.
+~detail
+Never store plain passwords. Store a **hash** made with bcrypt or Argon2, which add a random **salt**.
+After login, the server needs to recognise you: with a **session** (id in a cookie, data on the server) or a **token** (JWT).
+Services such as **Firebase Authentication** can handle login for you.
+~how
+Sign up :: Password is hashed and the hash is saved.
+Log in :: Hash the typed password and compare.
+Match :: Give a session or a token.
+Next request :: Send it along. The server checks it.
+Allowed? :: Check the role before the action.
+~world Authentication is showing your ID at the college gate. Authorization is whether you may enter the server room.
+~table
+Point | Session | JWT
+State kept | On the server | Inside the token
+Log out everywhere | Easy | Harder before it expires
+Many servers | Needs shared storage | Easy
+~code python
+import bcrypt
+hashed = bcrypt.hashpw(b"secret", bcrypt.gensalt())
+print(bcrypt.checkpw(b"secret", hashed))   # True
+~iq
+What is the difference between authentication and authorization? :: Authentication is proving who you are. Authorization is what you are allowed to do.
+What is the difference between hashing and encryption? :: Hashing is one-way and used for passwords. Encryption can be reversed with a key.
+~mis
+Saying passwords are “encrypted”
+~rev
+Who are you, then what may you do
+Hash + salt
+~quiz
+Passwords should be stored as :: Salted hashes :: Plain text :: Base64 :: Encrypted text with a shared key :: A hash can't be reversed.
+
+=== JWT | I | 7 | Backend
+~def A JWT (JSON Web Token) is a **signed** piece of text that says who the user is.
+~detail
+Three parts joined by dots: **header.payload.signature**.
+The payload is only Base64-encoded, so **anyone can read it**. Never put a password in it. The signature stops anyone from **changing** it.
+Keep it short-lived, for example 15 minutes, and use a **refresh token** to get a new one.
+Storing it in an HttpOnly cookie protects it from JavaScript theft better than localStorage does.
+~how
+Login is correct :: Server signs {user_id, role, exp} with a secret.
+Browser stores it :: And sends Authorization: Bearer <token>.
+Server checks the signature :: No database lookup needed.
+Valid and not expired? :: Continue. Otherwise 401.
+~world A concert wristband. Easy to read, hard to fake, and valid only tonight.
+~code python
+import jwt, datetime as dt
+SECRET = "keep-this-in-env"
+token = jwt.encode({"sub": "7", "exp": dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=15)},
+                   SECRET, algorithm="HS256")
+print(jwt.decode(token, SECRET, algorithms=["HS256"])["sub"])   # 7
+~iq
+What are the three parts of a JWT? :: Header (algorithm), payload (claims such as user id and expiry) and signature.
+Is a JWT encrypted? :: Normally no. It is encoded and signed. Anyone can read the payload, but can't change it without breaking the signature.
+How do you log out a JWT user? :: Delete it on the client, keep expiry short, and block refresh tokens on the server.
+~mis
+Saving secrets in the payload
+~rev
+header.payload.signature
+Signed, not hidden
+Short expiry + refresh token
+~quiz
+What does the signature protect against? :: Changing the token :: Reading the token :: Slow login :: CORS errors :: The payload is still readable.
+
+=== Tailwind CSS | B | 8 | CSS
+~def Tailwind is a **utility-first** CSS framework. You style with small ready classes directly in the HTML.
+~detail
+`p-4` is padding 1rem, because 1 unit = 0.25rem. `text-sm`, `bg-stone-900`, `rounded-xl`, `flex`, `gap-6`.
+**Breakpoints** are mobile-first: `md:grid-cols-3` means from 768px. **States:** `hover:bg-black`, `focus:ring-2`. **Dark mode:** `dark:bg-black`.
+The build keeps only the classes you used, so the CSS file is small.
+Don't build class names from pieces like `"bg-" + color`. Tailwind can't find them.
+For repeated styles, make a React **component**, not a long copied class list.
+~how
+Write class names :: In JSX.
+Tailwind scans the files :: Finds used classes.
+Creates CSS :: Only for those.
+Browser gets a small file :: Fast page.
+~world Lego bricks in fixed sizes, not clay that you shape each time.
+~code jsx
+<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+  <article className="rounded-xl border p-4 hover:shadow-lg">
+    <h2 className="text-sm font-semibold">Kitten Heel</h2>
+    <p className="text-stone-500">₹3,499</p>
+  </article>
+</div>
+~table
+Point | Tailwind | Bootstrap
+Gives | Small utilities | Ready components
+Look | Your own | Similar on many sites
+File size | Only used classes | Larger by default
+~iq
+Why Tailwind and not normal CSS? :: I write faster, spacing and colours stay consistent, and I don't invent class names. The class lists get long, so I put repeated parts in components.
+What does md:grid-cols-3 mean? :: Three columns from 768px and wider. Below that, the base class is used.
+~mis
+Thinking md: means “only tablets”. It means “from this size up”
+~rev
+Utility classes, mobile-first
+1 unit = 0.25rem
+~quiz
+p-4 is :: 1rem :: 4px :: 4rem :: 0.4rem :: 4 × 0.25rem.

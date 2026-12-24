@@ -1,0 +1,1710 @@
+=== Why OOP Exists | B | 9 | Start here
+~def OOP (Object-Oriented Programming) means building a program from **objects** that keep their own data and know what to do with it.
+~why Almost every fresher interview starts OOP with “What is OOP and why do we need it?”. Give the problem first, then OOP as the answer.
+~detail
+**Procedural code** keeps data in one place and functions in another. In a small program that is fine. In a big one, any function can change any data, and nobody knows who broke it.
+**OOP** puts the data and its functions together in one object. The balance of a bank account is changed only by the account itself.
+The four pillars: **encapsulation** protects, **abstraction** hides details, **inheritance** reuses, **polymorphism** lets one call do different work.
+OOP isn't always better. A small script that reads a file doesn't need classes.
+~dia versus The same shop, two styles
+Procedural | Object-oriented
+Data here, functions there | Data and functions together
+Anyone can change the total | Only the cart changes its total
+Hard to grow | New types are easy to add
+Good for small scripts | Good for big apps
+~world A restaurant. You don't walk into the kitchen and take rice from the pot. You ask the waiter. Each person has a job and protects their own area.
+~code python
+# Procedural: the data is open for everyone
+total = 0
+def add(price):
+    global total
+    total += price
+add(500)
+total = -999          ## Any line of the program can do this by mistake.
+print("procedural:", total)
+
+# OOP: the object looks after its own data
+class Cart:
+    def __init__(self):
+        self.total = 0                       ## Each cart keeps its own total.
+    def add(self, price):
+        if price <= 0:                       ## The rule lives next to the data.
+            raise ValueError("Wrong price")
+        self.total += price                  ## Only this method changes the total.
+a, b = Cart(), Cart()                        ## Two carts, two separate totals.
+a.add(500)
+b.add(1200)
+print("oop:", a.total, b.total)
+~out
+procedural: -999
+oop: 500 1200
+~pro
+Code is grouped by real things
+Easy to add new types
+Easier to work in a team
+~con
+More code for small tasks
+Too many classes make a program hard to read
+~iq
+What is OOP? :: A way to write programs with objects. An object keeps data (attributes) and actions (methods) together.
+Why do we need OOP? :: In big programs, open data and separate functions become hard to control. OOP groups them, protects the data and makes reuse easier.
+Name the four pillars. :: Encapsulation, abstraction, inheritance and polymorphism.
+Is Python fully object-oriented? :: Everything in Python is an object, even numbers and functions. But it doesn't force you to write classes.
+Is Java 100% object-oriented? :: No. It has primitive types such as int and boolean, which aren't objects.
+~mis
+Saying “OOP is a language”. It is a style. Python, Java and C++ support it
+Reciting the four pillars without one example
+~rev
+Data + actions = object
+Problem first, then OOP as the answer
+~quiz
+What does an object keep together? :: Data and methods :: Only data :: Only functions :: Files and folders :: That is the main idea of OOP.
+Why isn't Java 100% object-oriented? :: It has primitive types :: It has classes :: It has no inheritance :: It is compiled :: int, char and others aren't objects.
+
+=== Classes and Objects | B | 11 | Start here
+~def A **class** is the plan. An **object** is the real thing made from that plan.
+~detail
+**Attributes** are what the object has: name, price. **Methods** are what it can do: apply a discount.
+**Instance** is another word for object. Making one is called **instantiation**.
+Each object has its own **state** (values), **behaviour** (methods) and **identity** (its own place in memory).
+Two objects with the same values are still two objects. `==` can compare values, `is` compares identity.
+~dia uml One class, two objects
+Product | name, price | discount(), show()
+heels : Product | "Kitten Heel", 3000 |
+flats : Product | "Summer Flat", 1200 |
+~how
+Write the class :: No product exists yet. It is only a plan.
+Product("Kitten Heel", 3000) :: Python makes a new, empty object.
+__init__ runs :: It fills in the name and price.
+The variable points to it :: heels → object.
+heels.discount(10) :: Python finds the method in the class and gives it the object as self.
+~world A house plan and the houses. From one plan you build ten houses. Painting one house blue doesn't change the others.
+~code python
+class Product:
+    def __init__(self, name, price):   ## Runs by itself when you make an object.
+        self.name = name               ## Store the value inside this object.
+        self.price = price             ## Every object has its own price.
+
+    def discount(self, percent):       ## A method always gets the object as self.
+        self.price -= self.price * percent / 100   ## Change only this object.
+
+heels = Product("Kitten Heel", 3000)   ## First object.
+flats = Product("Summer Flat", 1200)   ## Second object, completely separate.
+heels.discount(10)                     ## Same as Product.discount(heels, 10).
+print(heels.price, flats.price)        ## Only heels changed.
+print(heels is flats, type(heels).__name__)
+~out
+2700.0 1200
+False Product
+~code java
+class Product {
+    String name;
+    double price;
+
+    Product(String name, double price) {
+        this.name = name;
+        this.price = price;
+    }
+    void discount(double percent) {
+        price -= price * percent / 100;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Product heels = new Product("Kitten Heel", 3000);
+        Product flats = new Product("Summer Flat", 1200);
+        heels.discount(10);
+        System.out.println(heels.price + " " + flats.price);
+    }
+}
+~table Class or object?
+Point | Class | Object
+What | The plan | The real thing
+Memory for the values | No | Yes, for each object
+How many | Written once | As many as you need
+Example | Product | heels, flats
+~prob A Student class
+Store a name and marks. Give the average, and say Pass if the average is 40 or more.
+---
+Keep marks in a list. average() is a method, and result() can call it with self.average().
+---
+class Student:
+    def __init__(self, name, marks):
+        self.name = name
+        self.marks = marks
+    def average(self):
+        return sum(self.marks) / len(self.marks)
+    def result(self):
+        return "Pass" if self.average() >= 40 else "Fail"
+s = Student("Asha", [70, 55, 85])
+print(s.name, s.average(), s.result())
+~prob Count the objects
+How many objects were created from the class?
+---
+Keep a counter on the class, not on the object. Raise it in __init__.
+---
+class Visitor:
+    count = 0
+    def __init__(self, name):
+        self.name = name
+        Visitor.count += 1
+Visitor("Asha")
+Visitor("Ravi")
+print(Visitor.count)
+~iq
+What is the difference between a class and an object? :: A class is the plan. An object is a real thing made from it, with its own values.
+What is self in Python? :: The object on which the method was called. Python passes it by itself as the first argument.
+What is the difference between self and this? :: The same idea. Python writes self as a parameter, Java has the keyword this.
+Where is an object stored? :: On the heap. The variable holds only a reference to it.
+Can a class exist without objects? :: Yes. For example, a class with only static methods.
+~mis
+Forgetting self as the first parameter
+Thinking b = a makes a second object. Both names point to one
+~rev
+Class = plan, object = real thing
+State, behaviour, identity
+~quiz
+heels.discount(10) is the same as :: Product.discount(heels, 10) :: discount(Product, 10) :: Product(heels, 10) :: heels(discount, 10) :: The object becomes self.
+Two objects with equal values. `a is b` gives :: False :: True :: An error :: None :: They are different objects.
+
+=== Constructors | B | 10 | Start here
+~def A constructor is the special method that **prepares a new object**. In Python it is `__init__`. In Java it has the name of the class.
+~detail
+**Java types:** default (made by Java if you write none), no-argument, with parameters, and copy constructor (you write it yourself).
+**Constructor overloading** in Java: several constructors with different parameters. `this(...)` calls another one of the same class. `super(...)` calls the parent's.
+**Python** has only one `__init__`. For more ways to create an object, use default values or a `@classmethod`.
+Precisely: `__new__` creates the object, and `__init__` fills it. You almost never write `__new__`.
+A **destructor** in Python is `__del__`. Java has none that you should use. It has a garbage collector.
+~dia chain What happens at Product("Heel", 3000)
+__new__ :: Makes an empty object.
+__init__ :: Gets the object as self.
+Check the values :: Wrong price? Raise an error here.
+Set the attributes :: self.name, self.price.
+Ready :: The object goes to your variable.
+~world Joining a college: before your first day, the office fills in your name, roll number and branch. After that, your ID card is ready.
+~code python
+class Product:
+    def __init__(self, name, price=0):       ## A default value: price is optional.
+        if price < 0:                        ## Stop a wrong object before it exists.
+            raise ValueError("Price can't be negative")
+        self.name = name
+        self.price = price
+
+    @classmethod
+    def from_text(cls, text):                ## A second way to create a product.
+        name, price = text.split(",")        ## Split "Heel,3000" into two parts.
+        return cls(name, int(price))         ## cls is the class, so this calls __init__.
+
+a = Product("Gift card")
+b = Product.from_text("Heel,3000")
+print(a.name, a.price, "|", b.name, b.price)
+~out
+Gift card 0 | Heel 3000
+~code java
+class Product {
+    String name; int price;
+
+    Product(String name) { this(name, 0); }          // calls the other constructor
+    Product(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+    Product(Product other) { this(other.name, other.price); }   // copy constructor
+}
+public class Main {
+    public static void main(String[] args) {
+        Product a = new Product("Gift card");
+        Product b = new Product("Heel", 3000);
+        Product c = new Product(b);
+        System.out.println(a.price + " " + b.price + " " + c.name + " " + (b == c));
+    }
+}
+~table Constructor or method?
+Point | Constructor | Method
+Name in Java | Same as the class | Any name
+Return type | None, not even void | Needs one
+Runs | Once, at creation | When you call it
+Inherited | No | Yes
+~prob A Date from text
+Create a Date object from "24-12-2026" and also from three numbers.
+---
+Use a normal __init__ for numbers and a classmethod for text.
+---
+class Date:
+    def __init__(self, day, month, year):
+        self.day, self.month, self.year = day, month, year
+    @classmethod
+    def from_text(cls, text):
+        return cls(*[int(x) for x in text.split("-")])
+d = Date.from_text("24-12-2026")
+print(d.day, d.month, d.year)
+~iq
+What is a constructor? :: A special method that runs when an object is created and sets its first values.
+Can a constructor be private? :: In Java, yes. It is used for the singleton pattern, so no one outside can create an object.
+Can you overload a constructor in Python? :: No. A second __init__ replaces the first. Use default values or class methods.
+What is the default constructor? :: In Java, if you write no constructor, the compiler adds one without parameters. If you write any constructor, it doesn't.
+Is __init__ the real constructor? :: __new__ creates the object and __init__ prepares it. In interviews, __init__ is accepted as the constructor.
+~mis
+Writing void before a Java constructor. Then it is a normal method
+Using a list as a default value: def __init__(self, items=[])
+~rev
+Python: __init__, one only
+Java: same name as the class, can be overloaded
+~quiz
+A Java class has only `Product(String n)`. What does `new Product()` do? :: Compile error :: Works with null :: Runs the default one :: Runtime error :: The default constructor isn't added any more.
+Which one creates the object in Python? :: __new__ :: __init__ :: self :: __str__ :: __init__ only fills it.
+
+=== Instance, Class and Static Members | B | 9 | Start here
+~def **Instance** members belong to one object. **Class** members are shared by all objects. **Static** methods only live in the class for order.
+~detail
+Python: `self` → instance method. `cls` with `@classmethod` → class method. Nothing with `@staticmethod` → static method.
+Java: `static` means it belongs to the class. A static method can't use `this` or instance variables directly.
+Python looks for an attribute **first in the object, then in the class**. Writing `obj.tax = 5` creates a new attribute on the object. It doesn't change the class.
+~dia split Where does it live?
+Product class
+Instance :: name, price. Different in each object.
+Class :: tax = 18, count. One value for all.
+Static :: is_valid(price). Needs no object.
+~world In a class of students, each one has their own **roll number** (instance). The **school name** is the same for all (class). The rule “marks are from 0 to 100” belongs to nobody (static).
+~code python
+class Product:
+    tax = 18                              ## Class variable: one for all products.
+
+    def __init__(self, price):
+        self.price = price                ## Instance variable: one for each product.
+
+    def final(self):                      ## Instance method: needs one object.
+        return self.price * (100 + self.tax) / 100
+
+    @classmethod
+    def set_tax(cls, value):              ## Class method: changes the shared value.
+        cls.tax = value
+
+    @staticmethod
+    def valid(price):                     ## Static method: a helper without self or cls.
+        return price > 0
+
+a, b = Product(100), Product(200)
+Product.set_tax(5)                        ## Now both use 5.
+print(a.final(), b.final(), Product.valid(-3))
+a.tax = 0                                 ## Creates a new attribute on a only.
+print(a.final(), b.final())
+~out
+105.0 210.0 False
+100.0 210.0
+~code java
+class Product {
+    static double tax = 18;
+    static int count = 0;
+    double price;
+
+    Product(double price) { this.price = price; count++; }
+    double finalPrice() { return price * (100 + tax) / 100; }
+    static boolean valid(double price) { return price > 0; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Product a = new Product(100), b = new Product(200);
+        Product.tax = 5;
+        System.out.println(a.finalPrice() + " " + b.finalPrice() + " " + Product.count + " " + Product.valid(-3));
+    }
+}
+~table Which one do I need?
+Question | Use
+Does it need data of one object? | Instance method
+Does it change or read shared data, or create objects? | Class method
+Is it only a helper? | Static method
+~prob Employee ids
+Give every new employee the next id: 1, 2, 3.
+---
+A class variable remembers the last id.
+---
+class Employee:
+    last_id = 0
+    def __init__(self, name):
+        Employee.last_id += 1
+        self.id = Employee.last_id
+        self.name = name
+team = [Employee("Asha"), Employee("Ravi"), Employee("Meena")]
+print([(e.id, e.name) for e in team])
+~iq
+What is the difference between a class method and a static method? :: A class method gets the class as cls and can change shared data. A static method gets nothing.
+Why is main static in Java? :: The JVM must call it before any object exists.
+Can a static method use an instance variable? :: Not directly. It has no object. You must give it one.
+Can you override a static method in Java? :: No. A child can write the same method, but that is hiding. The reference type decides, not the object.
+~mis
+Using a list as a class variable for data that belongs to one object
+Changing a class variable through self
+~rev
+self → one object, cls → all, nothing → helper
+~quiz
+Which decorator gives the class as the first argument? :: @classmethod :: @staticmethod :: @property :: @override :: It arrives as cls.
+`a.tax = 0` in Python changes :: Only a :: All products :: The class :: Nothing :: A new attribute is made on a.
+
+=== Encapsulation in Depth | B | 11 | The four pillars
+~def Encapsulation means keeping data **inside** the object and changing it only through methods that **check the rules**.
+~why Interviewers ask: “Is it just private variables?” The better answer: private data **plus** controlled access.
+~detail
+**Java access levels:** `private` (only this class), default (same package), `protected` (package and children), `public` (everyone).
+**Python** has agreements, no real locks. `name` is public. `_name` means “please don't touch”. `__name` is changed by Python to `_Class__name` (**name mangling**), so a child doesn't replace it by accident.
+**Getter and setter:** methods to read and change a value. In Python use `@property`, so the outside still writes `acc.balance`.
+Don't write a setter for everything. If the balance has a free setter, nothing is protected.
+~dia chain Who can touch the balance?
+Outside code :: acc.withdraw(1000)
+Method :: The only door.
+Check the rule :: Is there enough money?
+Private data :: _balance changes.
+Answer :: New balance or a clear error.
+~world An ATM. You can take out money, but you can't open the machine and change the number.
+~code python
+class Account:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.__balance = balance          ## Two underscores: Python renames it to _Account__balance.
+
+    @property
+    def balance(self):                    ## Read-only from outside: acc.balance
+        return self.__balance
+
+    def withdraw(self, amount):
+        if not 0 < amount <= self.__balance:   ## The rule can't be skipped.
+            return "Not allowed"
+        self.__balance -= amount          ## Only the class changes the value.
+        return "Done"
+
+acc = Account("Asha", 500)
+print(acc.withdraw(900), acc.withdraw(200), acc.balance)
+try:
+    acc.balance = 1_000_000               ## No setter, so this fails.
+except AttributeError:
+    print("can't set balance")
+~out
+Not allowed Done 300
+can't set balance
+~code java
+class Account {
+    private double balance;                       // hidden
+
+    Account(double balance) { this.balance = balance; }
+    public double getBalance() { return balance; }   // read only, no setter
+    public String withdraw(double amount) {
+        if (amount <= 0 || amount > balance) return "Not allowed";
+        balance -= amount;
+        return "Done";
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Account a = new Account(500);
+        System.out.println(a.withdraw(900) + " " + a.withdraw(200) + " " + a.getBalance());
+    }
+}
+~table Access in Java
+Modifier | Same class | Same package | Child in another package | Everyone
+private | Yes | No | No | No
+default | Yes | Yes | No | No
+protected | Yes | Yes | Yes | No
+public | Yes | Yes | Yes | Yes
+~prob Safe marks
+A Student has marks from 0 to 100. A wrong value must raise an error, but outside code should simply write s.marks = 90.
+---
+Use @property for reading and @marks.setter for checking.
+---
+class Student:
+    def __init__(self, marks):
+        self.marks = marks
+    @property
+    def marks(self):
+        return self._marks
+    @marks.setter
+    def marks(self, value):
+        if not 0 <= value <= 100:
+            raise ValueError("0 to 100 only")
+        self._marks = value
+s = Student(70)
+s.marks = 90
+try:
+    s.marks = 150
+except ValueError as e:
+    print(s.marks, e)
+~iq
+What is encapsulation? :: Keeping data and methods together, hiding the data, and allowing changes only through methods with checks.
+Does Python have private variables? :: Not truly. One underscore is an agreement. Two underscores change the name, so accidental access fails, but `acc._Account__balance` still works.
+Encapsulation or abstraction? :: Encapsulation protects data. Abstraction hides complexity and shows only what you need.
+What is the benefit of a getter? :: The inside can change later without breaking other code, and you can add checks or make a value read-only.
+~mis
+Writing getters and setters for every field and calling it protection
+Saying __x can never be reached in Python
+~rev
+Hide the data, check in methods
+Java: private. Python: _ and __
+~quiz
+`__pin` in class Card becomes :: _Card__pin :: Card.pin :: __Card_pin :: private pin :: That is name mangling.
+Which modifier allows children in other packages, but not everyone? :: protected :: private :: default :: public :: Same package and children.
+
+=== Abstraction in Depth | I | 9 | The four pillars
+~def Abstraction shows **what** something does and hides **how** it does it.
+~detail
+You already use it: `list.sort()` sorts, and you don't need to know Timsort.
+**Abstract class:** a class that can't be used to make objects. It lists methods that every child **must** write.
+Python: inherit from `ABC` and mark methods with `@abstractmethod`. Java: `abstract class` or `interface`.
+If a child forgets one abstract method, you can't create an object from it. So mistakes appear early.
+~dia split The user presses Pay
+pay(amount)
+UPI :: Opens an app and checks the PIN.
+Card :: Checks number, CVV and OTP.
+Cash on delivery :: Only writes the order.
+~world A car. You use the steering wheel and brakes. You don't need to know how the engine works.
+~code python
+from abc import ABC, abstractmethod
+
+class Payment(ABC):                       ## ABC makes this class abstract.
+    @abstractmethod
+    def pay(self, amount):                ## A promise: every child must write pay().
+        ...
+
+    def receipt(self, amount):            ## A normal method. All children get it for free.
+        return f"{self.pay(amount)} Thank you!"
+
+class Upi(Payment):
+    def pay(self, amount):                ## The promise is kept.
+        return f"₹{amount} by UPI."
+
+print(Upi().receipt(250))
+try:
+    Payment()                             ## A plan with missing parts can't become an object.
+except TypeError:
+    print("Payment is abstract")
+~out
+₹250 by UPI. Thank you!
+Payment is abstract
+~code java
+abstract class Payment {
+    abstract String pay(int amount);                 // no body
+    String receipt(int amount) { return pay(amount) + " Thank you!"; }
+}
+class Upi extends Payment {
+    String pay(int amount) { return "Rs " + amount + " by UPI."; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Payment p = new Upi();
+        System.out.println(p.receipt(250));
+    }
+}
+~prob Notification sender
+Make an abstract Notifier with send(text). Write Email and Sms. Send one text with both.
+---
+One abstract class, two children, one loop.
+---
+from abc import ABC, abstractmethod
+class Notifier(ABC):
+    @abstractmethod
+    def send(self, text):
+        ...
+class Email(Notifier):
+    def send(self, text):
+        return "Email: " + text
+class Sms(Notifier):
+    def send(self, text):
+        return "SMS: " + text[:10]
+for n in [Email(), Sms()]:
+    print(n.send("Your order is on the way"))
+~iq
+What is abstraction? :: Showing only the important actions and hiding the details.
+Can an abstract class have normal methods and a constructor? :: Yes, both. The constructor runs when a child object is made.
+Can you create an object of an abstract class? :: No. In Python it raises TypeError, if there is at least one abstract method.
+How do you achieve abstraction in Java? :: With abstract classes and interfaces.
+~mis
+Saying abstraction and encapsulation are the same
+~rev
+What, not how
+Abstract method = promise for children
+~quiz
+A child doesn't write an abstract method. In Python, what fails? :: Creating an object of the child :: Importing the file :: Defining the child :: Nothing :: TypeError at creation.
+An abstract class can have :: Normal and abstract methods :: Only abstract methods :: No constructor :: No variables :: receipt() above is a normal one.
+
+=== Inheritance in Depth | B | 11 | The four pillars
+~def Inheritance lets a new class **take over** attributes and methods from another class and add its own.
+~detail
+**Parent** (base, super) → **child** (derived, sub). The relation is **“is a”**: a Dog is an Animal.
+**Types:** single, multilevel (A → B → C), hierarchical (one parent, many children), multiple (two parents) and hybrid (a mix).
+Java doesn't allow multiple inheritance with classes, but allows many interfaces. Python allows it.
+Use it only if “is a” is really true. A Car **has an** Engine. It isn't an Engine.
+~dia uml Every child is an Employee
+Employee | name, salary | pay(), show()
+Developer < Employee | language | code()
+Manager < Employee | team | pay()
+~world You inherit your surname and maybe your eye colour from your parents. Your hobbies are your own.
+~code python
+class Employee:
+    def __init__(self, name, salary):
+        self.name, self.salary = name, salary
+    def show(self):
+        return f"{self.name}: {self.salary}"
+
+class Developer(Employee):                      ## Developer is an Employee.
+    def __init__(self, name, salary, language):
+        super().__init__(name, salary)          ## Let the parent fill its part.
+        self.language = language                ## Then add what is new.
+    def code(self):                             ## A method only developers have.
+        return f"{self.name} writes {self.language}"
+
+d = Developer("Asha", 60000, "Python")
+print(d.show())                                 ## Not written in Developer. It comes from the parent.
+print(d.code())
+print(isinstance(d, Employee), issubclass(Developer, Employee))
+~out
+Asha: 60000
+Asha writes Python
+True True
+~code java
+class Employee {
+    protected String name; protected int salary;
+    Employee(String name, int salary) { this.name = name; this.salary = salary; }
+    String show() { return name + ": " + salary; }
+}
+class Developer extends Employee {
+    private String language;
+    Developer(String name, int salary, String language) {
+        super(name, salary);                       // must be first
+        this.language = language;
+    }
+    String code() { return name + " writes " + language; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Developer d = new Developer("Asha", 60000, "Java");
+        System.out.println(d.show() + " | " + d.code() + " | " + (d instanceof Employee));
+    }
+}
+~table Types of inheritance
+Type | Picture | Python | Java classes
+Single | A → B | Yes | Yes
+Multilevel | A → B → C | Yes | Yes
+Hierarchical | A → B and A → C | Yes | Yes
+Multiple | A and B → C | Yes | No, use interfaces
+Hybrid | A mix | Yes | Only with interfaces
+~prob Vehicle family
+Vehicle has a brand and move(). Car adds seats. ElectricCar adds a battery and its own info().
+---
+This is multilevel. Each __init__ calls super().__init__ with the parent's values.
+---
+class Vehicle:
+    def __init__(self, brand):
+        self.brand = brand
+    def move(self):
+        return self.brand + " moves"
+class Car(Vehicle):
+    def __init__(self, brand, seats):
+        super().__init__(brand)
+        self.seats = seats
+class ElectricCar(Car):
+    def __init__(self, brand, seats, battery):
+        super().__init__(brand, seats)
+        self.battery = battery
+    def info(self):
+        return f"{self.move()}, {self.seats} seats, {self.battery} kWh"
+print(ElectricCar("Tata", 5, 40).info())
+~iq
+What is inheritance and why do we use it? :: A child class reuses the parent's code and adds or changes parts. It saves repeated code and gives a common type.
+Why doesn't Java allow multiple inheritance with classes? :: If two parents have the same method, it isn't clear which one to use. That is the diamond problem.
+What isn't inherited in Java? :: Constructors, and private members can't be used directly.
+How do you stop inheritance in Java? :: Write final before the class. String is an example.
+Inheritance or composition? :: “Is a” → inheritance. “Has a” → composition. If you aren't sure, choose composition, because it is easier to change.
+~mis
+Forgetting super().__init__(), so the parent's attributes don't exist
+Using inheritance only to reuse one method
+~rev
+“Is a” relation
+super() first, then your own part
+~quiz
+Which relation is right for inheritance? :: A Manager is an Employee :: A Car has an Engine :: A Cart has Items :: A Student uses a Book :: Only the first one is “is a”.
+One parent with three children is called :: Hierarchical :: Multilevel :: Multiple :: Single :: Many children, one parent.
+
+=== Overriding and super | I | 9 | The four pillars
+~def Overriding means a child writes a method **again** with the same name, and its version is used.
+~detail
+**super()** calls the parent's version. So you can add to it and not repeat it.
+**Java rules:** same name, same parameters, return type equal or a child type, access not smaller. `final`, `static` and `private` methods can't be overridden. Write `@Override`, so the compiler checks you.
+A constructor isn't overridden. It calls the parent with `super(...)`.
+~dia chain Which method runs?
+m.pay() :: m is a Manager.
+Look in Manager :: Is there a pay()? Yes → use it.
+super().pay() :: Inside it, ask the parent too.
+Employee.pay() :: Gives the basic salary.
+Result :: Basic salary + bonus.
+~world Your grandmother's recipe. You cook it her way and add extra chilli at the end.
+~code python
+class Employee:
+    def __init__(self, salary):
+        self.salary = salary
+    def pay(self):
+        return self.salary                 ## The basic version.
+
+class Manager(Employee):
+    def pay(self):                         ## Same name: this one replaces the parent's.
+        return super().pay() + 10000       ## Reuse the parent's answer and add the bonus.
+
+class Intern(Employee):
+    def pay(self):                         ## Another child, another rule.
+        return super().pay() // 2
+
+for person in [Employee(40000), Manager(40000), Intern(40000)]:
+    print(type(person).__name__, person.pay())   ## The object decides, not the loop.
+~out
+Employee 40000
+Manager 50000
+Intern 20000
+~code java
+class Employee {
+    int salary;
+    Employee(int salary) { this.salary = salary; }
+    int pay() { return salary; }
+}
+class Manager extends Employee {
+    Manager(int salary) { super(salary); }
+    @Override
+    int pay() { return super.pay() + 10000; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Employee e = new Manager(40000);      // parent reference, child object
+        System.out.println(e.pay());          // the object decides
+    }
+}
+~prob Greeting in three levels
+A says "A", B adds "B", C adds "C". C().hello() must give "ABC".
+---
+Each child returns super().hello() plus its own letter.
+---
+class A:
+    def hello(self):
+        return "A"
+class B(A):
+    def hello(self):
+        return super().hello() + "B"
+class C(B):
+    def hello(self):
+        return super().hello() + "C"
+print(C().hello())
+~iq
+What is method overriding? :: The child writes a method of the parent again, with the same name and parameters, to change what it does.
+Can you override a private method? :: No. The child can't see it, so a method with the same name is simply a new one.
+Can you override a static method? :: No, that is method hiding.
+What does @Override do? :: It asks the compiler to check that you really override something. A spelling mistake then gives an error.
+What is a covariant return type? :: The child's method may return a child type of the original return type.
+~mis
+Changing the parameters in Java. That is overloading, not overriding
+~rev
+Same name, child wins
+super() = the parent's version
+~quiz
+`Employee e = new Manager(40000); e.pay()` runs :: Manager's pay :: Employee's pay :: Both :: Compile error :: The object decides at runtime.
+Which Java method can be overridden? :: A public method :: A final method :: A static method :: A private method :: The other three can't.
+
+=== Polymorphism in Depth | I | 11 | The four pillars
+~def Polymorphism means **one name, many forms**: the same call does the right work for each object.
+~detail
+**Compile-time (overloading):** same method name, different parameters. The compiler chooses. Java has it.
+**Runtime (overriding):** the child's version runs. The object decides while the program runs. This is **dynamic binding**.
+**Python** has no real overloading: the last method with the same name wins. Use default values or `*args`.
+**Duck typing:** Python doesn't ask for the type. If the object has the method, it works. “If it walks like a duck…”
+**Upcasting:** a child object in a parent variable. Always safe. **Downcasting:** back to the child. Check with `instanceof` first.
+~dia split One call: shape.area()
+area()
+Circle :: 3.14 × r × r
+Rectangle :: width × height
+Triangle :: base × height ÷ 2
+~world The word “open”. You open a door, a bank account and a file. One word, and the thing decides what happens.
+~code python
+class Circle:
+    def __init__(self, r): self.r = r
+    def area(self): return round(3.14 * self.r ** 2, 1)
+
+class Rectangle:
+    def __init__(self, w, h): self.w, self.h = w, h
+    def area(self): return self.w * self.h
+
+def total_area(shapes):
+    total = 0
+    for s in shapes:            ## s can be any shape.
+        total += s.area()       ## No if-else for the type. The object knows its own way.
+    return total
+
+print(total_area([Circle(2), Rectangle(3, 4)]))   ## A new shape needs no change in total_area.
+print(len("heels"), len([1, 2]), 2 + 3, "2" + "3")   ## Built-in polymorphism: len and +.
+~out
+24.6
+5 2 5 23
+~code java
+class Printer {
+    String show(int x) { return "int " + x; }              // overloading
+    String show(String x) { return "text " + x; }
+    String show(int x, int y) { return "two " + x + "," + y; }
+}
+class Shape { double area() { return 0; } }
+class Square extends Shape {
+    double side;
+    Square(double side) { this.side = side; }
+    @Override double area() { return side * side; }        // overriding
+}
+public class Main {
+    public static void main(String[] args) {
+        Printer p = new Printer();
+        System.out.println(p.show(5) + " | " + p.show("hi") + " | " + p.show(1, 2));
+        Shape s = new Square(3);                            // upcasting
+        System.out.println(s.area() + " " + (s instanceof Square));
+    }
+}
+~table Overloading or overriding?
+Point | Overloading | Overriding
+Where | Same class (or child) | Parent and child
+Parameters | Different | Same
+Decided | At compile time | At runtime
+Return type alone enough? | No | Must be the same or a child type
+Python | Not directly | Yes
+~prob Discount rules
+Three customer types have different discounts: Normal 0%, Student 10%, Member 20%. Calculate the bill without if-else.
+---
+Each class has final(price). The checkout only calls it.
+---
+class Normal:
+    def final(self, price):
+        return price
+class Student:
+    def final(self, price):
+        return price * 0.9
+class Member:
+    def final(self, price):
+        return price * 0.8
+for c in [Normal(), Student(), Member()]:
+    print(type(c).__name__, c.final(1000))
+~prob A flexible add()
+Python has no overloading. Write one add() that takes 2, 3 or more numbers.
+---
+*args collects all arguments in a tuple.
+---
+def add(*nums):
+    total = 0
+    for n in nums:
+        total += n
+    return total
+print(add(2, 3), add(1, 2, 3, 4))
+~iq
+What is polymorphism? Give a real example. :: One interface, many behaviours. pay() works for UPI, card and cash, and the checkout code doesn't change.
+What is the difference between overloading and overriding? :: Overloading: same name, different parameters, decided at compile time. Overriding: same method in the child, decided at runtime.
+Can you overload by changing only the return type? :: No. The compiler can't know which one you want.
+What is dynamic method dispatch? :: Java looks at the real object at runtime and calls its overridden method.
+What is duck typing? :: Python checks only if the object has the method, not its class.
+~mis
+Writing long if type == … chains, where a method in each class is cleaner
+Saying Python supports method overloading like Java
+~rev
+Overloading: parameters, compile time
+Overriding: object, runtime
+~quiz
+Two methods: `show(int)` and `show(String)`. This is :: Overloading :: Overriding :: Hiding :: Casting :: Same name, different parameters.
+In Python, two methods with the same name in one class :: The last one wins :: Both work :: Error :: The first one wins :: There is no overloading.
+
+=== Abstract Class and Interface | I | 9 | The four pillars
+~def An **abstract class** is a half-finished parent. An **interface** is a contract: a list of methods that a class promises to have.
+~detail
+**Abstract class:** can have variables, a constructor, normal and abstract methods. A class can extend **one**.
+**Interface:** constants and method promises. Since Java 8 also `default` and `static` methods. A class can implement **many**.
+Choose an abstract class for **close relatives that share code**. Choose an interface for a **skill** that different classes can have.
+**Python** has no interface keyword. Use an ABC with only abstract methods, or `typing.Protocol`.
+~dia versus Family or skill?
+Abstract class | Interface
+“Is a”: Dog is an Animal | “Can do”: can fly
+extends one | implements many
+Shared code and state | Mostly promises
+Has a constructor | No constructor
+~world Abstract class: a family name and house. Interface: a driving licence. A teacher, a doctor and a student can all have one.
+~code python
+from abc import ABC, abstractmethod
+
+class Animal(ABC):                    ## The family: shared state and code.
+    def __init__(self, name):
+        self.name = name
+    @abstractmethod
+    def sound(self): ...
+
+class CanSwim(ABC):                   ## The skill: only a promise.
+    @abstractmethod
+    def swim(self): ...
+
+class Dog(Animal, CanSwim):           ## One family and one skill.
+    def sound(self):
+        return "Woof"
+    def swim(self):
+        return self.name + " swims"
+
+d = Dog("Bruno")
+print(d.sound(), "|", d.swim(), "|", isinstance(d, CanSwim))
+~out
+Woof | Bruno swims | True
+~code java
+abstract class Animal {
+    protected String name;
+    Animal(String name) { this.name = name; }
+    abstract String sound();
+}
+interface CanSwim {
+    String swim();
+    default String safety() { return "Life jacket on"; }   // allowed since Java 8
+}
+class Dog extends Animal implements CanSwim {
+    Dog(String name) { super(name); }
+    public String sound() { return "Woof"; }
+    public String swim() { return name + " swims"; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Dog d = new Dog("Bruno");
+        System.out.println(d.sound() + " | " + d.swim() + " | " + d.safety());
+    }
+}
+~table All differences
+Point | Abstract class | Interface
+Keyword | extends | implements
+How many | One | Many
+Variables | Any kind | public static final only
+Constructor | Yes | No
+Methods | Any | abstract, default, static, private
+~prob Export in different formats
+Report has data. Some reports can be exported as CSV. Write the skill as a separate abstract class.
+---
+class CsvExport(ABC) with to_csv(). SalesReport inherits from Report and CsvExport.
+---
+from abc import ABC, abstractmethod
+class Report:
+    def __init__(self, rows):
+        self.rows = rows
+class CsvExport(ABC):
+    @abstractmethod
+    def to_csv(self):
+        ...
+class SalesReport(Report, CsvExport):
+    def to_csv(self):
+        return "\n".join(",".join(map(str, r)) for r in self.rows)
+print(SalesReport([["Heel", 3000], ["Flat", 1200]]).to_csv())
+~iq
+Abstract class or interface: when do you use which? :: Abstract class for close relatives with shared code. Interface for a skill that unrelated classes can have.
+Can an interface have methods with a body? :: Since Java 8: default and static methods. Since Java 9: private helper methods.
+Two interfaces have the same default method. What happens? :: The class must override it. It can call one of them with InterfaceA.super.method().
+What is a marker interface? :: An empty interface that only gives a sign, such as Serializable.
+What is a functional interface? :: An interface with exactly one abstract method. You can write it as a lambda. Runnable is an example.
+~mis
+Saying an interface can never have a method body. That was true only before Java 8
+~rev
+Family → abstract class. Skill → interface
+extends one, implements many
+~quiz
+A Java class can implement :: Many interfaces :: Only one interface :: No interface with a parent class :: Two classes :: Separate them with commas.
+Variables in a Java interface are :: public static final :: private :: protected :: Changeable :: They are constants.
+
+=== Association, Aggregation and Composition | I | 9 | How objects work together
+~def These are three kinds of **“has a”** relations. They differ in one question: **who owns whom, and who dies with whom?**
+~detail
+**Association:** two objects know each other. Teacher and student.
+**Aggregation:** a whole and its parts, but the parts can **live alone**. A team and its players.
+**Composition:** the parts **belong only** to the whole and disappear with it. A house and its rooms, an order and its order lines.
+In code: aggregation **gets** the object from outside. Composition **creates** it inside.
+~dia split “Has a” in three strengths
+Has a
+Association :: Doctor and patient. Both live alone.
+Aggregation :: Team has players. The team closes, players stay.
+Composition :: Order has order lines. Delete the order, the lines are gone.
+~world Phone and its SIM card: aggregation, you can move the SIM. Phone and its screen glass: more like composition.
+~code python
+class Player:
+    def __init__(self, name): self.name = name
+
+class Team:
+    def __init__(self, players):
+        self.players = players              ## Aggregation: the players come from outside.
+
+class OrderLine:
+    def __init__(self, product, qty): self.product, self.qty = product, qty
+
+class Order:
+    def __init__(self):
+        self.lines = []
+    def add(self, product, qty):
+        self.lines.append(OrderLine(product, qty))   ## Composition: the order makes its own lines.
+
+p = Player("Asha")
+team = Team([p])
+del team                                    ## The team is gone.
+print(p.name, "still exists")               ## The player isn't.
+o = Order()
+o.add("Heel", 2)
+print(len(o.lines), o.lines[0].product)
+~out
+Asha still exists
+1 Heel
+~code java
+import java.util.*;
+class Engine { String start() { return "Engine on"; } }
+class Driver { String name; Driver(String name) { this.name = name; } }
+class Car {
+    private final Engine engine = new Engine();   // composition: made inside
+    private Driver driver;                        // aggregation: given from outside
+    Car(Driver driver) { this.driver = driver; }
+    String go() { return engine.start() + ", " + driver.name + " drives"; }
+}
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Car(new Driver("Asha")).go());
+    }
+}
+~table Side by side
+Point | Association | Aggregation | Composition
+Strength | Weak | Medium | Strong
+Part lives alone | Yes | Yes | No
+UML sign | Line | Empty diamond | Filled diamond
+Database idea | Link | Foreign key | ON DELETE CASCADE
+~prob Library
+A Library has books that exist without it, and a Member borrows a book. A book can be borrowed only once at a time.
+---
+The library gets book objects from outside. The book remembers who has it.
+---
+class Book:
+    def __init__(self, title):
+        self.title, self.borrower = title, None
+class Library:
+    def __init__(self, books):
+        self.books = books
+    def borrow(self, title, member):
+        for b in self.books:
+            if b.title == title and b.borrower is None:
+                b.borrower = member
+                return "Given to " + member
+        return "Not available"
+lib = Library([Book("Python"), Book("SQL")])
+print(lib.borrow("Python", "Asha"), "|", lib.borrow("Python", "Ravi"))
+~iq
+What is the difference between aggregation and composition? :: In aggregation the part can live alone. In composition it belongs to one whole and is removed with it.
+Why is composition often better than inheritance? :: You can change parts easily, and the classes depend less on each other. Inheritance ties the child to every change in the parent.
+Give an example from an online shop. :: Colour variants inside a product: composition. A cart that holds only product ids: aggregation.
+~mis
+Calling every “has a” composition
+~rev
+Made inside → composition. Given from outside → aggregation
+~quiz
+House and rooms is :: Composition :: Aggregation :: Inheritance :: Association only :: Rooms don't exist without the house.
+A class gets its objects through the constructor and doesn't own them. This is :: Aggregation :: Composition :: Overriding :: Encapsulation :: The objects live outside too.
+
+=== Multiple Inheritance and MRO | A | 8 | How objects work together
+~def If a class has two parents with the same method, Python uses the **MRO (method resolution order)** to decide which one runs.
+~detail
+**Diamond problem:** B and C both inherit from A, and D inherits from B and C. Which version does D get?
+Python goes: the class itself → parents from **left to right** → a common parent only after all its children. See it with `D.mro()`. The method behind it is called **C3 linearization**.
+`super()` means “the next class in the MRO”, not simply “my parent”. So A runs only once.
+**Java** avoids it: one parent class only. For two interfaces with the same default method, you must override it.
+A small class that adds one skill is called a **mixin**, for example LogMixin.
+~dia chain D(B, C): the search order
+D :: Look here first.
+B :: The left parent.
+C :: The right parent.
+A :: The common parent, only once.
+object :: The parent of everything.
+~world You ask for a recipe: first yourself, then mother, then father, and last the grandmother they share.
+~code python
+class A:
+    def hello(self): return ["A"]
+class B(A):
+    def hello(self): return ["B"] + super().hello()   ## The next one in the MRO of D is C, not A.
+class C(A):
+    def hello(self): return ["C"] + super().hello()   ## The next one is A.
+class D(B, C):
+    def hello(self): return ["D"] + super().hello()   ## The next one is B.
+
+print(D().hello())
+print([c.__name__ for c in D.mro()])
+~out
+['D', 'B', 'C', 'A']
+['D', 'B', 'C', 'A', 'object']
+~prob A log mixin
+Add a list of messages to any class without changing its parent.
+---
+The mixin has log(). It creates the list when it is needed.
+---
+class LogMixin:
+    def log(self, text):
+        if not hasattr(self, "messages"):
+            self.messages = []
+        self.messages.append(type(self).__name__ + ": " + text)
+class Shop:
+    def __init__(self, name):
+        self.name = name
+class ShoeShop(LogMixin, Shop):
+    def sell(self, item):
+        self.log("sold " + item)
+s = ShoeShop("Heels")
+s.sell("Kitten Heel")
+print(s.messages)
+~iq
+What is the diamond problem? :: Two parents share a grandparent and have the same method, so it isn't clear which one the child gets. Python solves it with the MRO, Java by not allowing two parent classes.
+How do you see the search order? :: D.mro() or D.__mro__.
+What does super() really do? :: It calls the next class in the MRO.
+What is a mixin? :: A small class that adds one ability and isn't used alone.
+~mis
+Thinking super() always means the direct parent
+~rev
+Class, left parent, right parent, common parent
+~quiz
+class D(B, C). Both B and C have run(). D().run() uses :: B's :: C's :: Both :: Error :: From left to right.
+Java class E wants two parent classes. It :: Isn't allowed :: Works with commas :: Works with super :: Needs static :: Only interfaces can be many.
+
+=== Special Methods and Operators | I | 9 | OOP in Python and Java
+~def Special methods (**dunder** methods, such as `__str__`) let your objects work with print, +, ==, len and loops.
+~detail
+`__str__` for people, `__repr__` for developers. `print(obj)` uses `__str__`, a list of objects uses `__repr__`.
+`__eq__` decides when two objects are equal. If you write `__eq__`, also write `__hash__` if you need the object in a set or as a key.
+`__add__` for +, `__lt__` for < and sorting, `__len__` for len(), `__getitem__` for [ ], `__iter__` for loops, `__enter__` and `__exit__` for `with`.
+**Java:** `toString()`, `equals()` and `hashCode()` from class Object. If two objects are equal, their hashCode must be equal. Java has no operator overloading that you can write yourself.
+~dia chain What does print(cart) do?
+print(cart) :: Needs text.
+cart.__str__() :: Did you write it?
+Yes :: Your text is shown.
+No :: __repr__, or <Cart object at 0x…>.
+~world Special methods are like plugs of a standard shape. If your device has the right plug, every socket works.
+~code python
+class Money:
+    def __init__(self, amount):
+        self.amount = amount
+    def __repr__(self):                       ## Text for print and for lists.
+        return f"₹{self.amount}"
+    def __eq__(self, other):                  ## Equal amount means equal money.
+        return self.amount == other.amount
+    def __add__(self, other):                 ## a + b calls a.__add__(b).
+        return Money(self.amount + other.amount)
+    def __lt__(self, other):                  ## sorted() needs only this one.
+        return self.amount < other.amount
+
+a, b = Money(500), Money(250)
+print(a + b, a == Money(500), sorted([a, b]))
+~out
+₹750 True [₹250, ₹500]
+~code java
+import java.util.*;
+class Money {
+    final int amount;
+    Money(int amount) { this.amount = amount; }
+    @Override public String toString() { return "Rs " + amount; }
+    @Override public boolean equals(Object o) {
+        return o instanceof Money && ((Money) o).amount == amount;
+    }
+    @Override public int hashCode() { return Integer.hashCode(amount); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Money a = new Money(500), b = new Money(500);
+        System.out.println(a + " " + (a == b) + " " + a.equals(b) + " " + new HashSet<>(List.of(a)).contains(b));
+    }
+}
+~prob A cart that behaves like a list
+len(cart), "Heel" in cart, and a for loop must work.
+---
+Write __len__, __contains__ and __iter__.
+---
+class Cart:
+    def __init__(self, items):
+        self.items = items
+    def __len__(self):
+        return len(self.items)
+    def __contains__(self, name):
+        return name in self.items
+    def __iter__(self):
+        return iter(self.items)
+c = Cart(["Heel", "Flat"])
+print(len(c), "Heel" in c, [x.upper() for x in c])
+~iq
+What is the difference between __str__ and __repr__? :: __str__ is friendly text for users. __repr__ is exact text for developers. If __str__ is missing, print uses __repr__.
+What is the difference between == and equals() in Java? :: == compares references for objects. equals() compares values, if the class overrides it.
+Why override hashCode with equals? :: HashMap first looks at the hash. Equal objects with different hashes would not be found.
+What is operator overloading? :: Giving an operator such as + a meaning for your own class.
+~mis
+Returning None from __str__ because you used print inside it
+~rev
+print → __str__, + → __add__, == → __eq__
+Java: equals and hashCode together
+~quiz
+A list of your objects is printed. Which method is used? :: __repr__ :: __str__ :: __len__ :: __eq__ :: Lists use repr for their items.
+You override equals() in Java. You should also override :: hashCode() :: main() :: finalize() :: clone() :: Needed for HashMap and HashSet.
+
+=== Dataclasses, final and Immutable Objects | A | 8 | OOP in Python and Java
+~def An **immutable** object can't change after it is made. It is safe to share. Dataclasses and Java's `final` and `record` help you write such classes.
+~detail
+`@dataclass` writes `__init__`, `__repr__` and `__eq__` for you. `frozen=True` makes it immutable. For a list as default, use `field(default_factory=list)`.
+**Java final:** a final **variable** gets one value, a final **method** can't be overridden, a final **class** can't have children.
+A final list can still get new items. Only the **reference** is fixed.
+**Java record** (since version 16): a short immutable data class.
+Strings are immutable in Python and Java.
+~dia split final in Java
+final
+Variable :: One value only.
+Method :: No overriding.
+Class :: No children.
+~world A printed certificate. If your name is wrong, they print a new one. They don't write on the old one.
+~code python
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True)              ## Python writes __init__, __repr__ and __eq__.
+class Price:
+    amount: int
+    currency: str = "INR"
+
+p = Price(3000)
+print(p, p == Price(3000))           ## Compared by values, not by identity.
+try:
+    p.amount = 1                     ## frozen: no change allowed.
+except Exception as e:
+    print(type(e).__name__)
+sale = replace(p, amount=2400)       ## Make a changed copy. The original stays.
+print(sale.amount, p.amount)
+~out
+Price(amount=3000, currency='INR') True
+FrozenInstanceError
+2400 3000
+~code java
+import java.util.*;
+record Price(int amount, String currency) { }
+public class Main {
+    public static void main(String[] args) {
+        Price a = new Price(3000, "INR");
+        System.out.println(a + " " + a.equals(new Price(3000, "INR")));
+        final List<String> list = new ArrayList<>();
+        list.add("allowed");                  // the list can change
+        // list = new ArrayList<>();          // not allowed: the reference is final
+        System.out.println(list);
+    }
+}
+~prob A Point class with dataclass
+Create a Point with x and y and a distance() to another point. Example: (0, 0) and (3, 4) → 5.0
+---
+@dataclass writes __init__. Add your own method as usual.
+---
+from dataclasses import dataclass
+@dataclass
+class Point:
+    x: int
+    y: int
+    def distance(self, other):
+        return ((self.x - other.x) ** 2 + (self.y - other.y) ** 2) ** 0.5
+print(Point(0, 0).distance(Point(3, 4)))
+~iq
+What is the difference between final, finally and finalize in Java? :: final fixes a variable, method or class. finally is the block that runs after try. finalize was an old clean-up method and is deprecated.
+How do you make a class immutable in Java? :: final class, private final fields, no setters, set everything in the constructor, and return copies of lists.
+Why are strings immutable? :: They can be shared safely, used as keys, and reused in Java's string pool.
+When do you use a dataclass? :: For classes that mainly hold data, such as a product or a settings object.
+~mis
+Thinking final makes a list unchangeable
+~rev
+frozen = no change
+final variable, method, class
+~quiz
+`final List<String> list`. Which line fails? :: list = new ArrayList<>() :: list.add("a") :: list.size() :: list.clear() :: Only the reference is fixed.
+@dataclass doesn't write :: Your business methods :: __init__ :: __repr__ :: __eq__ :: You add your own logic.
+
+=== SOLID Principles | A | 13 | Good design
+~def SOLID is a set of **five rules** that keep classes easy to change.
+~why It is the most common design question for software roles. One small example per letter is enough.
+~detail
+**S – Single responsibility:** one class, one reason to change. Don't let Order also send mails.
+**O – Open/closed:** add new behaviour with a new class, not by changing old code.
+**L – Liskov substitution:** a child must work everywhere its parent works. If Penguin can't fly, Bird shouldn't promise fly().
+**I – Interface segregation:** many small interfaces, not one big one.
+**D – Dependency inversion:** depend on an abstraction, not on a fixed class. Give the object from outside.
+~dia split One line for each letter
+SOLID
+S :: One class, one job.
+O :: Add, don't edit.
+L :: A child can replace its parent.
+I :: Small interfaces.
+D :: Depend on the promise, not on the person.
+~world A kitchen: the cook cooks and the cashier takes money (S). A new dish is a new page in the menu, and you don't rewrite the menu (O). Any electric device fits the socket (D).
+~code python
+class EmailSender:                       ## S: this class only sends.
+    def send(self, text): return "Email: " + text
+
+class SmsSender:                         ## O: a new way to send is a new class.
+    def send(self, text): return "SMS: " + text
+
+class Order:
+    def __init__(self, total, sender):   ## D: the sender comes from outside.
+        self.total, self.sender = total, sender
+    def place(self):
+        return self.sender.send(f"Order of ₹{self.total} placed")   ## Order doesn't care which one it is.
+
+print(Order(3000, EmailSender()).place())
+print(Order(3000, SmsSender()).place())  ## No change in Order.
+~out
+Email: Order of ₹3000 placed
+SMS: Order of ₹3000 placed
+~table How to notice a problem
+Letter | Sign that something is wrong
+S | The class name needs “and”
+O | You add a new elif for every new type
+L | A child raises “not supported”
+I | A class writes empty methods
+D | new EmailSender() deep inside the logic
+~prob Fix the bird
+Bird has fly(), but a penguin can't fly. Design the classes so that no child breaks a promise.
+---
+Move fly() to its own class, and give it only to birds that can fly.
+---
+class Bird:
+    def __init__(self, name):
+        self.name = name
+    def eat(self):
+        return self.name + " eats"
+class CanFly:
+    def fly(self):
+        return self.name + " flies"
+class Parrot(Bird, CanFly):
+    pass
+class Penguin(Bird):
+    pass
+birds = [Parrot("Mithu"), Penguin("Pingu")]
+print([b.eat() for b in birds])
+print([b.fly() for b in birds if isinstance(b, CanFly)])
+~prob Remove the elif chain
+Shipping costs: standard 50, express 150. Make it possible to add “drone” without editing the old code.
+---
+One class for each way, and a dictionary from the name to the object.
+---
+class Standard:
+    def cost(self):
+        return 50
+class Express:
+    def cost(self):
+        return 150
+ways = {"standard": Standard(), "express": Express()}
+class Drone:
+    def cost(self):
+        return 300
+ways["drone"] = Drone()
+print({name: w.cost() for name, w in ways.items()})
+~iq
+Explain SOLID with an example. :: Use one shop: Order only keeps the order (S), a new payment is a new class (O), every payment works in checkout (L), small interfaces such as Refundable (I), and checkout gets a Payment object from outside (D).
+What is dependency injection? :: Giving an object its helpers from outside, usually in the constructor. It makes testing easy, because you can give a fake one.
+Which principle is broken by a class with 1,500 lines? :: Usually single responsibility. Split it by job.
+~mis
+Giving only the full names of the letters
+Splitting everything into tiny classes in a small program
+~rev
+One job, add not edit, child replaces parent, small promises, depend on abstractions
+~quiz
+A child method raises “not supported”. Which letter is broken? :: L :: S :: D :: O :: The child can't replace the parent.
+A new elif for each payment type breaks :: O :: L :: I :: None :: You edit old code every time.
+
+=== Design Patterns | A | 14 | Good design
+~def A design pattern is a **known solution** for a problem that comes again and again.
+~detail
+Three groups. **Creational** (how objects are made): Singleton, Factory, Builder. **Structural** (how they are joined): Adapter, Decorator, Facade. **Behavioural** (how they talk): Strategy, Observer.
+**Singleton:** only one object. For settings or a database connection.
+**Factory:** one place decides which class to create.
+**Strategy:** exchange the algorithm, for example sort by price or by rating.
+**Observer:** when one thing changes, all listeners are told. React and event listeners use this idea.
+**Decorator:** wrap an object and add something.
+~dia split Five patterns to know
+Patterns
+Singleton :: One object for the whole app.
+Factory :: Ask for “upi”, get the right object.
+Strategy :: Change the rule while running.
+Observer :: Tell all listeners.
+Decorator :: Wrap and add.
+~world Observer is a YouTube channel: one upload, and all subscribers get a message.
+~code python
+class Settings:                              # Singleton
+    _one = None
+    def __new__(cls):
+        if cls._one is None:                 ## Is this the first time?
+            cls._one = super().__new__(cls)  ## Create the only object.
+        return cls._one                      ## Always give the same one.
+
+class Upi:
+    def pay(self, n): return f"UPI {n}"
+class Card:
+    def pay(self, n): return f"Card {n}"
+def make_payment(kind):                      # Factory
+    return {"upi": Upi, "card": Card}[kind]()   ## One place knows all classes.
+
+class Channel:                               # Observer
+    def __init__(self): self.subscribers = []
+    def upload(self, title):
+        return [s(title) for s in self.subscribers]   ## Tell everyone in the list.
+
+print(Settings() is Settings())
+print(make_payment("upi").pay(250))
+ch = Channel()
+ch.subscribers += [lambda t: "Asha saw " + t, lambda t: "Ravi saw " + t]
+print(ch.upload("OOP"))
+~out
+True
+UPI 250
+['Asha saw OOP', 'Ravi saw OOP']
+~code java
+class Settings {
+    private static Settings one;
+    private Settings() { }                                 // nobody else can create it
+    static synchronized Settings get() {                   // safe for threads
+        if (one == null) one = new Settings();
+        return one;
+    }
+}
+interface Payment { String pay(int n); }
+class Factory {
+    static Payment make(String kind) {
+        return kind.equals("upi") ? n -> "UPI " + n : n -> "Card " + n;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Settings.get() == Settings.get());
+        System.out.println(Factory.make("upi").pay(250));
+    }
+}
+~prob Strategy: sort products
+Let the user choose: cheapest first or best rated first. No if-else in the shop.
+---
+The strategy can be a function. The shop only uses it.
+---
+class Shop:
+    def __init__(self, products, strategy):
+        self.products, self.strategy = products, strategy
+    def names(self):
+        return [p[0] for p in sorted(self.products, key=self.strategy)]
+cheapest = lambda p: p[1]
+best_rated = lambda p: -p[2]
+items = [("Heel", 3000, 4.8), ("Flat", 1200, 4.1), ("Wedge", 2000, 4.9)]
+print(Shop(items, cheapest).names(), Shop(items, best_rated).names())
+~prob Builder: a pizza
+`Pizza().size("L").add("cheese").add("corn").build()` must work.
+---
+Every method returns self, so the calls can be joined.
+---
+class Pizza:
+    def __init__(self):
+        self._size, self.toppings = "M", []
+    def size(self, s):
+        self._size = s
+        return self
+    def add(self, t):
+        self.toppings.append(t)
+        return self
+    def build(self):
+        return f"{self._size} pizza with {', '.join(self.toppings)}"
+print(Pizza().size("L").add("cheese").add("corn").build())
+~iq
+What is a singleton, and what is its problem? :: Only one object of a class. It works like a global variable, so tests influence each other and hidden connections appear. Use it rarely.
+Where have you seen the observer pattern? :: addEventListener in JavaScript, React updates, and newsletter lists.
+What is the difference between factory and strategy? :: A factory decides which object is created. A strategy decides which behaviour is used.
+~mis
+Forcing patterns into a small program
+~rev
+Singleton one, factory creates, strategy exchanges, observer tells
+~quiz
+One place decides which class to create. This is :: Factory :: Observer :: Singleton :: Adapter :: Ask by name, get an object.
+React components update when Context changes. This is close to :: Observer :: Builder :: Factory :: Singleton :: Listeners are told.
+
+=== UML Class Diagrams | I | 6 | Good design
+~def A class diagram is a drawing of classes: **name, attributes, methods**, and the lines between them.
+~detail
+A box has three parts: name, attributes, methods. Signs: `+` public, `-` private, `#` protected.
+**Lines:** empty triangle = inheritance. Empty diamond = aggregation. Filled diamond = composition. Dashed line with a triangle = implements an interface. Numbers such as 1 and * show how many.
+In an interview, draw boxes and say the relations aloud. Perfect signs are less important than clear thinking.
+~dia uml An online shop
+User | - name, - email | + login()
+Admin < User | | + add_product()
+Customer < User | - cart | + checkout()
+Order | - lines, - total | + place()
+~how
+Read the task :: “A customer places orders with products.”
+Nouns → classes :: Customer, Order, Product.
+Verbs → methods :: place(), pay().
+Details → attributes :: price, date.
+Relations → lines :: Customer 1 to many Order.
+~world A house plan that the family and the builder can both understand.
+~table Lines
+Relation | Sign | Example
+Inheritance | Empty triangle | Admin is a User
+Implements | Dashed, empty triangle | Upi implements Payment
+Composition | Filled diamond | Order has OrderLine
+Aggregation | Empty diamond | Team has Player
+Association | Simple line | Customer and Order
+~iq
+How do you go from a problem to classes? :: Nouns become classes or attributes, verbs become methods. Then I decide “is a” or “has a”.
+What do + and - mean? :: Public and private.
+What does 1 to * mean? :: One object is connected to many. One customer has many orders.
+~mis
+Drawing every small detail and never finishing
+~rev
+Nouns → classes, verbs → methods
+~quiz
+A filled diamond means :: Composition :: Inheritance :: Interface :: Aggregation :: The part belongs to the whole.
+`- price` in a class box is :: Private :: Public :: Protected :: Static :: Minus means private.
+
+=== Design a Parking Lot | A | 16 | Practice and interview
+~def The most asked **low-level design** question. They want clear classes and simple rules, not a perfect system.
+~detail
+**First ask questions:** Which vehicles? How many floors? How is the price calculated? Then draw, then code.
+**Classes:** Vehicle (Bike, Car), Spot, Ticket, ParkingLot.
+**Which OOP idea is where:** Vehicle family → inheritance. price per hour → polymorphism. Spot hides its vehicle → encapsulation. ParkingLot has spots → composition.
+~dia uml The classes
+Vehicle | number, size, rate |
+Bike < Vehicle | size 1, rate 10 |
+Car < Vehicle | size 2, rate 30 |
+Spot | size, vehicle | free(), fits(v)
+ParkingLot | spots, tickets | park(v), leave(number)
+~how
+Car arrives :: park(car)
+Search a spot :: Free and big enough?
+Give a ticket :: Number → spot and time.
+Car leaves :: leave(number)
+Price :: hours × rate of this vehicle. The spot is free again.
+~world A real parking place: the guard looks for a free place, writes your number and time, and calculates when you leave.
+~code python
+class Vehicle:
+    size, rate = 1, 10
+    def __init__(self, number): self.number = number
+class Bike(Vehicle): pass
+class Car(Vehicle):
+    size, rate = 2, 30                       ## A child changes only its own values.
+
+class Spot:
+    def __init__(self, size):
+        self.size, self.vehicle = size, None
+    def fits(self, v):
+        return self.vehicle is None and self.size >= v.size   ## Free and big enough.
+
+class ParkingLot:
+    def __init__(self, sizes):
+        self.spots = [Spot(s) for s in sizes]   ## Composition: the lot makes its spots.
+        self.tickets = {}
+    def park(self, v, hour):
+        for spot in sorted(self.spots, key=lambda s: s.size):   ## Try small spots first.
+            if spot.fits(v):
+                spot.vehicle = v
+                self.tickets[v.number] = (spot, hour)   ## The ticket: which spot and when.
+                return "Parked"
+        return "Full"
+    def leave(self, number, hour):
+        spot, start = self.tickets.pop(number)
+        v, spot.vehicle = spot.vehicle, None    ## Read the vehicle and free the spot.
+        return max(1, hour - start) * v.rate    ## Polymorphism: each type has its rate.
+
+lot = ParkingLot([1, 2])
+print(lot.park(Car("MH31-1"), 10), lot.park(Car("MH31-2"), 10), lot.park(Bike("MH31-3"), 10))
+print(lot.leave("MH31-1", 13), lot.park(Car("MH31-2"), 13))
+~out
+Parked Full Parked
+90 Parked
+~prob Vending machine
+Add money, choose an item, and get the item and the change. Handle “not enough money” and “sold out”.
+---
+Keep stock as name → [price, count]. Check first, then change the data.
+---
+class VendingMachine:
+    def __init__(self, stock):
+        self.stock, self.money = stock, 0
+    def insert(self, amount):
+        self.money += amount
+    def buy(self, name):
+        price, count = self.stock[name]
+        if count == 0:
+            return "Sold out"
+        if self.money < price:
+            return f"Add {price - self.money} more"
+        self.stock[name][1] -= 1
+        change, self.money = self.money - price, 0
+        return f"{name}, change {change}"
+m = VendingMachine({"chips": [20, 1]})
+m.insert(10)
+print(m.buy("chips"))
+m.insert(40)
+print(m.buy("chips"), "|", m.buy("chips"))
+~prob Tic-tac-toe board
+Place X and O, don't allow a used place, and find the winner.
+---
+Keep nine places in a list. Check eight lines after each move.
+---
+class Board:
+    LINES = [(0,1,2),(3,4,5),(6,7,8),(0,3,6),(1,4,7),(2,5,8),(0,4,8),(2,4,6)]
+    def __init__(self):
+        self.cells = [" "] * 9
+    def move(self, place, player):
+        if self.cells[place] != " ":
+            return "Taken"
+        self.cells[place] = player
+        for a, b, c in self.LINES:
+            if self.cells[a] == self.cells[b] == self.cells[c] == player:
+                return player + " wins"
+        return "Next"
+b = Board()
+print(b.move(0, "X"), b.move(0, "O"), b.move(3, "O"), b.move(1, "X"), b.move(4, "O"), b.move(2, "X"))
+~iq
+How do you start a design question? :: Ask about the rules, find the nouns, draw the classes, then write the main two methods. Improve at the end.
+How would you add electric cars with charging? :: A new class ElectricCar and a spot type with a charger. park() checks fits(), so the main code stays.
+How would you support many gates at the same time? :: A lock or a database transaction around finding and taking a spot, so two cars never get the same one.
+~mis
+Coding at once without asking about the rules
+~rev
+Ask, nouns, draw, two main methods
+~quiz
+Which idea lets leave() work for every vehicle? :: Polymorphism :: Overloading :: Singleton :: Recursion :: Each type brings its own rate.
+
+=== OOP Guess the Output | I | 15 | Practice and interview
+~def Output questions check if you really understand **who owns the data** and **which method runs**.
+~detail
+Ask for each line: is it on the object or on the class? Which class is the object? Say your guess aloud, then open the answer.
+~world Like tracing who holds the ball in a game: one step at a time.
+~guess Shared list
+class Cart:
+    items = []
+    def add(self, x):
+        self.items.append(x)
+a, b = Cart(), Cart()
+a.add("heel")
+print(b.items)
+---
+['heel']
+---
+items belongs to the class, so both carts share it. Create it in __init__.
+~guess Class value and object value
+class A:
+    x = 1
+a, b = A(), A()
+a.x = 5
+A.x = 9
+print(a.x, b.x)
+---
+5 9
+---
+a has its own x now. b has none, so it reads the class.
+~guess Missing super
+class P:
+    def __init__(self):
+        self.name = "parent"
+class C(P):
+    def __init__(self):
+        self.age = 5
+c = C()
+print(hasattr(c, "name"), c.age)
+---
+False 5
+---
+C didn't call super().__init__(), so name was never set.
+~guess The parent calls a method
+class P:
+    def show(self):
+        return self.text()
+    def text(self):
+        return "P"
+class C(P):
+    def text(self):
+        return "C"
+print(C().show())
+---
+C
+---
+self is a C object, so C's text() runs, even inside the parent's method.
+~guess Same name twice
+class M:
+    def add(self, a, b):
+        return a + b
+    def add(self, a, b, c=1):
+        return a + b + c
+print(M().add(2, 3))
+---
+6
+---
+The second method replaces the first one.
+~guess Private name
+class A:
+    def __init__(self):
+        self.__x = 7
+a = A()
+print(hasattr(a, "__x"), a._A__x)
+---
+False 7
+---
+Name mangling changed __x to _A__x.
+~guess Two parents
+class A:
+    def hi(self): return "A"
+class B:
+    def hi(self): return "B"
+class C(B, A):
+    pass
+print(C().hi())
+---
+B
+---
+Python looks from left to right.
+~guess Equal or same
+class P:
+    def __init__(self, n): self.n = n
+    def __eq__(self, o): return self.n == o.n
+print(P(1) == P(1), P(1) is P(1))
+---
+True False
+---
+== uses your __eq__. is compares identity, and these are two objects.
+~iq
+How do you solve output questions safely? :: Write down object values and class values in two columns, then go line by line.
+~mis
+Answering too fast when a list or a class variable is there
+~rev
+Object first, then class
+self decides which method runs
+~quiz
+class A: n = 0. In __init__: self.n += 1. After two objects, A.n is :: 0 :: 1 :: 2 :: Error :: self.n creates a value on the object. The class stays 0.
+
+=== OOP Interview Round | I | 18 | Practice and interview
+~def Thirty minutes of OOP in short answers. **Say each answer aloud first**, then open it.
+~detail
+The usual order: pillars → class and object → overloading and overriding → abstract class and interface → one small design → “Where is it in your project?”
+~world A viva: they start easy and go deeper until you stop. A calm “I'm not sure, but I think…” is fine.
+~dia chain How a good answer is built
+One-line meaning :: Simple words.
+Example :: From real life or your code.
+Difference :: To the nearest similar idea.
+Limit :: When you wouldn't use it.
+~table Quick differences
+Pair | One-line difference
+Class, object | Plan, real thing
+Encapsulation, abstraction | Protect data, hide complexity
+Overloading, overriding | Parameters, child class
+Abstract class, interface | Family, skill
+Aggregation, composition | Part lives alone, part dies with the whole
+Static, instance | Class, object
+Shallow, deep copy | Shared inside, everything new
+Early, late binding | Compile time, runtime
+~iq
+Explain the four pillars with one example. :: Payment. Encapsulation: the balance is private. Abstraction: you call pay() only. Inheritance: UPI and Card come from Payment. Polymorphism: each pay() works differently.
+What is the difference between early binding and late binding? :: Early: the method is fixed at compile time, as in overloading and static methods. Late: the object decides at runtime, as in overriding.
+What is coupling and cohesion? :: Coupling: how much classes depend on each other. Keep it low. Cohesion: how well the parts of one class fit together. Keep it high.
+What is an inner class? :: A class written inside another one, used only there.
+What happens if a parent has no default constructor in Java? :: The child must call super(...) with values, or it doesn't compile.
+What is the order of constructor calls? :: The parent first, then the child.
+Can a constructor be inherited? :: No, but the child can call it with super.
+Can we have a class without a constructor? :: In Java, the compiler adds one. In Python, the parent's __init__ (or object's) is used.
+What is garbage collection? :: Memory of objects that nobody can reach is freed by itself. Python counts references and also finds cycles.
+What is the difference between a struct or dict and a class? :: A dict only holds data. A class also has methods and rules.
+What is object cloning? :: Making a copy. In Java with clone() or a copy constructor, in Python with copy and deepcopy.
+What are the disadvantages of OOP? :: More code, more planning, and too much inheritance makes programs hard to follow.
+Why is composition preferred over inheritance? :: Parts can be exchanged, and a change in one class breaks less.
+Which is faster, static or instance methods? :: The difference is tiny. Choose by meaning, not by speed.
+~mis
+Giving only the definition and no example
+Mixing up overloading and overriding under pressure
+~rev
+Meaning, example, difference, limit
+~quiz
+Low coupling and high cohesion are :: Both good :: Both bad :: Only coupling is good :: The same thing :: Few connections, clear classes.
+The order of constructor calls is :: Parent, then child :: Child, then parent :: Only child :: Random :: super() runs first.
+Late binding happens with :: Overriding :: Overloading :: Static methods :: Private methods :: The object decides at runtime.

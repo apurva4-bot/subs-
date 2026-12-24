@@ -1,0 +1,564 @@
+=== What Node.js Really Is | B | 10 | Core Node.js
+~def Node.js is a **runtime** that runs JavaScript outside the browser. It is built on Chrome's **V8** engine and a library called **libuv**.
+~detail
+Node.js is **not** a language and **not** a framework. JavaScript is the language, Express is the framework, and Node is what runs them.
+**V8** turns JavaScript into machine code. **libuv** gives Node the event loop and handles files, network and timers.
+In the browser you have `window` and the DOM. In Node you have `process`, `fs`, `http` and `Buffer`, but no DOM.
+Node suits APIs, chat apps and other work with lots of **waiting**. It doesn't suit heavy calculation, because that blocks the single main thread.
+~how
+node server.js :: The process starts.
+V8 runs your code :: Top to bottom, once.
+app.listen(5000) :: The server now waits for requests.
+libuv watches the network :: It wakes your code when something arrives.
+~world V8 is the engine of a car. Node.js is the full car with wheels and doors, so you can take the engine out of the showroom (browser).
+~code js
+console.log(typeof window);            // no browser here
+console.log(typeof process, process.argv.length);
+console.log([1, 2, 3].map(n => n * n)); // same JavaScript
+~out
+undefined
+object 2
+[ 1, 4, 9 ]
+~pro
+One language for frontend and backend
+Handles many waiting requests with little memory
+Huge package registry (npm)
+~con
+Heavy CPU work blocks everyone
+Callback-heavy code gets messy without async/await
+~table
+Point | Node.js | Browser JavaScript
+Runs on | Server or laptop | Inside a web page
+DOM | No | Yes
+File access | Yes, with fs | Very limited
+Global object | globalThis, process | window
+~iq
+What is Node.js? :: A JavaScript runtime built on V8. It lets us run JavaScript outside the browser and uses an event-driven, non-blocking model.
+Is Node.js a framework? :: No, it is a runtime. Express is a framework that runs on Node.
+When would you not use Node.js? :: For heavy calculations such as model training or video processing. They block the main thread. I would use Python, or a worker thread.
+~mis
+Calling Node.js a language or framework
+Using `document` in Node
+~try
+Print your Node version and operating system from code. :: `console.log(process.version, process.platform)`
+~rev
+Runtime = V8 + libuv + core modules
+Great for waiting work, weak for CPU work
+~quiz
+Node.js is a :: Runtime :: Programming language :: Web framework :: Database :: Express is the framework, JavaScript is the language.
+Which part of Node runs the event loop? :: libuv :: V8 :: npm :: Express :: V8 only executes JavaScript.
+Which task suits Node least? :: Resizing 1,000 videos :: A chat server :: A REST API :: A proxy :: It is heavy CPU work.
+
+=== Modules and npm | B | 9 | Core Node.js
+~def A **module** is a file whose code can be shared. **npm** is the tool and registry for installing other people's modules.
+~why Your `backend/package.json` lists express, mongoose, jsonwebtoken, bcryptjs, cors, dotenv and nodemailer. Know what each does.
+~detail
+Two module styles. **CommonJS:** `require()` and `module.exports`. **ES Modules:** `import` and `export`. To use ES Modules, put `"type": "module"` in package.json.
+**package.json** lists your packages and scripts. **package-lock.json** saves the exact versions, so everybody installs the same thing.
+**dependencies** are needed to run the app. **devDependencies** are needed only while building or testing.
+Version `^4.19.2` means: any 4.x.x from 4.19.2 up, but not 5. `~4.19.2` allows only 4.19.x.
+~how
+npm install express :: Downloads it into node_modules.
+package.json changes :: "express" is added to dependencies.
+package-lock.json changes :: The exact version is saved.
+import express from "express" :: Your code can use it.
+~world package.json is your shopping list. package-lock.json is the bill with exact brands and sizes.
+~code js
+import path from "node:path";              // core module, no install
+const parts = path.parse("/home/shop/server.js");
+console.log(parts.base, parts.ext);
+console.log(path.join("uploads", "..", "images", "a.png"));
+~out
+server.js .js
+images/a.png
+~table
+Common package | Job
+express | Routes and middleware
+mongoose | Talks to MongoDB with schemas
+jsonwebtoken | Creates and checks login tokens
+bcryptjs | Hashes passwords
+cors | Allows your frontend to call the API
+dotenv | Loads secrets from .env
+nodemailer | Sends the order summary email
+~iq
+What is the difference between CommonJS and ES Modules? :: CommonJS uses require and loads synchronously. ES Modules use import/export, are the JavaScript standard, and allow top-level await. "type": "module" in package.json turns them on.
+What is package-lock.json for? :: It records the exact version of every package, so each install is the same. We commit it to Git.
+What is the difference between npm install and npm ci? :: npm install may update the lock file. npm ci deletes node_modules and installs exactly what the lock file says, so it is used in deployment.
+What does ^ mean in a version? :: Accept newer minor and patch versions, but not a new major version.
+~mis
+Committing node_modules to Git
+Mixing require and import in the same file
+~try
+Read package.json and explain each dependency aloud in one line. :: Use the table above, then try without it.
+~rev
+"type": "module" → import
+^ minor and patch, ~ patch only
+Commit the lock file, not node_modules
+~quiz
+Which file keeps exact versions? :: package-lock.json :: package.json :: .env :: .gitignore :: It locks the full dependency tree.
+"^4.19.2" can install :: 4.21.0 :: 5.0.0 :: 4.18.0 :: 3.9.9 :: Same major version, equal or newer.
+
+=== The Event Loop | I | 14 | Core Node.js
+~def The event loop is how Node does **many things with one main thread**: it starts slow work, moves on, and runs the callback when the result is ready.
+~why This is the most important Node.js interview topic. If you can explain it with a small example, you stand out.
+~detail
+Your JavaScript runs on **one** main thread. When you ask for a file or a database reply, Node hands the waiting to the system or to libuv's **thread pool** (4 threads by default).
+The loop has phases: **timers** (setTimeout), **pending callbacks**, **poll** (network and file results), **check** (setImmediate) and **close**.
+Between callbacks, Node empties two small queues first: **process.nextTick**, then **Promises** (microtasks).
+So the usual order is: normal code → nextTick → promises → timers → setImmediate.
+**Blocking the loop** is the big danger. A long `for` loop or `readFileSync` in a route stops every user.
+~how
+Normal code runs :: Until the call stack is empty.
+process.nextTick queue :: Runs next.
+Promise queue :: Then await and .then callbacks.
+Timers :: setTimeout callbacks that are due.
+Poll :: Database and network results.
+Check :: setImmediate callbacks. Then the loop starts again.
+~world One waiter in a restaurant. He takes your order, gives it to the kitchen, and serves others. He comes back when the bell rings. If he stands and chops onions himself, all tables wait.
+~code js
+setTimeout(() => console.log("5 timer"), 0);
+Promise.resolve().then(() => console.log("4 promise"));
+process.nextTick(() => console.log("3 nextTick"));
+console.log("1 start");
+console.log("2 end");
+~out
+1 start
+2 end
+3 nextTick
+4 promise
+5 timer
+~pro
+Thousands of waiting connections with little memory
+No locks for normal code, because only one piece runs at a time
+~con
+One slow function delays everyone
+Order of callbacks confuses beginners
+~table
+Point | Blocking | Non-blocking
+Example | fs.readFileSync | fs.promises.readFile
+Other users | Wait | Are served
+Use in | Startup scripts | Request handlers
+~iq
+How does Node handle many requests with a single thread? :: Most of the time a request is waiting for a database. Node starts that work, serves others, and the event loop runs the callback when the result comes.
+Is Node completely single-threaded? :: No. JavaScript runs on one thread, but libuv has a thread pool for files, DNS lookups and some crypto. Worker threads are also possible.
+What is the difference between process.nextTick, Promise and setTimeout? :: nextTick runs right after the current code, then promise callbacks, then timers such as setTimeout.
+What does “blocking the event loop” mean? :: Running long synchronous code, so no other callback can run. The fix is async APIs, splitting the work, or a worker thread.
+~mis
+Saying setTimeout(fn, 0) runs immediately
+Saying each request gets its own thread, as in older Java servers
+~try
+Guess the order: setImmediate, a promise, a normal log. :: Normal log, promise, setImmediate.
+~rev
+One main thread, waiting is given away
+sync → nextTick → promises → timers
+Never block the loop
+~quiz
+What runs first after the normal code ends? :: process.nextTick callbacks :: setTimeout 0 :: setImmediate :: Network callbacks :: nextTick is emptied before promises and timers.
+Which blocks the event loop? :: A loop that counts to 5 billion :: await fetch() :: setTimeout :: A MongoDB query :: The others wait without using the thread.
+Default size of libuv's thread pool? :: 4 :: 1 :: 16 :: Same as requests :: It can be changed with UV_THREADPOOL_SIZE.
+
+=== Async Code in Node | B | 10 | Core Node.js
+~def Three ways to write waiting code: **callbacks** (old), **promises**, and **async/await** (what you should write).
+~why Most Express route handlers are `async` and use `await` with MongoDB.
+~detail
+**Error-first callback:** `fn(err, data)`. Nesting many gives **callback hell**.
+A **promise** is pending, then fulfilled or rejected. `await` pauses only that function, not the whole server.
+Wrap `await` in **try/catch**. Without it, an error in an async route in Express 4 is not passed on, and the request may hang.
+Two independent waits should run **together** with `Promise.all`. One after another wastes time.
+`Promise.all` fails if any one fails. `Promise.allSettled` gives you every result.
+~how
+await User.findById(id) :: This function pauses.
+Other requests continue :: The server isn't blocked.
+MongoDB replies :: The function continues with the user.
+Error? :: Execution jumps to catch.
+~world Ordering tea and samosa together, instead of waiting for the tea before ordering the samosa.
+~code js
+const wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));
+const t = Date.now();
+await wait(100, "a"); await wait(100, "b");
+const one = Date.now() - t;
+const t2 = Date.now();
+const both = await Promise.all([wait(100, "cart"), wait(100, "wishlist")]);
+console.log(both, one > 190, Date.now() - t2 < 190);
+const r = await Promise.allSettled([Promise.reject(new Error("x")), 5]);
+console.log(r.map(x => x.status));
+~out
+[ 'cart', 'wishlist' ] true true
+[ 'rejected', 'fulfilled' ]
+~table
+Way | Error handling | Reads like
+Callback | if (err) | Nested boxes
+Promise | .catch() | A chain
+async/await | try/catch | Normal code
+~iq
+What is callback hell and how do you avoid it? :: Many callbacks inside each other, which is hard to read and handle. Use promises or async/await.
+What is the difference between Promise.all and Promise.allSettled? :: all rejects as soon as one fails. allSettled waits for all and tells the status of each.
+Your page loads cart, then wishlist. How would you make it faster? :: They don't depend on each other, so I would load them together with Promise.all.
+Does await block the server? :: No. It pauses only that async function. The event loop continues with other work.
+~mis
+Forgetting await, so you get a Promise and not the data
+Using await inside a loop for independent tasks
+~try
+Rewrite two awaits as one Promise.all. :: `const [cart, wish] = await Promise.all([getCart(), getWishlist()])`
+~rev
+Use async/await with try/catch
+Independent work → Promise.all
+~quiz
+Three 1-second calls with Promise.all take about :: 1 second :: 3 seconds :: 6 seconds :: 0 seconds :: They wait at the same time.
+An unhandled error inside an async route should be caught with :: try/catch :: if/else :: setTimeout :: console.log :: Then send a proper status code.
+
+=== Streams, Buffers and Files | I | 9 | Core Node.js
+~def A **buffer** is a piece of raw binary data. A **stream** moves data in small pieces instead of loading everything at once.
+~detail
+Reading a 2 GB file with `readFile` needs 2 GB of memory. A stream needs only a few kilobytes at a time.
+Four kinds: **Readable** (file, request), **Writable** (response, file), **Duplex** (socket), **Transform** (gzip).
+`req` is a readable stream and `res` is a writable stream.
+**Backpressure:** when the reader is faster than the writer. `pipeline()` handles this and errors for you.
+~how
+Open the file as a stream :: Nothing big is loaded.
+First chunk arrives :: Usually 64 KB for files.
+Transform :: For example, compress it.
+Write to the response :: The user already starts receiving.
+~world Drinking water from a tap (stream), not lifting the whole tank (readFile).
+~code js
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+const upper = new Transform({ transform(c, _, done) { done(null, c.toString().toUpperCase()); } });
+let out = "";
+await pipeline(Readable.from(["sho", "es"]), upper, async function (src) { for await (const c of src) out += c; });
+console.log(out, Buffer.from("Hi"));
+~out
+SHOES <Buffer 48 69>
+~iq
+Why use streams? :: They use little memory and start sending data early. Good for big files, video and uploads.
+What is a buffer? :: A fixed piece of memory for raw bytes, such as part of an image or file.
+What is backpressure? :: The source gives data faster than the destination can take it. pipe or pipeline slows the source down.
+~mis
+Reading a huge file with readFileSync inside a route
+~rev
+Readable, Writable, Duplex, Transform
+pipeline() handles errors and backpressure
+~quiz
+Best way to send a 1 GB video? :: A stream :: readFileSync :: JSON :: An environment variable :: It is sent piece by piece.
+gzip compression is which kind of stream? :: Transform :: Readable :: Writable :: Buffer :: It changes data on the way.
+
+=== Express Routes and Middleware | B | 11 | Express and MongoDB
+~def Express handles a request by passing it through a **line of functions** (middleware) until one sends a reply.
+~why Your `server.js` has exactly this line: json parser → CORS → visitor log → requireAuth → route.
+~detail
+A middleware gets `(req, res, next)`. It can change req, send a reply, or call `next()`.
+Kinds: **application** (`app.use`), **router**, **route-level** (`requireAuth`), **built-in** (`express.json()`), **third-party** (`cors()`), and **error-handling**, which has **four** parameters: `(err, req, res, next)`.
+Order matters. `express.json()` must be before routes that read `req.body`.
+In big apps, split routes into files with `express.Router()`. Your server is one file, so this is a good “what would you improve?” answer.
+~how
+POST /api/products :: Request arrives with a token.
+express.json() :: Body becomes req.body.
+cors() :: Is this website allowed?
+Visitor log :: Saves a record, then next().
+requireAuth :: Checks the token, sets req.userId.
+Route handler :: Is the role admin? Create the product.
+~world Entering an office: gate, register, ID check, then the meeting room. Any person on the way can stop you.
+~code js
+// A tiny Express, to see the idea
+function run(fns, req) {
+  const res = { send: m => console.log("reply:", m) };
+  let i = 0;
+  const next = () => fns[i++]?.(req, res, next);
+  next();
+}
+const log = (req, res, next) => { console.log("log", req.url); next(); };
+const auth = (req, res, next) => req.token ? next() : res.send("401");
+const route = (req, res) => res.send("200 products");
+run([log, auth, route], { url: "/admin", token: "t" });
+run([log, auth, route], { url: "/admin" });
+~out
+log /admin
+reply: 200 products
+log /admin
+reply: 401
+~table
+Property | Comes from | Example
+req.params | The path | /products/:id
+req.query | After ? | ?sort=price
+req.body | JSON body | { name: "Runner" }
+req.headers | Headers | authorization
+~iq
+What is middleware? Give two examples. :: A function that runs between the request and the route. Examples are a request logger and requireAuth, which checks the JWT and sets req.userId and req.userRole.
+What happens if you don't call next()? :: The request stops there. If no reply was sent, the browser keeps waiting.
+How is error-handling middleware different? :: It has four parameters, with err first, and is placed after all routes.
+Express or plain http module? :: The http module can do it, but you write routing and body parsing yourself. Express gives them ready.
+~mis
+Registering express.json() after the routes
+Sending two replies: “Cannot set headers after they are sent”
+~try
+Write middleware that allows only admins. :: `const requireAdmin = (req, res, next) => req.userRole === "admin" ? next() : res.status(403).json({ error: "Forbidden" })`
+~rev
+(req, res, next)
+Error middleware has four parameters
+Order decides behaviour
+~quiz
+How many parameters does error middleware have? :: 4 :: 2 :: 3 :: 1 :: Express recognises it by the fourth one.
+req.body is undefined. The likely cause? :: express.json() is missing :: CORS is missing :: Wrong port :: No database :: The JSON body was never parsed.
+
+=== MongoDB with Mongoose | B | 10 | Express and MongoDB
+~def **Mongoose** is a library that gives MongoDB **schemas**, validation and easy query methods in Node.js.
+~why Your store has four Mongoose models: User, Otp, Product and VisitorLog.
+~detail
+A **schema** is the shape. A **model** is the class you use: `Product.find()`.
+`ref: "Product"` with an ObjectId stores a link. `.populate("cart")` replaces the ids with the real products. It runs an extra query. It isn't a real join.
+`findByIdAndUpdate(id, data, { new: true })` returns the updated document. Without `new: true`, you get the old one.
+An index with `expires: 300` deletes documents about five minutes after `createdAt`. That is a **TTL index**, and your Otp model uses it.
+`.select("-password")` leaves a field out. Your admin route uses it.
+~how
+new mongoose.Schema({...}) :: Fields, types, required, default.
+mongoose.model("User", schema) :: Collection name becomes users.
+User.create({...}) :: Validates, then inserts.
+User.findById(id).populate("cart") :: Gets the user, then the products.
+~world The schema is the form, the model is the clerk who accepts only correctly filled forms.
+~code js
+const ProductSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  price: { type: Number, min: 0 },
+  category: { type: String, default: "luxury" },
+  variants: [{ color: String, image: String }],   // embedded
+});
+const Product = mongoose.model("Product", ProductSchema);
+
+await Product.create({ name: "Kitten Heel", price: 3499 });
+const cheap = await Product.find({ price: { $lt: 4000 } }).sort({ price: 1 }).limit(10);
+~table
+Embed | Reference
+Data read together | Data shared by many
+Small and limited | Grows without limit
+Your variants inside Product | Your cart → Product ids
+~iq
+Why use Mongoose when MongoDB has its own driver? :: It adds schemas, validation, defaults and populate. MongoDB itself accepts any shape, so mistakes would be saved.
+What does populate do? :: It replaces a stored ObjectId with the matching document, using another query.
+How did your OTP expire automatically? :: The Otp schema has createdAt with expires: 300. MongoDB's TTL index removes it after about five minutes.
+What is the N+1 problem? :: One query for a list and then one more for each item. populate or $lookup fetches them together.
+~mis
+Saying populate is the same as a SQL join
+Forgetting await before a query
+~try
+Get the 5 newest visitor logs. :: `VisitorLog.find().sort({ timestamp: -1 }).limit(5)`
+~rev
+Schema → model → query
+populate swaps ids for documents
+{ new: true } returns the new version
+~quiz
+findByIdAndUpdate without { new: true } returns :: The old document :: The new document :: Only the id :: true :: Mongoose returns the version before the update.
+A field with expires: 300 is a :: TTL index :: Text index :: Unique index :: Compound index :: Documents are removed after that time.
+
+=== JWT and bcrypt in Node | I | 13 | Express and MongoDB
+~def **bcrypt** hashes the password so it can't be read back. **JWT** is a signed token that proves who you are after login.
+~why Your new resume says “Implemented JWT authentication, bcrypt password hashing and admin-only product management APIs”. Expect three or four questions on this one line.
+~detail
+**Signup:** `bcrypt.hash(password, 10)`. The 10 is the **cost factor**: 2¹⁰ rounds. Each +1 doubles the time. A random **salt** is made for every password and stored inside the hash.
+**Login:** `bcrypt.compare(typed, savedHash)`. You never decrypt. You hash again and compare.
+Then `jwt.sign({ id, role }, SECRET)` creates the token.
+**Every request:** the browser sends `Authorization: Bearer <token>`, and `requireAuth` runs `jwt.verify`.
+A JWT is **signed, not encrypted**. Anyone can read the payload, but can't change it without breaking the signature.
+**bcryptjs** is written in JavaScript. The `bcrypt` package is a faster native version. Same idea, same hash format.
+~how
+User types password :: "shoe123"
+Find user by username :: No user → 401.
+bcrypt.compare :: False → 401 with the same message.
+jwt.sign({ id, role }) :: Token goes to the browser.
+Next request sends the token :: In the Authorization header.
+jwt.verify :: Valid → req.userId and req.userRole are set.
+role === "admin"? :: No → 403.
+~world bcrypt is a fingerprint: you can check it but can't rebuild the person from it. JWT is a stamped entry pass: easy to read, hard to fake.
+~code js
+import crypto from "node:crypto";           // JWT by hand, to see the parts
+const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+const sign = s => crypto.createHmac("sha256", "SECRET").update(s).digest("base64url");
+const head = b64({ alg: "HS256", typ: "JWT" }), body = b64({ id: 7, role: "user" });
+const token = `${head}.${body}.${sign(head + "." + body)}`;
+const verify = t => { const [h, p, s] = t.split("."); return s === sign(h + "." + p); };
+
+console.log(JSON.parse(Buffer.from(token.split(".")[1], "base64url")));  // anyone can read
+const fake = [head, b64({ id: 7, role: "admin" }), token.split(".")[2]].join(".");
+console.log(verify(token), verify(fake));                                // nobody can change
+~out
+{ id: 7, role: 'user' }
+true false
+~pro
+No session storage needed on the server
+Works well when the frontend and backend are on different hosts
+~con
+A stolen token works until it expires
+You can't easily cancel one token
+~table
+Status | Meaning | Example
+401 | Not logged in, or bad token | requireAuth
+403 | Logged in, but not allowed | role is not admin
+400 | Missing data | No username or password
+~iq
+Why hash and not encrypt passwords? :: Encryption can be reversed with the key. A hash can't, so even we can't read the password.
+What is a salt? :: Random data added before hashing, so two users with the same password get different hashes. bcrypt makes it automatically.
+What does the 10 in bcrypt.hash(password, 10) mean? :: The cost factor. It does 2 to the power 10 rounds. Higher is safer but slower.
+Where do you store the token, and what is the risk? :: In localStorage. If a script is injected (XSS), it can read the token. An HttpOnly cookie is safer against that, but then I must handle CSRF.
+Why should a token expire? :: A stolen token would work forever. Add expiresIn: "1h" and a refresh token.
+Can a user change their role inside the JWT? :: No, the signature would no longer match.
+~mis
+Saying “the password is encrypted with bcrypt”
+Putting private data in the JWT payload
+Checking the role only in React. The server must check it
+~try
+Add a one-hour expiry. :: `jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: "1h" })`
+~rev
+hash at signup, compare at login
+JWT: header.payload.signature
+401 who are you, 403 not allowed
+~quiz
+At login, bcrypt :: Hashes the typed password and compares :: Decrypts the saved password :: Sends it to MongoDB :: Compares plain text :: A hash can't be decrypted.
+A logged-in normal user calls the delete product API. Correct status? :: 403 :: 401 :: 404 :: 200 :: We know who it is, but it isn't allowed.
+The JWT payload is :: Readable by anyone :: Encrypted :: Hashed :: Stored in MongoDB :: It is only Base64 encoded.
+
+=== Errors, Security and Environment | I | 10 | Production
+~def Production code must **fail safely**, keep secrets out of Git, and never trust what the browser sends.
+~detail
+**Secrets** live in `.env` and are read with `process.env`. Git ignores `.env`, and `.env.example` shows only the names.
+**Never trust the client.** Take the price from the database, not from the request. Don't accept fields such as `role` from a signup form. Blindly saving `req.body` is called **mass assignment**.
+**NoSQL injection:** sending `{"$ne": null}` as a password. Turning input into a string, as your login does with `String(...)`, blocks that trick.
+Useful tools: **helmet** (safe headers), **express-rate-limit** (stops password guessing), **zod** or **joi** (checks input).
+Don't send `error.message` to users in production. Log it, and send a simple message.
+~how
+Request body arrives :: Treat it as unsafe.
+Pick only allowed fields :: name, price, image.
+Check types and limits :: Price is a number above 0.
+Do the work in try/catch :: Log the real error.
+Send a simple message :: “Could not save the product.”
+~world A bank clerk doesn't let you write your own balance on the form.
+~code js
+const pick = (body, allowed) => Object.fromEntries(allowed.filter(k => k in body).map(k => [k, body[k]]));
+const body = { username: "asha", password: "x", role: "admin" };   // attacker adds role
+console.log(pick(body, ["username", "password"]));
+~out
+{ username: 'asha', password: 'x' }
+~iq
+What is mass assignment? :: Saving the full request body, so an attacker can set fields they shouldn't, such as role: "admin". I choose the allowed fields myself.
+How do you keep secrets safe? :: In environment variables. .env is in .gitignore, and Render has its own settings page for them.
+How would you stop someone guessing passwords? :: Rate limiting on the login route, a slow hash such as bcrypt, and a short lock after many failures.
+How do you handle errors in Express? :: try/catch in async routes and one central error middleware that logs the error and sends a clean message.
+~mis
+Leaving debug data in replies, such as the OTP
+Writing secrets directly in code
+~try
+Write the safe version of User.create for signup. :: `User.create({ username, password: hashed, role: "user" })`. The role is fixed by the server.
+~rev
+Never trust req.body
+Secrets in process.env
+Clean message out, real error in the log
+~quiz
+User.create(req.body) is risky because of :: Mass assignment :: Slow speed :: CORS :: Hoisting :: The user can add extra fields.
+Which file goes to GitHub? :: .env.example :: .env :: node_modules :: secrets.json :: It has names without values.
+
+=== Scaling and Performance | A | 8 | Production
+~def Ways to serve **more users**: use all CPU cores, cache results, and move heavy work away from the main thread.
+~detail
+One Node process uses one main thread. **cluster** or **PM2** starts one process per core.
+**Worker threads** run heavy JavaScript in parallel inside one process.
+**Caching** (Redis) keeps common answers in memory.
+**Vertical scaling:** a bigger machine. **Horizontal scaling:** more machines behind a **load balancer**. This needs a **stateless** app, and JWT helps here.
+On the database side: indexes, pagination and asking only for needed fields.
+~how
+Measure first :: Which route is slow?
+Database? :: Add an index, use limit().
+Same answer again and again? :: Cache it.
+CPU heavy? :: Worker thread or a queue.
+Still not enough? :: More processes, more servers.
+~world One counter in a bank: open more counters (cluster), or give printed forms in advance (cache).
+~table
+Tool | Solves
+cluster, PM2 | Unused CPU cores
+worker_threads | Heavy calculation
+Redis | Repeated reads
+Queue (BullMQ) | Slow jobs such as emails
+~iq
+How do you use all CPU cores in Node? :: Run one process per core with the cluster module or PM2.
+What is the difference between cluster and worker threads? :: cluster makes separate processes with separate memory, to serve more requests. Worker threads share one process and are for CPU-heavy work.
+How would you make your product list faster? :: Pagination, an index on category, smaller images and caching. Now it returns all products at once.
+~mis
+Adding servers before checking the slow query
+~rev
+cluster: more processes. worker: heavy work
+Stateless apps scale easily
+~quiz
+Sending an email makes checkout slow. Best fix? :: Do it in a background queue :: Use readFileSync :: Remove await everywhere :: Bigger images :: The user shouldn't wait for the mail server.
+
+=== Testing and Debugging | I | 6 | Production
+~def Checking that your API works, automatically and by hand.
+~detail
+By hand: **Postman** or Thunder Client in VS Code. Send a request with no token, a user token and an admin token.
+Automatic: **Jest** or Node's own test runner, with **Supertest** for routes.
+**nodemon** or `node --watch` restarts the server on save.
+Start with tests for login and for one protected route.
+~how
+No token → DELETE product :: Expect 401.
+User token :: Expect 403.
+Admin token :: Expect 200.
+Unknown id :: Decide: 404.
+~world Checking a new lock with no key, a wrong key and the right key.
+~code js
+import test from "node:test";
+import assert from "node:assert/strict";
+const canDelete = role => role === "admin" ? 200 : role ? 403 : 401;
+assert.equal(canDelete(), 401);
+assert.equal(canDelete("user"), 403);
+assert.equal(canDelete("admin"), 200);
+console.log("all rules hold");
+~out
+all rules hold
+~iq
+How did you test your API? :: Be honest: mostly by hand in the browser and Postman. The first automatic tests I would add are login and the admin rules, because a mistake there is a security problem.
+How do you debug a 500 error? :: Read the server log, find the route, repeat the request in Postman, and check the input and the query.
+~mis
+Testing only the happy path
+~rev
+Test 401, 403, 200
+Jest + Supertest
+~quiz
+Which tool sends test requests to Express routes in code? :: Supertest :: Vite :: Mongoose :: Multer :: It calls the app without a real browser.
+
+=== Node.js Interview Round | A | 20 | Production
+~def A full practice round. Answer aloud, then open and compare.
+~how
+Two-line definition :: Runtime, V8, non-blocking.
+Event loop with one example :: The waiter story, then the code order.
+Your own code :: The middleware line and the auth check.
+One weakness you found :: And how you would fix it.
+~world Think of it as showing someone around your own house. You know which door sticks.
+~code js
+// Say the order before you run it
+async function f() { console.log("B"); await null; console.log("E"); }
+console.log("A");
+setTimeout(() => console.log("F"), 0);
+f();
+Promise.resolve().then(() => console.log("D?"));
+console.log("C");
+~out
+A
+B
+C
+E
+D?
+F
+~iq
+What is the difference between Node.js and Express.js? :: Node runs JavaScript on the server. Express is a framework on top of it for routes and middleware.
+What is an EventEmitter? :: A Node class for custom events: emitter.on("order", fn) listens and emitter.emit("order") fires. Streams and servers are built on it.
+What is the difference between setImmediate and setTimeout 0? :: setImmediate runs in the check phase, after input and output callbacks. setTimeout 0 runs in the timers phase. Outside an I/O callback, their order isn't guaranteed.
+What are process.env.PORT and 0.0.0.0 in your server? :: Render gives the port in PORT. 0.0.0.0 means accept connections from outside, not only from this machine.
+What does dotenv do? :: It reads the .env file and puts the values in process.env. On Render, the values come from the dashboard.
+How do you connect Node to MySQL? :: With the mysql2 package or an ORM such as Prisma or Sequelize, using a connection pool and parameterised queries.
+What is a REPL? :: Read, Evaluate, Print, Loop. Type node in the terminal and try JavaScript line by line.
+Explain your backend in one minute. :: “It is an Express server in server.js, connected to MongoDB with Mongoose. Requests go through JSON parsing, CORS and a visitor log. Protected routes use requireAuth, which verifies the JWT. Product create, update and delete also need the admin role. Cart and wishlist are stored on the user document.”
+~mis
+Learning definitions without reading real code
+~rev
+Runtime, event loop, middleware, JWT
+Know each dependency in package.json
+Tell one weakness with its fix
+~quiz
+async function: code after `await null` runs :: As a microtask :: Immediately :: In the timers phase :: In a new thread :: It continues when the current code has finished.
+Which prints first: setTimeout 0 or a resolved promise's then? :: The promise :: setTimeout :: Always random :: Together :: Microtasks come before timers.

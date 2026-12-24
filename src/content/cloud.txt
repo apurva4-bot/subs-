@@ -1,0 +1,374 @@
+=== Cloud Basics | B | 8 | Cloud
+~def Cloud computing means **renting** computers, storage and services over the internet, and paying for what you use.
+~why You have used it already: Vercel, Render and MongoDB Atlas are cloud services.
+~detail
+**IaaS:** you rent a machine and manage the rest (AWS EC2). **PaaS:** you give code, they run it (Render). **SaaS:** you use a finished app (Gmail).
+**Public** cloud: shared provider. **Private:** only for one company. **Hybrid:** both.
+**Scalability:** can grow. **Elasticity:** grows and shrinks automatically.
+**Region:** a location such as Mumbai. **Availability Zone:** separate data centres inside a region.
+~how
+Own server :: Buy, set up, repair.
+IaaS :: Rent the machine, install everything.
+PaaS :: Push code from GitHub.
+SaaS :: Open and use.
+~world Pizza: make at home (own server), take-and-bake (IaaS), delivery (PaaS), eating at a restaurant (SaaS).
+~table
+You manage | IaaS | PaaS | SaaS
+Your code | Yes | Yes | No
+Operating system | Yes | No | No
+Hardware | No | No | No
+~iq
+What is the difference between IaaS, PaaS and SaaS? :: IaaS gives machines, PaaS runs your code, SaaS is a ready app. Examples: EC2, Render, Gmail.
+~mis
+Saying the cloud is always cheaper
+~rev
+IaaS machine, PaaS code, SaaS app
+Region contains zones
+~quiz
+Render is an example of :: PaaS :: IaaS :: SaaS :: On-premise :: You give code, it runs it.
+
+=== AWS Core Services | I | 14 | Cloud
+~def AWS (Amazon Web Services) is the largest cloud provider. A few services cover most beginner questions.
+~detail
+**EC2:** virtual machines. **S3:** file storage in buckets. **RDS:** managed SQL databases. **DynamoDB:** NoSQL. **Lambda:** runs a function without a server.
+**IAM:** who may do what. **VPC:** your private network. **CloudWatch:** logs and alarms. **SageMaker:** machine learning. **ECS / EKS:** containers and Kubernetes.
+**IAM rules:** a **user** is a person, a **role** is a temporary permission for a service, a **policy** is the list of rules. Give the **least** permission needed.
+**Security group:** a firewall for EC2: which ports are open to whom.
+~how
+React build :: S3, delivered fast by CloudFront.
+FastAPI backend :: EC2 or ECS.
+MySQL data :: RDS.
+Product photos :: S3.
+Logs :: CloudWatch.
+IAM role :: Lets the backend read S3, without keys in code.
+~world A city: EC2 is a rented flat, S3 a warehouse, RDS a bank locker with staff, IAM the security office.
+~code bash
+aws s3 mb s3://my-demo-2026          # make a bucket
+aws s3 cp report.pdf s3://my-demo-2026/
+ssh -i key.pem ubuntu@<server-ip>        # enter an EC2 machine
+sudo apt update && sudo apt install -y python3-pip nginx
+~table
+Need | AWS | What you use now
+Host a backend | EC2, ECS, Lambda | Render
+Host a React site | S3 + CloudFront, Amplify | Vercel
+MongoDB | DocumentDB or Atlas | Atlas
+SQL database | RDS | SQLite file
+~iq
+What is the difference between EC2 and Lambda? :: EC2 is a machine that you manage and pay for while it runs. Lambda runs a function on an event, up to 15 minutes, and you pay per use.
+What is S3? :: Object storage for files in buckets. It is not a normal disk, and it is very durable.
+What is IAM and least privilege? :: IAM controls access. Least privilege means giving only the permissions that are needed.
+~mis
+Keeping access keys in code or GitHub
+Using the root account every day
+~try
+Upload a file to S3 and open it with a link, then delete the bucket. :: Use a new account's free offer, set a billing alarm first, and delete everything afterwards.
+~rev
+EC2 machine, S3 files, RDS SQL, Lambda function, IAM access
+Least privilege
+~quiz
+Where do you store product photos? :: S3 :: IAM :: Lambda :: CloudWatch :: Object storage is made for files.
+A backend on EC2 needs to read S3. Best way? :: An IAM role :: Access keys in the code :: Root password :: Make the bucket public :: A role gives temporary permissions.
+Which runs code without managing a server? :: Lambda :: EC2 :: RDS :: VPC :: It is serverless.
+
+=== Docker | I | 12 | Containers
+~def Docker packs your app with everything it needs into an **image**. A running image is a **container**.
+~detail
+“It works on my laptop” goes away, because the same image runs everywhere.
+**Image:** the recipe result, read-only. **Container:** a running copy. **Dockerfile:** the steps to build it. **Registry:** a place for images, such as Docker Hub.
+A **virtual machine** has its own full operating system. A container **shares the host's kernel**, so it is smaller and starts in seconds.
+**Volume:** storage that stays when a container is removed. **Layers:** each step is cached, so copy requirements.txt before your code.
+~how
+Dockerfile :: The steps.
+docker build :: Makes an image.
+docker push :: To a registry.
+docker run -p 8000:8000 :: Starts a container and opens the port.
+~world A tiffin box: food, spoon and napkin together. Open it anywhere.
+~code bash
+# Dockerfile for a FastAPI service
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# In the terminal
+docker build -t shop-api .
+docker run -p 8000:8000 shop-api
+~table
+Point | Virtual machine | Container
+Operating system | Full, its own | Shares the host kernel
+Size | Gigabytes | Often megabytes
+Start | Minutes | Seconds
+~iq
+What is the difference between an image and a container? :: An image is the packed, read-only app. A container is a running copy. One image can start many containers.
+What is the difference between a VM and a container? :: A VM has a full operating system. A container shares the host kernel, so it is lighter and starts faster.
+Why copy requirements.txt before the code? :: Docker caches each step. If only my code changes, the packages aren't installed again.
+~mis
+Saving data inside a container without a volume
+Listening on 127.0.0.1 in the container. Use 0.0.0.0
+~rev
+Dockerfile → image → container
+Share the kernel, start fast
+~quiz
+docker run -p 8080:80. You open port :: 8080 :: 80 :: 8000 :: 443 :: Host port first, container port second.
+
+=== Kubernetes | A | 14 | Containers
+~def Kubernetes (**K8s**) runs and looks after **many containers** on many machines: starts them, replaces broken ones, and scales them.
+~why It is a strong word on a fresher's resume. Expect “What is a pod?” and “Why did you need it?”. The honest answer to the second one matters.
+~detail
+**Cluster:** all machines together. **Node:** one machine. (Not Node.js!)
+**Pod:** the smallest unit, usually one container. **Deployment:** “keep 3 copies running” and update them step by step. **Service:** one steady address for changing pods. **Ingress:** the entrance from the internet.
+**ConfigMap** for settings and **Secret** for passwords. **HPA** adds pods when load is high.
+**Control plane:** API server, scheduler, controller manager, and **etcd** (the memory of the cluster). On each node, **kubelet** starts the containers.
+You describe the wish in YAML, and Kubernetes keeps making it true. This is called **desired state**.
+~how
+You: 3 copies please :: kubectl apply -f app.yaml
+API server saves it :: In etcd.
+Scheduler picks nodes :: For each pod.
+kubelet starts containers :: On those machines.
+One pod crashes :: A new one is made automatically.
+~world A restaurant manager. You say “three cooks at all times”. If one goes home, the manager calls another.
+~code bash
+# app.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: api } }
+  template:
+    metadata: { labels: { app: api } }
+    spec:
+      containers:
+        - name: api
+          image: asha/shop-api:1.0
+          ports: [{ containerPort: 8000 }]
+
+# Commands to know
+kubectl apply -f app.yaml
+kubectl get pods
+kubectl logs <pod-name>
+kubectl scale deployment api --replicas=5
+kubectl rollout undo deployment api
+~table
+Docker | Kubernetes
+Builds and runs containers | Manages many containers
+One machine | A cluster of machines
+docker run | Deployment + Service
+~iq
+What is Kubernetes? :: A system that runs containers on many machines. It restarts failed ones, scales them and updates them without stopping the app.
+What is a pod? :: The smallest unit in Kubernetes. It has one or more containers that share a network address.
+What is the difference between a Deployment and a Service? :: A Deployment keeps the right number of pods running. A Service gives them one stable address.
+What is the difference between Docker and Kubernetes? :: Docker packs and runs containers. Kubernetes manages many of them on many machines.
+~mis
+Mixing up a Kubernetes node with Node.js
+Saying Kubernetes replaces Docker images
+~try
+Install minikube, run the YAML above with the nginx image, delete one pod and watch it come back. :: `kubectl delete pod <name>`, then `kubectl get pods -w`. This is a true story for your interview.
+~rev
+Cluster > node > pod > container
+Deployment = copies, Service = address
+Desired state in YAML
+~quiz
+The smallest unit in Kubernetes is a :: Pod :: Node :: Cluster :: Service :: It holds one or more containers.
+Pods change their IP. What gives a stable address? :: A Service :: A Secret :: etcd :: A Volume :: It sends traffic to healthy pods.
+Which saves the cluster's state? :: etcd :: kubelet :: Ingress :: ConfigMap :: It is a key-value store.
+
+=== MLflow and MLOps | I | 12 | MLOps
+~def **MLOps** means running ML models reliably in real life. **MLflow** is a tool that **records your experiments** and manages models.
+~detail
+Without tracking: “Which settings gave 0.87?” Nobody remembers.
+Four parts of MLflow: **Tracking** (parameters, metrics, files), **Models** (a standard format), **Model Registry** (versions of a model), **Projects** (code that can be repeated).
+**Parameter:** what you set (n_estimators = 200). **Metric:** what you got (auc = 0.87). **Artifact:** a file (model, chart). **Run:** one training. **Experiment:** a group of runs.
+MLOps also covers CI/CD, monitoring and **drift**. **Data drift:** the input changes. **Concept drift:** the relation between input and answer changes.
+~how
+Start a run :: mlflow.start_run().
+Log parameters :: Settings.
+Train and log metrics :: Results.
+Log the model :: As an artifact.
+Compare in the UI :: mlflow ui.
+Register the best :: Version 3 goes live.
+~world A lab notebook that writes itself.
+~code python
+import mlflow
+mlflow.set_experiment("lead-scoring")
+for trees in (50, 200):
+    with mlflow.start_run(run_name=f"rf-{trees}"):
+        mlflow.log_param("n_estimators", trees)
+        # train the model here, then log the real result
+        auc = 0.84 if trees == 50 else 0.87        # sample values
+        mlflow.log_metric("auc", auc)
+# In the terminal: mlflow ui  → open http://127.0.0.1:5000
+~table
+Logged as | Example
+Parameter | learning_rate = 0.01
+Metric | f1 = 0.81
+Artifact | model file, confusion matrix picture
+Tag | data_version = dec-2026
+~iq
+What is MLflow used for? :: Tracking experiments, saving models in a standard way, and managing model versions.
+What is the difference between a parameter and a metric in MLflow? :: A parameter is a setting I choose. A metric is a result I measure.
+What is model drift? :: The model gets worse over time because the data or the behaviour changes. We monitor it and train again.
+~mis
+Saying MLflow trains models. It records them
+~try
+Add the five MLflow lines to a scikit-learn model and open the UI. :: Take a screenshot for your GitHub README.
+~rev
+Run: params, metrics, artifacts
+Registry: versions
+Drift → monitor → retrain
+~quiz
+F1 score should be logged as a :: Metric :: Parameter :: Tag :: Project :: It is a result.
+Customers' behaviour changed after a festival, and accuracy fell. This is :: Drift :: Overfitting :: Leakage :: Broadcasting :: The world changed, not the code.
+
+=== Streamlit | B | 9 | MLOps
+~def Streamlit turns a **Python script into a web app**. No HTML or JavaScript needed.
+~detail
+Widgets return values: `name = st.text_input("Name")`.
+**Important:** on every click, the **full script runs again** from top to bottom. To remember things, use `st.session_state`.
+`@st.cache_data` saves results such as a loaded table. `@st.cache_resource` saves things such as a model or a database connection.
+Good for demos and internal tools. For a public product with its own design, use React + FastAPI, as you did.
+~how
+streamlit run app.py :: Browser opens.
+User moves a slider :: The script runs again.
+Cached parts are skipped :: The model isn't loaded again.
+New result :: The page updates.
+~world A quick stall at a college fair, compared with a full shop.
+~code python
+import streamlit as st
+
+@st.cache_resource
+def load_model():
+    return lambda price, dupe: round((price - dupe) / price * 100)
+
+st.title("Savings calculator")
+price = st.number_input("Original price", 1, 100000, 3600)
+dupe = st.slider("Dupe price", 1, 5000, 750)
+if st.button("Calculate"):
+    st.session_state.count = st.session_state.get("count", 0) + 1
+    st.success(f"You save {load_model()(price, dupe)}%")
+    st.caption(f"Calculated {st.session_state.count} times")
+~table
+Point | Streamlit | React + FastAPI
+Time to build | An hour | Days
+Design control | Limited | Full
+Best for | ML demos | Real products
+~iq
+What happens when a user changes a widget in Streamlit? :: The script runs again from the top. I use caching for heavy work and session_state to remember values.
+~mis
+Loading a model without caching, so each click is slow
+~try
+Build a small Streamlit page for one of your models and deploy it on Streamlit Community Cloud. :: One evening, and you have something to show.
+~rev
+Script reruns on each action
+cache_data, cache_resource, session_state
+~quiz
+What keeps a value between reruns? :: st.session_state :: A normal variable :: st.title :: st.slider only :: Normal variables start again.
+
+=== Vercel and Render | B | 8 | Deployment
+~def **Vercel** hosts your frontend. **Render** runs your backend. Both deploy from GitHub.
+~detail
+**Vercel:** builds React and serves the files from many locations (CDN). A `vercel.json` can send paths to another address.
+**Render:** runs a server all the time. The free plan **sleeps** when nobody uses it, so the first request is slow (**cold start**).
+**Environment variables** are set in each dashboard. In Vite, only names starting with `VITE_` reach the browser, and they are **public**.
+**CI/CD:** push to main → build → live, automatically.
+~how
+git push :: To main.
+Webhook :: Vercel and Render get a signal.
+Build :: npm run build, or pip install.
+Success → live :: Failure → the old version stays.
+~world Vercel is a poster printed in many cities. Render is a cook who must be awake to serve you.
+~code text
+{ "rewrites": [
+  { "source": "/api/:path*",
+    "destination": "https://my-backend.onrender.com/api/:path*" }
+] }
+~table
+Point | Vercel | Render
+Runs | Static files, short functions | A full server
+Good for | React frontends | FastAPI, Express
+Common problem | 404 on refresh | Cold start
+~iq
+How would you deploy a full-stack project? :: React on Vercel and the backend on Render, both connected to GitHub, so a push to main deploys. Secrets are in environment variables.
+What is a cold start? :: A sleeping server needs time to wake up for the first request.
+What is the difference between CI and CD? :: CI builds and tests every change. CD puts it live automatically.
+~mis
+Putting a secret in a VITE_ variable
+~rev
+Vercel: frontend. Render: backend
+VITE_ is public
+~quiz
+VITE_SECRET_KEY is :: Visible in the browser :: Safe :: Encrypted :: Only on the server :: Vite puts it into the JavaScript file.
+
+=== Git and GitHub | B | 11 | Tools
+~def **Git** saves the history of your code. **GitHub** hosts it online, so teams can work together.
+~detail
+Three places: **working folder** → `git add` → **staging** → `git commit` → **repository** → `git push` → GitHub.
+**Branch:** a separate line of work. **Merge** joins branches and keeps history. **Rebase** moves your commits on top of another branch and gives a straight history. Don't rebase shared branches.
+**Conflict:** two people changed the same lines. You choose the right version.
+`git stash` puts unfinished work aside. `git revert` undoes safely with a new commit. `git reset --hard` throws changes away.
+~how
+git switch -c login-fix :: New branch.
+Edit, add, commit :: Small steps.
+git push -u origin login-fix :: To GitHub.
+Pull request :: Others review.
+Merge into main :: It is deployed.
+~world Saving a game at several points, and going back if you lose.
+~code bash
+git switch -c login-fix
+git add server.js
+git commit -m "Add expiry to login token"
+git push -u origin login-fix
+git log --oneline -5
+git stash        # put work aside
+git stash pop    # bring it back
+~table
+Command | Use
+git fetch | Download only
+git pull | Download and merge
+git revert | Undo safely, new commit
+git reset --hard | Undo and delete changes
+git cherry-pick | Take one commit from another branch
+~iq
+What is the difference between merge and rebase? :: Merge keeps both histories and adds a merge commit. Rebase rewrites my commits on top of the other branch, for a straight history.
+How do you undo a commit that is already pushed? :: git revert, because it adds a new commit and doesn't break the history of others.
+What is .gitignore for? :: Files Git shouldn't track, such as .env and node_modules.
+What is the difference between a fork and a clone? :: A fork is a copy on GitHub under my account. A clone is a copy on my computer.
+~mis
+Commit messages such as “update” or “final final”
+~rev
+add → commit → push
+revert is safe, reset --hard isn't
+~quiz
+Undo a pushed commit safely with :: git revert :: git reset --hard :: git stash :: git clone :: It makes a new opposite commit.
+
+=== VS Code and Google Colab | B | 6 | Tools
+~def **VS Code** is a code editor for projects. **Google Colab** is a free online notebook for Python and ML, with GPUs.
+~detail
+VS Code: use the **debugger** (breakpoints), integrated terminal, Git panel and extensions (Python, ESLint, Prettier).
+Useful keys: Ctrl+P open a file, Ctrl+Shift+F search all files, F12 go to definition, F2 rename.
+Colab: runs on Google's machine. Files are **lost** when the session ends, so save to Drive. Turn on a GPU in Runtime → Change runtime type. Install with `!pip install`.
+Notebook trap: cells can run in any order. Use “Restart and run all” before you share.
+~how
+Idea and experiment :: Colab notebook.
+It works :: Move the code into .py files.
+Project :: VS Code + Git.
+Live :: Render or Vercel.
+~world Colab is a rough notebook. VS Code is your desk.
+~code python
+# In Colab
+from google.colab import drive
+drive.mount("/content/drive")
+import torch
+print(torch.cuda.is_available())      # True when a GPU is on
+~iq
+Why use Colab? :: Free GPU, no installation, easy to share. Good for training small models.
+How do you debug in VS Code? :: I put a breakpoint, run the debugger, and look at the variables line by line, instead of many print statements.
+~mis
+Losing a trained model because it wasn't saved to Drive
+~rev
+Colab: experiment. VS Code: project
+Save to Drive
+~quiz
+After a Colab session ends, files in /content are :: Deleted :: Saved to Drive :: Sent to GitHub :: Kept for a year :: Mount Drive to keep them.

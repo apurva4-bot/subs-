@@ -1,0 +1,251 @@
+=== Averages and Spread | B | 9
+~def **Mean, median and mode** tell where the centre is. **Range, variance, standard deviation and IQR** tell how spread out the data is.
+~detail
+**Mean** = sum ÷ count. It is pulled by extreme values. **Median** = the middle value, safe with outliers. **Mode** = the most common one, and works for categories.
+**Variance** = average of squared distances from the mean. **Standard deviation** = its square root, in the same unit as the data.
+For a **sample**, divide by n − 1, not n. This is **Bessel's correction**.
+~how
+Marks 40, 50, 60 :: Mean 50.
+Distances :: −10, 0, 10.
+Square and add :: 200.
+÷ (3 − 1) = 100 :: Sample variance.
+√100 = 10 :: Standard deviation.
+~world Two batters average 50. One scores 48, 50, 52. The other 0, 50, 100. Same mean, very different spread.
+~code python
+import statistics as st
+salaries = [30, 32, 35, 36, 300]
+print(st.mean(salaries), st.median(salaries))
+print(st.stdev([40, 50, 60]), round(st.pstdev([40, 50, 60]), 2))
+~out
+86.6 35
+10.0 8.16
+~table
+Measure | Outliers affect it? | Use for
+Mean | Yes | Balanced data
+Median | No | Salary, house price
+Mode | No | Categories
+~iq
+When is the median better than the mean? :: When there are outliers or the data is skewed, such as salaries.
+Why divide by n − 1? :: A sample usually shows a little less spread than the full population. n − 1 corrects this.
+~mis
+Reporting only the mean, without spread
+~rev
+Mean is pulled, median is safe
+sd = √variance
+~quiz
+Median of 3, 1, 9, 5? :: 4 :: 5 :: 4.5 :: 3 :: Sorted 1, 3, 5, 9. (3 + 5) / 2.
+All values are equal. The standard deviation is :: 0 :: 1 :: The mean :: Undefined :: There is no spread.
+
+=== Probability Basics | B | 9
+~def Probability is a number from 0 to 1 that says **how likely** something is.
+~detail
+P(A or B) = P(A) + P(B) − P(A and B).
+**Independent:** one doesn't affect the other. P(A and B) = P(A) × P(B).
+**Mutually exclusive:** they can't happen together. P(A and B) = 0. These two ideas are different.
+**Conditional:** P(A|B) = P(A and B) / P(B). It means A, when we know that B happened.
+~how
+Two cards, no replacement :: P(both aces)?
+First ace :: 4/52.
+Second ace, given the first :: 3/51.
+Multiply :: 1/221.
+~world Chance of rain, given that the sky is dark. New information changes the number.
+~code python
+from fractions import Fraction as F
+print(F(4, 52) * F(3, 51))
+print(1 - F(5, 6) ** 2)      # at least one six in two throws
+~out
+1/221
+11/36
+~iq
+What is the difference between independent and mutually exclusive? :: Independent events don't affect each other, such as two coin tosses. Mutually exclusive events can't happen together, such as head and tail on one toss.
+What is conditional probability? :: The chance of A when B is already known: P(A and B) / P(B).
+~mis
+Adding probabilities when you should multiply
+~rev
+or → add and subtract the common part
+and (independent) → multiply
+~quiz
+P(A) = 0.5, P(B) = 0.4, independent. P(A and B)? :: 0.2 :: 0.9 :: 0.1 :: 0.45 :: Multiply.
+
+=== Bayes Theorem | I | 10
+~def Bayes' theorem **updates** a belief when new evidence arrives: P(A|B) = P(B|A) × P(A) / P(B).
+~detail
+**Prior** P(A): what you believed before. **Likelihood** P(B|A): how well the evidence fits. **Posterior** P(A|B): the new belief.
+Famous trap: a test is 99% correct, and 1% of people are sick. If the test is positive, the chance of being sick is only **50%**, because healthy people are so many.
+**Naive Bayes** uses this for text. “Naive” means it assumes words are independent.
+~how
+10,000 people :: 100 sick, 9,900 healthy.
+Sick and positive :: 99.
+Healthy but positive :: 1% of 9,900 = 99.
+Positive in total :: 198.
+Really sick :: 99 / 198 = 50%.
+~world Smoke alarm in a kitchen: it rings often, but real fires are rare.
+~code python
+prior, sens, fpr = 0.01, 0.99, 0.01
+print(round(sens * prior / (sens * prior + fpr * (1 - prior)), 2))
+~out
+0.5
+~iq
+Explain Bayes' theorem simply. :: Start with a belief, see evidence, update the belief. In spam filters: the word “lottery” raises the chance that a mail is spam.
+Why is Naive Bayes called naive? :: It assumes that all features are independent. That is rarely true, but it still works well for text.
+~mis
+Forgetting the base rate (how rare something is)
+~rev
+Prior × likelihood ÷ evidence
+Rare thing + positive test ≠ certain
+~quiz
+In spam detection, P(spam) before reading the mail is the :: Prior :: Posterior :: Likelihood :: Error :: It is the belief before evidence.
+
+=== Distributions | I | 10
+~def A distribution shows **which values are possible and how often** they come.
+~detail
+**Normal:** bell curve. 68% within 1 sd, 95% within 2, 99.7% within 3.
+**Bernoulli:** one yes/no. **Binomial:** number of successes in n tries. **Poisson:** number of events in a period, such as calls per hour. **Uniform:** all equal, such as a fair die.
+**Z-score** = (x − mean) / sd: how many standard deviations from the mean.
+**Skew:** a long tail on the right means the mean is above the median.
+~how
+Mark 80, mean 60, sd 10 :: How special is this mark?
+z = (80 − 60) / 10 = 2 :: Two sd above.
+95% are within 2 sd :: So about 2.5% scored more than 80.
+~world Heights in a class: many in the middle, few very short or very tall.
+~code python
+from math import comb, exp, factorial
+print(comb(5, 3) * 0.5 ** 5)                      # exactly 3 heads in 5 tosses
+print(round(exp(-4) * 4 ** 2 / factorial(2), 3))  # 2 calls when the average is 4
+~out
+0.3125
+0.147
+~table
+Situation | Distribution
+Heights | Normal
+Pass or fail, one student | Bernoulli
+Heads in 10 tosses | Binomial
+Customers per hour | Poisson
+~iq
+What is the 68-95-99.7 rule? :: In a normal distribution, about 68% of values are within 1 standard deviation, 95% within 2, and 99.7% within 3.
+What is a z-score? :: How many standard deviations a value is from the mean. Standardising features does the same thing.
+~mis
+Assuming all data is normal
+~rev
+Normal, Binomial, Poisson
+z = (x − mean) / sd
+~quiz
+Support tickets per day is usually modelled with :: Poisson :: Bernoulli :: Uniform :: Normal with mean 0 :: It counts events in a time period.
+
+=== Sampling and the Central Limit Theorem | I | 8
+~def If you take many samples and find each **average**, those averages form a **bell curve**, even if the data doesn't.
+~detail
+**Population:** everyone. **Sample:** the part you measure. It should be random, or the result is **biased**.
+The sample averages have spread **sd / √n**, called the **standard error**. A bigger sample gives a steadier average.
+A **95% confidence interval** is about mean ± 1.96 × standard error.
+~how
+Skewed data :: Waiting times.
+Take 40 values, find the mean :: Repeat 1,000 times.
+Plot the 1,000 means :: Bell curve.
+~world Tasting one spoon tells you about the pot, if you stirred it first.
+~code python
+import random, statistics as st
+random.seed(1)
+data = [random.expovariate(1 / 10) for _ in range(20000)]      # very skewed
+means = [st.mean(random.sample(data, 40)) for _ in range(2000)]
+print(round(st.mean(means)), round(st.stdev(means), 1), round(10 / 40 ** .5, 1))
+~out
+10 1.6 1.6
+~iq
+What is the central limit theorem? Why is it useful? :: Averages of large enough samples are nearly normal, whatever the data looks like. It lets us build confidence intervals and tests.
+What does a 95% confidence interval mean? :: If we repeated the sampling many times, about 95% of such intervals would contain the true value.
+~mis
+Saying the data itself becomes normal. Only the averages do
+~rev
+Standard error = sd / √n
+4 × sample → half the error
+~quiz
+To halve the standard error, the sample must be :: 4 times bigger :: 2 times bigger :: Half :: 10 times bigger :: Because of the square root.
+
+=== Hypothesis Testing | A | 11
+~def A method to decide if a result is **real or just luck**.
+~detail
+**H0 (null):** nothing changed. **H1:** something changed.
+**p-value:** the chance of seeing a result at least this extreme **if H0 is true**. Below 0.05 (alpha) → reject H0.
+**Type I error:** you see an effect that isn't there. **Type II:** you miss a real one.
+**t-test:** compare two averages. **Chi-square:** relation between two categories. **ANOVA:** three or more averages. **A/B test:** this idea used on websites.
+~how
+H0: both pages sell the same :: Start with no difference.
+Collect data :: Random users see A or B.
+p-value = 0.02 :: Rare, if H0 were true.
+0.02 < 0.05 :: Reject H0. B is different.
+Is it big enough to matter? :: Look at the size too.
+~world A court: innocent (H0) until the evidence is strong.
+~code python
+from scipy import stats
+a = [12, 14, 11, 13, 12, 15]
+b = [16, 18, 15, 17, 19, 16]
+print(stats.ttest_ind(a, b).pvalue < 0.05)
+~out
+True
+~iq
+What is a p-value? :: The probability of getting a result at least as extreme as ours if the null hypothesis is true. It is not the probability that H0 is true.
+What is the difference between a Type I and Type II error? :: Type I rejects a true H0, a false alarm. Type II fails to reject a false H0, a miss.
+What is an A/B test? :: Two versions shown to random groups. We compare one measure, such as orders, and test if the difference is significant.
+~mis
+Saying “p = 0.03 means 97% chance that we are right”
+~rev
+p < 0.05 → reject H0
+Significant ≠ important
+~quiz
+Compare the average marks of two classes. Use a :: t-test :: Chi-square test :: PCA :: Poisson :: It compares two means.
+
+=== Correlation and Causation | B | 7
+~def **Correlation** measures if two numbers move together, from −1 to 1. It does **not** prove that one causes the other.
+~detail
++1: up together. −1: one up, one down. 0: no straight-line relation.
+**Pearson** is for straight lines. **Spearman** uses ranks, for any steady rise or fall, and handles outliers better.
+A hidden third thing (**confounder**) can cause both: ice cream sales and drowning both rise in summer.
+In ML, two features with very high correlation bring the same information (**multicollinearity**).
+~how
+Both rise :: Correlation 0.9.
+Ask why :: Could something else cause both?
+Test it :: A controlled experiment.
+~world More umbrellas and more traffic. Umbrellas don't cause traffic. Rain does.
+~code python
+import numpy as np
+x = np.array([1, 2, 3, 4, 5])
+print(round(np.corrcoef(x, [2, 4, 5, 4, 6])[0, 1], 2), round(np.corrcoef(x, (x - 3) ** 2)[0, 1], 2))
+~out
+0.85 0.0
+~iq
+Does correlation mean causation? :: No. Both may depend on a third factor. We need an experiment to show cause.
+Correlation is 0. Are the variables unrelated? :: Not always. There may be a curve, such as a U shape, that Pearson can't see.
+~mis
+Trusting the number without a scatter plot
+~rev
+−1 to 1, straight line only
+Look for a third cause
+~quiz
+Correlation of −0.9 means :: A strong opposite relation :: A weak relation :: No relation :: Cause and effect :: The sign shows direction, the size shows strength.
+
+=== Statistics Interview Practice | A | 12
+~def Short problems that interviewers like, because they show **how you think**.
+~try
+Two children, at least one is a girl. Chance that both are girls? :: 1/3. The possible cases are GG, GB, BG.
+You toss a coin 10 times and get 9 heads. Is it fair? :: Chance of 9 or more heads with a fair coin is 11/1024, about 1.1%. That is below 5%, so it looks unfair, but I'd toss more.
+A die is rolled until a 6 comes. How many rolls on average? :: 6, because 1/p = 6.
+Which is more likely to show 60% or more heads: 10 tosses or 100? :: 10. Small samples vary more.
+~how
+Write what is given :: And what is asked.
+Small example or tree :: Count the cases.
+Formula :: Only then.
+Does it make sense? :: Between 0 and 1?
+~world Like a puzzle: draw it before solving it.
+~iq
+Where do you use statistics in ML? :: Understanding data, scaling (mean and sd), Naive Bayes, evaluating models, and A/B testing a new model.
+What is the difference between descriptive and inferential statistics? :: Descriptive summarises the data you have. Inferential uses a sample to say something about everyone.
+What is expected value? :: The average result if you repeat it many times. For a fair die it is 3.5.
+~mis
+Jumping to a formula without reading the condition
+~rev
+Count cases, then divide
+Expected tries = 1/p
+~quiz
+Expected value of one fair die? :: 3.5 :: 3 :: 4 :: 6 :: (1+2+3+4+5+6)/6.
+A game pays ₹60 for a six and costs ₹12. Average result per game? :: Lose ₹2 :: Win ₹10 :: Win ₹2 :: Zero :: 60/6 − 12 = −2.

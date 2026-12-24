@@ -1,0 +1,113 @@
+=== Common grammar corrections | | 8
+~def These sentences are very common in Indian interviews. Fix them once, and you sound clearer in every round.
+~table Say this, not that
+Often said | Correct
+Myself Asha Rao | I'm Asha Rao
+I am having two projects | I have two projects
+I have completed my internship in October | I completed my internship in October
+I am knowing Python | I know Python
+We discussed about the design | We discussed the design
+I am belonging to Pune | I'm from Pune
+My project is consisting of three parts | My project has three parts
+I did a mistake | I made a mistake
+Can you please repeat again? | Could you please repeat that?
+I passed out in 2027 | I'll graduate in 2027
+~list The rules behind them
+have, know, belong and consist aren't used with -ing in this meaning
+Finished time (in October, last year) → simple past
+“Discuss” already means “talk about”
+~quiz
+Which is correct? :: I have three projects :: I am having three projects :: I has three projects :: Myself have three projects :: “Have” for owning isn't used with -ing.
+Which is correct? :: I completed it last year :: I have completed it last year :: I am completed it last year :: I had complete it last year :: A finished time needs the simple past.
+Which is correct? :: Could you please repeat that? :: Please repeat again :: Repeat it once more again :: Say again back :: “Repeat” already means again.
+~rev
+I'm …, I have …, I know …
+Finished time → simple past
+
+=== Building a clear answer | | 6
+~def **Answer first**, then reason, then example. Then stop.
+~flow PREP
+Point :: “I prefer Python for backend work.”
+Reason :: “It is quick to write and has good libraries.”
+Example :: “In my project, the API and the matching logic are both in Python.”
+Point again :: “So it's my first choice.”
+~table Fill the gap well
+Instead of “umm, like, basically” | Do this
+You need time | Pause for two seconds. It feels long only to you
+You didn't understand | “Do you mean the frontend or the full project?”
+You don't know | “I haven't used that. I would start by…”
+~iq
+How long should an answer be? :: 30 to 60 seconds for most questions, up to two minutes for a project. Then let them ask more.
+~list Practise today
+Take one question from Random question
+Record your answer on your phone
+Listen once, and count the filler words
+
+=== When your mind goes blank | | 5
+~def It happens to almost everyone. You don't need to remember a script. You need a **way back**.
+~flow The way back
+Breathe out slowly :: Once. Feet flat on the floor.
+Buy time honestly :: “Let me think for a moment.”
+Say the question again :: “You're asking how the search works…”
+Start with the smallest true thing :: “It begins when the user types a product name.”
+Next step, next step :: The story returns by itself.
+~list Before the interview
+Prepare **pictures**, not paragraphs: the project as four boxes
+Learn only your first sentence by heart. A good start calms you
+Practise with a friend or your camera three times. The fourth feels normal
+Keep one page: 5 numbers, 3 bugs, 2 questions to ask
+~p During it
+Interviewers expect nervous freshers. If you lose the thread, say “Let me start that again more clearly.” This is a strength, not a failure.
+~iq
+What can you say when you forget an answer? :: “I know this, let me think for a moment.” If it doesn't come: “I can't remember the exact term, but the idea is…”
+
+=== Telephone and video interviews | | 4
+~def They can't see your notes, but they can hear if you read them.
+~list Checklist
+Test the camera, microphone and internet one day before
+Light in front of you, plain wall behind
+Look at the camera when you speak
+Resume, water and paper on the table
+Phone on silent, one family member informed
+~table If something goes wrong
+Problem | Say
+Sound breaks | “Your voice broke for a moment. Could you repeat the last part?”
+You get disconnected | Join again, say sorry once, and continue
+Noise at home | “Sorry about that. I've closed the door.”
+~iq
+Should you use notes in a video interview? :: A few keywords are fine. Full sentences aren't, because your eyes and voice show that you are reading.
+
+=== Emails and follow-up | | 5
+~def Short subject, one purpose, clear next step.
+~p Thank-you mail after an interview
+Subject: Thank you – Python Developer interview, 22 December
+Dear Mr. Kulkarni,
+Thank you for your time today. I enjoyed talking about how your team tests its APIs. After our discussion, I read more about rate limiting, the topic I wasn't sure about.
+Please tell me if you need anything else from me.
+Regards,
+Asha Rao
+~table Better mail sentences
+Instead of | Write
+Respected Sir/Madam, I am writing this mail to you to inform you that | I'm writing about the internship you posted on LinkedIn
+Kindly do the needful | Please share the test link
+PFA my resume | I've attached my resume
+Revert back to me | Please reply by Friday
+~iq
+When should you follow up? :: Thank them within a day. If they gave no date, ask politely after about a week.
+
+=== Group discussion | | 6
+~def They look at **how you think and listen**, not who speaks most.
+~flow Your part
+Listen for the first minute :: Note two points.
+Enter with a useful point :: “I'd like to add a cost angle.”
+Connect with others :: “I agree with Riya, and also…”
+Bring in a quiet person :: “What do you think, Sameer?”
+Summarise at the end :: Both sides and one conclusion.
+~list Useful sentences
+“I see it a little differently, because…”
+“Can we come back to the main question?”
+“To sum up, we agree on two points.”
+~p Topics to prepare
+AI and jobs, online or offline learning, work from home, social media and students, startups or big companies. Prepare three points for and three against each.
+~iq
+What if someone keeps interrupting you? :: Stay polite and firm: “Let me finish this point in one line.” Then finish in one line.

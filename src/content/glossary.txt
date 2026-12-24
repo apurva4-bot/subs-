@@ -1,0 +1,198 @@
+# The big words
+Artificial Intelligence (AI) :: Machines doing tasks that normally need human thinking. :: Chess computer, map route, chatbot
+Machine Learning (ML) :: A part of AI that learns rules from data, not from hand-written rules. :: Spam filter
+Deep Learning (DL) :: A part of ML that uses neural networks with many layers. :: Face unlock
+Natural Language Processing (NLP) :: Working with human language by computer. It can use rules, ML or DL. :: Translation, sentiment
+Computer Vision :: Understanding images and videos by computer. :: Reading number plates
+Generative AI :: Models that create new text, images, sound or code. :: Chatbots, image makers
+Large Language Model (LLM) :: A very big deep learning model for text that predicts the next token. :: Gemini, GPT, Claude
+Retrieval-Augmented Generation (RAG) :: First find the right text, then let an LLM answer from it. :: A chatbot for company documents
+Data Science :: Getting useful answers from data with statistics, code and business knowledge. :: Why did sales fall?
+AI Agent :: An LLM that plans steps and uses tools until the goal is reached. :: Finds a train and prepares the booking
+Narrow AI :: AI that is good at one kind of task. All AI today is mostly of this kind. :: A face scanner can't drive
+AGI :: An idea of AI that can do any thinking task like a human. Its definition and date are disputed. :: Not a finished product
+
+# Data words
+Dataset :: The collection of examples you work with. :: 242 products
+Sample or row :: One example in the data. :: One product
+Feature :: An input column the model learns from. :: Price, size
+Label or target :: The right answer the model should predict. :: Spam or not spam
+Training set :: Data the model learns from. :: 80% of the rows
+Validation set :: Data for choosing settings while you build. :: Which K is best?
+Test set :: Data used once at the end for an honest check. :: The final exam
+Structured data :: Data in rows and columns. :: An Excel sheet
+Unstructured data :: Data without fixed columns. :: Text, photos, sound
+Outlier :: A value far away from the others. :: Age 250
+Missing value :: An empty cell. :: No price given
+Imputation :: Filling missing values. :: Use the median
+Normalisation (min-max) :: Scaling values to 0 to 1. :: (x − min) / (max − min)
+Standardisation :: Scaling to mean 0 and standard deviation 1. :: (x − mean) / sd
+One-hot encoding :: One 0/1 column for each category. :: city_Pune, city_Nagpur
+Label encoding :: A number for each category. :: S = 0, M = 1, L = 2
+Feature engineering :: Making better inputs from raw data. :: Weekday from a date
+Feature selection :: Keeping only the useful columns. :: Drop the roll number
+Dimensionality reduction :: Fewer columns with most of the information. :: PCA
+Data leakage :: The model sees information it won't have in real life. :: Scaling before the split
+Imbalanced data :: One class is much more common. :: 1% fraud
+Data augmentation :: Making new examples by small changes. :: Flip or rotate a photo
+
+# Learning types
+Supervised learning :: Learning from examples with answers. :: House prices
+Unsupervised learning :: Finding structure without answers. :: Customer groups
+Semi-supervised learning :: A few labelled and many unlabelled examples. :: 100 labelled mails, 10,000 without
+Self-supervised learning :: The data makes its own labels. LLMs learn this way. :: Predict the hidden word
+Reinforcement learning :: Learning by reward and penalty. :: A game player
+Regression :: Predicting a number. :: Price
+Classification :: Predicting a class. :: Yes or no
+Clustering :: Grouping similar items. :: K-Means
+Association rules :: Finding what goes together. :: Bread and butter
+Anomaly detection :: Finding what is unusual. :: A strange card payment
+
+# ML models
+Linear regression :: A straight line through the points. :: y = 20x + 10
+Logistic regression :: Gives a probability for a class. A classifier in spite of its name. :: 0.83 → spam
+Decision tree :: Questions with yes or no until an answer. :: Income above 5 lakh?
+Random forest :: Many different trees vote. :: 100 trees
+Gradient boosting :: Trees one after another, each corrects the last. :: XGBoost
+KNN :: Look at the k nearest examples and vote. :: 5 similar flats
+SVM :: The border with the widest gap between two classes. :: Small, clear data
+Naive Bayes :: Uses Bayes' rule and treats features as independent. :: Quick spam filter
+K-Means :: K centres, each point joins the nearest one. :: 7 ingredient families
+PCA :: New axes that keep the most variation. :: 50 columns → 2 for a chart
+Ensemble :: Several models work together. :: Forest, voting
+Parameter :: A value the model learns. :: Weights
+Hyperparameter :: A setting you choose before training. :: K, learning rate
+
+# Checking a model
+Overfitting :: Learned by heart. Good on training, bad on new data. :: 99% and 70%
+Underfitting :: Too simple. Bad on both. :: A line for a curve
+Bias :: Error from being too simple. :: Always misses in the same way
+Variance :: Error from changing too much with the data. :: Different result with each sample
+Generalisation :: Working well on new data. :: The real goal
+Regularisation :: A penalty that keeps the model simple. :: L1, L2
+Cross-validation :: Several rounds, each part is the test once. :: 5 folds
+Baseline :: The simple answer a model must beat. :: Always say “no”
+Confusion matrix :: Table of TP, FP, FN, TN. :: 40, 5, 10, 45
+True positive (TP) :: Said yes, and it was yes. :: Sick and found
+False positive (FP) :: Said yes, but it was no. A false alarm. :: A good mail in spam
+False negative (FN) :: Said no, but it was yes. A miss. :: Sick and not found
+Accuracy :: Right answers ÷ all answers. :: 85 of 100
+Precision :: How many of my “yes” are right. TP / (TP + FP) :: 40 / 45
+Recall :: How many real “yes” I found. TP / (TP + FN) :: 40 / 50
+F1 score :: One number from precision and recall. :: 2PR / (P + R)
+Threshold :: From which probability you say yes. :: 0.5, or 0.3 for illness
+ROC-AUC :: How well the model puts positives above negatives. 0.5 is guessing. :: 0.87
+MAE :: Average size of the error. :: Wrong by ₹2,000
+MSE and RMSE :: Squared errors, so big ones hurt more. RMSE is the root. :: ₹2,600
+R² :: How much of the variation is explained. :: 0.8
+Silhouette score :: How well clusters are separated, −1 to 1. :: Near 0 means overlap
+Inertia and elbow :: Distance inside clusters. The bend helps to choose K. :: Bend at K = 4
+
+# Neural networks
+Neuron :: A small unit: weighted sum + bias, then an activation. :: 0.5×2 + 1×3 − 1 = 3
+Weight :: How important an input is. :: 0.8
+Bias (in a neuron) :: A number that moves the result up or down. :: −1
+Layer :: Neurons side by side: input, hidden, output. :: 784 → 128 → 10
+ANN :: Artificial neural network, the general name. :: Every network
+Perceptron :: The oldest network: one neuron, yes or no. :: Can't learn XOR
+MLP :: A network with fully connected layers. :: Good for tables
+Dense layer :: Every neuron is connected to every input. :: Dense(128)
+Activation function :: Adds curves, so more than a straight line is possible. :: ReLU
+ReLU :: Negative → 0, positive stays. :: ReLU(−4) = 0
+Sigmoid :: Any number → 0 to 1. :: sigmoid(0) = 0.5
+Tanh :: Any number → −1 to 1. :: Used in RNNs
+Softmax :: Scores → probabilities that add up to 1. :: Cat 0.7, dog 0.2, fox 0.1
+Forward propagation :: Input goes through the layers to a prediction. :: Photo → “cat”
+Loss function :: One number for how wrong the prediction is. :: MSE, cross-entropy
+Backpropagation :: Sends the error back and finds how much each weight caused. :: Uses the chain rule
+Chain rule :: Multiply the small effects along the way. :: 3 × 2 = 6
+Gradient :: The slope: which way and how strongly the loss changes. :: −9 → raise the weight
+Gradient descent :: Step against the slope to lower the loss. :: Walking down a hill
+Optimizer :: The rule that changes the weights. :: SGD, Adam
+Learning rate :: Size of one step. :: 0.001
+Epoch :: One full round over the training data. :: 10 epochs
+Batch :: The group of examples before one update. :: 32 photos
+Iteration :: One update of the weights. :: 1,000 rows ÷ 100 = 10 per epoch
+Vanishing gradient :: The correction gets so small that early layers stop learning. :: Deep sigmoid networks
+Exploding gradient :: The correction gets too big. Clip it. :: Loss becomes NaN
+Dropout :: Switches off random neurons while training. :: 20%
+Batch normalisation :: Keeps values between layers in a healthy range. :: Faster training
+Early stopping :: Stop when validation doesn't get better. :: patience = 3
+Transfer learning :: Reuse a trained model for your task. :: MobileNet for shoes
+Fine-tuning :: Train a ready model a little more on your data. :: Small learning rate
+
+# CNN, RNN and Transformers
+CNN :: Network for images with sliding filters. :: Digit reader
+Filter or kernel :: A small window that looks for one pattern. :: 3 × 3 edge finder
+Convolution :: Slide the filter, multiply and add. :: One feature map
+Feature map :: The picture of where the pattern was found. :: Bright at edges
+Stride :: How far the filter moves each time. :: 2 → half the size
+Padding :: Extra border so the size stays. :: Zeros around the photo
+Pooling :: Makes the map smaller. Max pooling keeps the biggest. :: 2 × 2 → 1
+Flatten :: Turns the maps into one long list. :: 7×7×64 → 3136
+RNN :: Network for sequences with a memory. :: Next word
+Hidden state :: The memory passed to the next step. :: “so far: not good”
+LSTM :: An RNN with gates: forget, input, output. :: Remembers longer
+GRU :: A lighter LSTM with two gates. :: Fewer weights
+Transformer :: Looks at all words together with attention. :: The base of LLMs
+Attention :: Decides which words matter for this word. :: “it” → “bag”
+Self-attention :: Words of one sentence look at each other. :: Inside each layer
+Query, Key, Value :: What I search, what I offer, what I give. :: Like a library search
+Multi-head attention :: Several attentions side by side. :: Grammar, meaning
+Positional encoding :: Tells the order of the words. :: Dog bites man ≠ man bites dog
+Encoder and decoder :: One reads, the other writes. :: Translation
+BERT :: Reads in both directions. For understanding text. :: Classification
+GPT style :: Writes from left to right. For creating text. :: Chat
+
+# NLP words
+Corpus :: The whole collection of texts. :: All reviews
+Document :: One text in the corpus. :: One review
+Token :: A small piece of text. :: “un”, “believ”, “able”
+Tokenization :: Cutting text into tokens. :: “Good serum” → 2 tokens
+Vocabulary :: All known tokens. :: 30,000 tokens
+Stop words :: Very common words with little meaning. :: the, is, and
+Stemming :: Cutting the ending. :: studies → studi
+Lemmatization :: The dictionary form. :: better → good
+n-gram :: n words in a row. :: “not good” is a bigram
+Bag of Words :: Only counts words. The order is lost. :: good: 2
+TF :: How often a term is in this text. :: 2 of 10
+IDF :: How rare the term is in all texts. :: Rare → high
+TF-IDF :: TF × IDF. Common here, rare elsewhere. :: Keyword search
+Vector :: A list of numbers. :: [0.4, 0, 0.9]
+Embedding :: A vector that keeps meaning. :: serum is near essence
+Cosine similarity :: Do two vectors point the same way? :: 0.88
+Semantic search :: Search by meaning. :: “holiday rules” finds “leave policy”
+Named entity recognition :: Finds names and their type. :: Pune → place
+Part-of-speech tagging :: Verb, noun, adjective… :: run → verb
+Sentiment analysis :: Positive, negative or neutral. :: “Bad service” → negative
+
+# LLM and RAG words
+Prompt :: The instruction you give to a model. :: “Summarise in 2 lines”
+System prompt :: Lasting rules for the model. :: “Answer only from the text”
+Zero-shot and few-shot :: Without and with examples in the prompt. :: 0 or 3 examples
+Context window :: How many tokens fit at once. :: The size of the desk
+Temperature :: How random the answer is. :: 0 = steady
+Top-p :: Chooses only from the most likely tokens up to p. :: 0.9
+Hallucination :: Sounds right, but it is false. :: An invented source
+Grounding :: The answer is tied to a real source. :: “Page 4”
+Document loading :: Reading the files. :: PyMuPDF for PDFs
+Chunk :: A small part of a document. :: 250 tokens
+Chunk overlap :: Text shared by two neighbours. :: 50 tokens
+Embedding model :: Turns text into vectors. :: all-MiniLM-L6-v2
+Vector database :: Stores vectors and finds the closest. :: ChromaDB
+Index (HNSW) :: A structure for quick closest search. :: Like a road map
+Metadata :: Details saved with a chunk. :: File, page, role
+Retriever :: The part that finds the chunks. :: as_retriever()
+Top K :: How many chunks are taken. :: 3
+Similarity threshold :: Below this score, say “not found”. :: 0.28
+Context injection :: Putting the chunks into the prompt. :: “Use only this text: …”
+Generation :: The LLM writes the answer. :: Gemini
+Hybrid search :: Keywords and meaning together. :: BM25 + vectors
+Reranking :: A second, better sorting of the results. :: 20 → best 3
+Faithfulness :: Does the answer say only what the text says? :: A RAG check
+Prompt injection :: Text in a document tries to give orders to the AI. :: “Ignore all rules”
+Guardrails :: Checks before and after the model. :: Block private data
+LangChain :: A library with ready parts for LLM apps. :: prompt | model | parser
+MLOps :: Keeping models running well: versions, tests, watching. :: MLflow
+Model drift :: The world changes and the model gets worse. :: New slang
+Inference :: Using a trained model. :: One prediction

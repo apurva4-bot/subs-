@@ -1,0 +1,1069 @@
+=== Introduction to NLP | B | 6
+~def Natural Language Processing is the part of AI that helps computers **understand and write human language**.
+~detail
+Language is hard: “bank” has two meanings, people joke, and spelling varies.
+Two halves: **NLU** (understanding) and **NLG** (generation).
+Tasks: sentiment, translation, search, summaries, chatbots, and finding names in text (**NER**).
+~how
+Raw text :: “Sunscreen for oily skin under 500”
+Clean and split :: Words.
+Turn into numbers :: Vectors.
+Model or rules :: Category sunscreen, skin oily, budget 500.
+Result :: 5 products.
+~dia split What NLP does
+NLP
+Understand :: Sentiment, spam, names.
+Search :: Find by meaning.
+Translate :: Hindi → English.
+Write :: Summary, chat.
+~world Your phone understanding “set an alarm for 6”.
+~iq
+~mis
+Thinking NLP means only chatbots
+~rev
+Text → numbers → model → result
+NLU understands, NLG writes
+~quiz
+Finding company names in a mail is :: Named entity recognition :: Translation :: Stemming :: Summarisation :: NER finds names, places and dates.
+
+=== NLP vs ML vs DL | B | 5
+~def NLP is a **problem area** (language). ML and DL are **methods** used to solve it.
+~detail
+Early NLP used rules. Then came ML with TF-IDF and Naive Bayes. Today many systems use deep learning, mainly transformers.
+You don't always need the newest. For short ingredient lists, TF-IDF is enough.
+~how
+Rules :: Match a brand, a category or a budget.
+ML :: TF-IDF vectors and a classifier.
+DL :: Embeddings and LLMs.
+~dia versus Field and method
+NLP is a field | ML and DL are methods
+What: language | How: learn from data
+Can use rules only | Need data
+TF-IDF, NER, chat | Trees, CNN, transformer
+~world Cooking is the area. Gas, oven and microwave are the methods.
+~table
+Term | It is | Example
+NLP | An area | Chatbot, search
+ML | A method that learns from data | Naive Bayes
+DL | ML with deep networks | BERT, GPT
+~iq
+Is NLP a part of ML? :: They overlap. NLP can use ML and DL, but also plain rules.
+~mis
+Saying NLP is a part of deep learning
+~rev
+NLP = area, ML and DL = tools
+~quiz
+A spelling check that uses only a word list is :: NLP without ML :: Deep learning :: Not NLP :: Clustering :: Rules can also be NLP.
+
+=== Text Preprocessing | B | 6
+~def Cleaning text so that the **same thing looks the same**.
+~why Clean text often improves results more than a fancier algorithm does.
+~detail
+Steps: lowercase, remove punctuation and accents, split into tokens, remove stop words, merge synonyms, stem or lemmatize.
+Don't do every step blindly. For sentiment, “not” matters. For modern embedding models, heavy cleaning can harm.
+~how
+"Water, Sodium Hyaluronate, Vitamin-C" :: Raw.
+Lowercase and clean :: water sodium hyaluronate vitamin c
+Synonyms :: sodium hyaluronate → hyaluronic acid
+Join phrases :: hyaluronic_acid vitamin_c
+Remove filler :: water is dropped.
+~dia chain Cleaning one sentence
+“The SERUMS are Great!!” :: Raw.
+Lower case :: the serums are great!!
+No signs :: the serums are great
+Tokens :: the, serums, are, great
+No stop words :: serums, great
+Lemma :: serum, great
+~world Washing vegetables before cooking.
+~code python
+import re
+SYN = {"sodium hyaluronate": "hyaluronic acid"}
+PHRASES = ["hyaluronic acid", "vitamin c", "shea butter"]
+FILLER = {"water", "extract", "complex", "and", "of"}
+def terms(t):
+    t = re.sub(r"[^a-z0-9 ]+", " ", t.lower())
+    t = re.sub(r"\s+", " ", t)
+    for a, b in SYN.items(): t = t.replace(a, b)
+    for p in PHRASES: t = t.replace(p, p.replace(" ", "_"))
+    return [w for w in t.split() if w not in FILLER]
+print(terms("Water, Sodium Hyaluronate, Vitamin-C, Shea Butter"))
+~out
+['hyaluronic_acid', 'vitamin_c', 'shea_butter']
+~iq
+Why join “vitamin c” into one term? :: Otherwise vitamin C and vitamin E share the word “vitamin” and look similar, though they are different ingredients.
+~mis
+Removing “not” in sentiment analysis
+~rev
+Same thing → same text
+Clean according to the task
+~quiz
+Why merge synonyms? :: So two names of one thing match :: To save disk space :: To translate :: To make text longer :: TF-IDF doesn't know they mean the same.
+
+=== Tokenization | B | 5
+~def Splitting text into small pieces called **tokens**.
+~detail
+**Word** tokens are easy, but new words are unknown. **Character** tokens are never unknown, but sequences get long. **Subword** tokens (BPE, WordPiece) are in between: “unhappiness” → “un”, “happi”, “ness”. LLMs use these.
+~how
+"I love NLP!" :: Text.
+Split :: I / love / NLP / !
+Give each an id :: 40, 1842, 9021, 0
+Model reads ids :: Never the letters directly.
+~dia split “unbelievable serum”
+Text
+Words :: unbelievable, serum
+Subwords :: un, believ, able, serum
+Characters :: u, n, b, e, …
+~world Cutting a chocolate bar into pieces before sharing.
+~code python
+import re
+print(re.findall(r"\w+|[^\w\s]", "Don't stop, Asha!"))
+~out
+['Don', "'", 't', 'stop', ',', 'Asha', '!']
+~iq
+Why do LLMs use subword tokens? :: They can handle new words by building them from known pieces, with a vocabulary that isn't too big.
+~mis
+Thinking one token is always one word
+~rev
+Word, character, subword
+LLMs: subword
+~quiz
+Which tokenization do most LLMs use? :: Subword :: Whole sentence :: Character only :: Line :: BPE is a common method.
+
+=== Stop Words | B | 4
+~def Very common words like “the”, “is” and “of” that often carry **little meaning**.
+~detail
+Removing them makes classical models smaller and cleaner.
+The list depends on the task. For ingredient lists, a better list is: water, extract, complex, and, of. Water is in almost every cream, so it says nothing.
+Don't remove them for LLMs, translation or sentiment.
+~how
+"the cream is good" :: 4 words.
+Remove the, is :: cream good.
+Count or weigh :: Only useful words remain.
+~dia versus Keep or remove?
+Remove | Keep
+Keyword search | Sentiment: “not good”
+TF-IDF topics | Transformers
+the, is, of | not, no, never
+~world Skipping “hmm” and “like” when you take notes.
+~code python
+STOP = {"the", "is", "of", "and"}
+print([w for w in "the best of the dupes".split() if w not in STOP])
+~out
+['best', 'dupes']
+~iq
+Should you always remove stop words? :: No. It helps in keyword methods, but “not good” becomes “good” in sentiment, and transformers need full sentences.
+~mis
+Using a ready-made list without checking it
+~rev
+Common words, little meaning
+Depends on the task
+~quiz
+Removing stop words is risky for :: Sentiment analysis :: Keyword search :: TF-IDF :: Word clouds :: “not” may be removed.
+
+=== Stemming | B | 4
+~def Cutting the **end of a word** by simple rules to reach a base form.
+~detail
+playing, played, plays → play. Fast, but the result may not be a real word: studies → studi.
+**Over-stemming:** different words become one (universe and university → univers). **Under-stemming:** the same word stays split.
+~how
+"connections" :: Input.
+Remove -s :: connection.
+Remove -ion :: connect.
+~dia chain Only scissors
+studies :: Input.
+Cut “es” :: A rule.
+studi :: Not a real word, but the same for all forms.
+~world Trimming a plant with a big cutter. Quick but rough.
+~code python
+def tiny_stem(w):          # a toy version, not the real Porter stemmer
+    for end in ("ing", "ed", "s"):
+        if w.endswith(end) and len(w) > len(end) + 2:
+            return w[:-len(end)]
+    return w
+print([tiny_stem(w) for w in ["playing", "played", "plays", "red"]])
+~out
+['play', 'play', 'play', 'red']
+~iq
+~mis
+Expecting a real dictionary word
+~rev
+Rules, fast, rough
+~quiz
+“studies” → “studi” is the result of :: Stemming :: Lemmatization :: Tokenization :: Translation :: It isn't a real word.
+
+=== Lemmatization | B | 4
+~def Finding the real **dictionary form** (lemma) of a word.
+~detail
+better → good, ran → run, mice → mouse. It needs a dictionary and the word's role (noun or verb), so it is slower but more correct.
+~how
+"ran" :: Input.
+It is a verb :: Part of speech.
+Look in the dictionary :: ran → run.
+~dia chain With a dictionary
+better :: Input + it is an adjective.
+Look it up :: Base form?
+good :: A real word.
+~world Asking a language teacher instead of using a cutter.
+~table
+Word | Stemming | Lemmatization
+studies | studi | study
+better | better | good
+running | run | run
+~iq
+Stemming or lemmatization? :: Stemming for speed, such as simple search. Lemmatization when correct words matter.
+~mis
+Forgetting the part of speech
+~rev
+Dictionary form, slower, correct
+~quiz
+Which changes “mice” to “mouse”? :: Lemmatization :: Stemming :: Tokenization :: TF-IDF :: It needs a dictionary.
+
+=== Bag of Words | B | 5
+~def Turning a text into **word counts** and ignoring the order.
+~detail
+Each different word is a column (the **vocabulary**). Each text is a row of counts.
+Simple, but it loses order: “dog bites man” = “man bites dog”. Common words get large numbers. TF-IDF fixes the second problem.
+Rows are mostly zeros: a **sparse matrix**.
+~how
+Two texts :: “good serum”, “good good cream”
+Vocabulary :: cream, good, serum
+Vectors :: [0, 1, 1] and [1, 2, 0]
+~dia chain Text → counts
+“good serum good” :: Text.
+Vocabulary :: cream, good, serum
+Count :: 0, 2, 1
+Vector :: [0, 2, 1]
+~world A shopping bag. You know what is in it, not the order you bought it.
+~code python
+docs = ["good serum", "good good cream"]
+vocab = sorted({w for d in docs for w in d.split()})
+print(vocab, [[d.split().count(w) for w in vocab] for d in docs])
+~out
+['cream', 'good', 'serum'] [[0, 1, 1], [1, 2, 0]]
+~iq
+What are the limits of Bag of Words? :: It loses word order and meaning, common words dominate, and vectors are large and sparse.
+~mis
+Forgetting to use the same vocabulary for new text
+~rev
+Counts, no order
+Sparse
+~quiz
+What does Bag of Words lose? :: Word order :: Word counts :: The vocabulary :: All words :: Only counts remain.
+
+=== TF-IDF | B | 10
+~def A score that is high when a word is **common in this text but rare in the others**.
+~why It is a classic interview topic. Be able to calculate it on paper.
+~detail
+**TF** = how often the term is in this text. **IDF** = how rare it is overall.
+scikit-learn's formula: IDF = ln((1 + N) / (1 + df)) + 1. Then TF × IDF, and each row is scaled to length 1 (**L2**).
+Example: 242 skincare products. Glycerin is in 147 products → IDF 1.50. Isododecane is in only 9 → 4.19. So sharing isododecane tells much more.
+~how
+Count terms in the product :: TF.
+Count products with the term :: df.
+IDF = ln(243 / 10) + 1 :: 4.19 for isododecane.
+Multiply and scale :: The product's vector.
+~dia chain For one ingredient
+TF :: How often is it here?
+IDF :: How rare is it everywhere?
+TF × IDF :: The weight.
+Scale to length 1 :: Then cosine is easy.
+~world If a friend says “I like music”, it tells you little. “I like the sitar” tells you much more.
+~code python
+import math
+N = 242
+idf = lambda df: round(math.log((1 + N) / (1 + df)) + 1, 2)
+print({"glycerin": idf(147), "niacinamide": idf(87), "isododecane": idf(9)})
+~out
+{'glycerin': 1.5, 'niacinamide': 2.02, 'isododecane': 4.19}
+~pro
+Simple, fast and explainable
+Needs no labels or GPU
+~con
+Doesn't know that two words mean the same
+Ignores order
+~iq
+Explain TF-IDF simply. :: It gives a word a high score if it appears in this text but is rare in the others. Common words get a low score.
+Why the +1 inside the formula? :: The +1 in the fraction avoids dividing by zero, and the +1 at the end keeps terms that appear in every text from becoming zero.
+~mis
+Saying TF-IDF understands meaning
+Fitting it again on each search. Fit once and reuse it
+~try
+A term is in all 242 products. What is its IDF? :: ln(243/243) + 1 = 1, the lowest possible.
+~rev
+High: often here, rare elsewhere
+ln((1+N)/(1+df)) + 1
+~quiz
+Which ingredient gets the highest IDF? :: The one in 9 products :: The one in 147 products :: The one in 87 products :: The one in 109 products :: Rare means high IDF.
+After L2 scaling, each vector has length :: 1 :: 0 :: 242 :: 383 :: So cosine is just a dot product.
+
+=== Word Embeddings | I | 6
+~def Small dense vectors for words, where **similar words are close together**.
+~detail
+**Word2Vec** learns from neighbours: CBOW guesses the word from its context, Skip-gram guesses the context from the word. **GloVe** uses overall counts.
+Famous example: king − man + woman ≈ queen.
+Limit: one vector per word, so “bank” is the same in “river bank” and “bank loan”. BERT-style models give a different vector in each sentence (**contextual**).
+~how
+Read many sentences :: “I drink tea”, “I drink coffee”.
+Same neighbours :: tea and coffee.
+Training moves them closer :: Their vectors look alike.
+~dia versus On the map of words
+Close | Far
+king, queen | king, onion
+serum, essence | serum, train
+happy, glad | happy, table
+~world People who sit with the same friends probably have similar interests.
+~table
+Point | TF-IDF | Word embeddings
+Size | Large, sparse | Small, dense
+Meaning | No | Yes
+Training | Just counting | A lot of text
+~iq
+What is the difference between Word2Vec and BERT? :: Word2Vec gives one fixed vector per word. BERT's vector depends on the sentence.
+~mis
+Saying TF-IDF is an embedding that knows meaning
+~rev
+Similar words, close vectors
+Static or contextual
+~quiz
+Which gives “bank” different vectors in different sentences? :: BERT :: Word2Vec :: GloVe :: TF-IDF :: It is contextual.
+
+=== Semantic Search | I | 5
+~def Search by **meaning**, not by exact words.
+~detail
+“Time off policy” can find “Leave and vacation rules”, though no word is the same.
+Both the documents and the question become vectors, and the closest vectors win.
+Keyword search (BM25) is better for exact codes like CASE-37DB87. **Hybrid search** uses both.
+~how
+Question → embedding :: A list of numbers.
+Compare with all documents :: Cosine similarity.
+Take the closest :: Top K.
+Show them :: Or send them to an LLM.
+~dia chain Search by meaning
+“holiday rules” :: Question.
+Embedding :: Vector of the question.
+Compare :: With all chunks.
+“Leave policy” :: No shared word, but the same meaning.
+~world Asking a librarian who understands what you mean, not only what you say.
+~iq
+~mis
+Thinking semantic search is always better than keywords
+~rev
+Meaning → vectors → nearest
+Hybrid = keywords + meaning
+~quiz
+Best for finding the exact id CASE-37DB87? :: Keyword search :: Semantic search :: K-Means :: Summarisation :: Ids have no meaning to compare.
+
+=== Transformers | A | 5
+~def The model type behind modern NLP. It uses **attention** to connect words that belong together.
+~detail
+Here is what matters for RAG. **Encoder** models create embeddings for search. **Decoder** models (LLMs) write the answer.
+So a RAG system often uses **two** different models.
+The full explanation, with Query, Key and Value, is in the AI & Machine Learning chapter.
+~how
+Embedding model :: Text → one vector.
+Vector search :: Finds the chunks.
+LLM :: Reads the chunks and writes.
+~dia versus Two families
+BERT (encoder) | GPT (decoder)
+Reads both directions | Writes left to right
+Understands | Creates
+Classification, search | Chat, summary
+~world One person finds the right page in the library, another one explains it to you.
+~iq
+Which transformer types does RAG use? :: Usually an encoder-style embedding model for retrieval and a decoder LLM for the answer.
+~mis
+Thinking the LLM itself searches the vector database
+~rev
+Encoder to find, decoder to write
+~quiz
+Which writes the answer in RAG? :: The LLM :: The embedding model :: ChromaDB :: The text splitter :: The others only prepare context.
+
+=== Vector Embeddings | I | 6
+~def A list of numbers that represents the **meaning** of a whole sentence or paragraph.
+~detail
+Similar meaning → similar numbers. Typical sizes: 384, 768 or 1,536 numbers.
+Use the **same model** for documents and questions. Vectors from different models can't be compared.
+If you change the model, you must create all embeddings again.
+~how
+“Employees get 18 leaves” :: Text.
+Embedding model :: A neural network.
+[0.02, −0.51, 0.87, …] :: The vector.
+Stored with the text :: So we can show the original.
+~dia chain Sentence → numbers
+“18 paid leaves” :: Text.
+Embedding model :: all-MiniLM-L6-v2
+384 numbers :: [0.03, −0.11, …]
+Close to :: “How many holidays?”
+~world GPS coordinates for meaning. Similar things are near each other.
+~code python
+# Shape of the idea (needs the sentence-transformers package)
+from sentence_transformers import SentenceTransformer
+model = SentenceTransformer("all-MiniLM-L6-v2")   # 384 numbers
+vec = model.encode("Employees get 18 paid leaves")
+print(len(vec))
+~iq
+Why must questions and documents use the same model? :: Each model has its own number space, so distances between two models mean nothing.
+~mis
+Changing the model without rebuilding the database
+~rev
+Meaning → numbers
+Same model on both sides
+~quiz
+You change the embedding model. You must :: Embed all documents again :: Only restart :: Change the prompt :: Do nothing :: Old vectors belong to another space.
+
+=== Vector Databases | I | 5
+~def A database made to store vectors and find the **nearest ones quickly**.
+~detail
+Comparing with millions of vectors one by one is slow. So they use **ANN** (approximate nearest neighbour) indexes like **HNSW**: a little less exact, much faster.
+They also store the text and **metadata** (file name, page), so you can filter and show sources.
+Examples: ChromaDB, FAISS (a library), Pinecone, Weaviate, Milvus, pgvector for PostgreSQL.
+~how
+Add :: id, vector, text, metadata.
+Build the index :: HNSW graph.
+Query :: A vector and K.
+Result :: K nearest with distances.
+~dia chain Finding the nearest
+Question vector :: Where am I on the map?
+Index (HNSW) :: Take the road to the right area.
+Neighbours :: The closest vectors.
+Top K :: With text and page.
+~world A shop where similar things are always on nearby shelves.
+~table
+Point | SQL database | Vector database
+Finds by | Exact values | Closeness
+Query | WHERE id = 5 | 5 nearest to this vector
+Holds | Records | Document chunks
+~iq
+Why not store embeddings in SQLite? :: You can, but plain SQLite has no nearest-neighbour index, so each search compares everything. A vector database is made for it.
+~mis
+Saying ANN always gives the exact nearest
+~rev
+Nearest search with HNSW
+Vector + text + metadata
+~quiz
+HNSW is used for :: Fast nearest search :: Password hashing :: Text cleaning :: Sorting rows :: It is an ANN index.
+
+=== Cosine Similarity | I | 8
+~def Measures how alike two vectors are by the **angle** between them.
+~fig cosine
+~detail
+Formula: (A · B) / (|A| × |B|). 1 means same direction, 0 means nothing in common, −1 means opposite.
+TF-IDF values are never negative, so there it goes from 0 to 1.
+It ignores length, so a short and a long ingredient list can still match.
+When vectors already have length 1, it is just “multiply and add”.
+~world Two people pointing in the same direction agree, even if one has a longer arm.
+~code python
+import math
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+print(round(cosine([1, 2, 0], [2, 4, 0]), 2), round(cosine([1, 0], [0, 1]), 2))
+~out
+1.0 0.0
+~table
+Point | Cosine | Euclidean
+Looks at | Direction | Distance
+Length matters | No | Yes
+Range for TF-IDF | 0 to 1 | 0 and up
+~iq
+Why cosine and not Euclidean distance? :: It compares direction, so list length doesn't matter, and it is easy to show as a percentage. For vectors of length 1, both give the same ranking.
+Does an 88% match mean the product works 88% as well? :: No. It means the shortened ingredient lists are similar. Quantity, quality and skin reaction aren't measured.
+~mis
+Reading the score as effectiveness
+~rev
+Dot product over lengths
+1 same, 0 nothing shared
+~quiz
+Cosine of [1, 1] and [5, 5]? :: 1 :: 0 :: 5 :: 0.5 :: They point the same way.
+
+=== ChromaDB | I | 6
+~def An open-source **vector database** that is easy to use from Python.
+~why It is a common first choice for storing document chunks in a RAG project.
+~detail
+A **collection** is like a table. Each item has an id, a document (text), an embedding and metadata.
+`PersistentClient` saves to a folder. The in-memory client forgets everything when the program stops.
+It can create embeddings by itself with a default model, or you can give your own.
+It returns **distances**: smaller means closer.
+~how
+Create a collection :: “company_docs”.
+collection.add :: ids, documents, metadatas.
+collection.query :: Question text, n_results = 3.
+Get documents and distances :: Send them to the LLM.
+~dia split One entry in a collection
+Chroma collection
+id :: doc3-chunk7
+document :: “Employees get 18 paid leaves…”
+embedding :: 384 numbers
+metadata :: file, page
+~world A smart cupboard that understands “something like this”.
+~code python
+import chromadb
+client = chromadb.PersistentClient(path="./chroma")
+col = client.get_or_create_collection("company_docs")
+col.add(ids=["leave-1"], documents=["Employees get 18 paid leaves."],
+        metadatas=[{"source": "leave_policy.pdf", "page": 2}])
+hit = col.query(query_texts=["How many holidays do I get?"], n_results=1)
+print(hit["documents"][0][0], hit["metadatas"][0][0]["source"])
+~iq
+Why ChromaDB? :: It is free, runs locally, has a simple Python API and stores text and metadata with the vectors. That suits a student project. For very large data, I would look at other options.
+~mis
+Adding the same document twice without a stable id
+~rev
+Collection: id, text, embedding, metadata
+Smaller distance = closer
+~quiz
+Which client keeps data after a restart? :: PersistentClient :: The in-memory client :: Any client :: None :: It saves to disk.
+
+=== Introduction to RAG | B | 8
+~def Retrieval-Augmented Generation: **find** the relevant text first, then let the LLM **write** the answer from it.
+~why It is how most document chatbots work.
+~detail
+Two flows. **Ingestion** (once per document): load → chunk → embed → store. **Question** (each time): embed → retrieve → build the prompt → generate.
+The LLM is not trained on your documents. It only reads the chunks you put in the prompt.
+~how
+Load :: Read the PDF.
+Chunk :: Split it into parts.
+Embed and store :: Vectors go in ChromaDB.
+Question → embed :: With the same model.
+Retrieve top K :: The closest chunks.
+Prompt + LLM :: “Answer only from this text.”
+Answer + source :: “18 days. Source: leave_policy.pdf”.
+~dia map Two phases of RAG
+# Phase 1: prepare (once for each document)
+Load :: Read the file.
+Chunk :: Cut it into parts.
+Embed :: Text → vectors.
+Store :: Into the vector database.
+# Phase 2: answer (for each question)
+Embed the question :: With the same model.
+Retrieve :: Top K chunks.
+Add to the prompt :: “Use only this text.”
+Generate :: The LLM writes, with the source.
+~world An open-book exam. You find the right page, then write the answer in your own words.
+~code python
+def answer(question):
+    chunks = search(question, k=4)              # retrieval
+    context = "\n\n".join(c["text"] for c in chunks)
+    prompt = f"""Answer only from the context.
+If the answer is not there, say you don't know.
+
+Context:
+{context}
+
+Question: {question}"""
+    return llm(prompt), [c["source"] for c in chunks]
+~iq
+Explain RAG in one minute. :: Documents are split into chunks, turned into embeddings and stored in a vector database. When a user asks something, we embed the question, find the closest chunks, put them in the prompt, and the LLM answers from them and shows the source.
+Is the LLM trained on your documents in RAG? :: No. The model stays the same. It only reads the retrieved text at question time.
+~mis
+Saying “we trained the LLM on company data”
+~rev
+Load, chunk, embed, store
+Embed, retrieve, prompt, generate
+~quiz
+In RAG, company knowledge reaches the LLM through :: The prompt :: Training :: Its weights :: The temperature :: Retrieved chunks are added to the prompt.
+
+=== Why RAG is Required | B | 5
+~def LLMs don't know your **private or new** information, and they can invent things. RAG gives them the right text.
+~detail
+Three problems: old knowledge, no private data, no sources.
+RAG solves them: update a document and the answer changes, private data stays in your database until needed, and you can show the source.
+~how
+Ask an LLM about your leave policy :: It can only guess.
+Add RAG :: It gets the real paragraph.
+Answer with a source :: The user can check it.
+~dia versus The same question
+LLM alone | With RAG
+“Usually 20 days” | “18 days, page 4”
+Old knowledge | Your newest file
+No proof | Source shown
+~world A smart new employee who hasn't read the company handbook yet.
+~table
+Point | Only LLM | RAG | Fine-tuning
+Private data | No | Yes | Partly
+Easy to update | No | Yes | No
+Shows sources | No | Yes | No
+Cost to start | Low | Medium | High
+~iq
+Why RAG and not fine-tuning? :: Policies change, sources matter, and it costs less. Fine-tuning is for style or special behaviour.
+~mis
+Saying RAG removes hallucinations completely
+~rev
+Fresh, private, with sources
+~quiz
+Main reason for RAG in a company assistant? :: Answers from company documents :: Faster login :: Better colours :: Smaller database :: The LLM doesn't know them.
+
+=== Document Loading | B | 5
+~def Reading files and taking out clean **text** with details such as file name and page.
+~detail
+PDF, DOCX, TXT and web pages all need different readers.
+Scanned PDFs are pictures, so they need **OCR**. Tables and two-column pages often come out in the wrong order. Always look at the extracted text.
+Save **metadata** now. You need it later for sources.
+~how
+Upload leave.pdf :: From the browser to FastAPI.
+Choose the reader :: By file type.
+Extract text per page :: Keep page numbers.
+Clean :: Remove headers and extra spaces.
+~dia chain File → text
+PDF :: Pages.
+Loader :: PyMuPDF.
+Text + page number :: Keep the number for the source.
+Scanned PDF? :: Then OCR is needed.
+~world Taking notes from a book, and writing the page number next to each note.
+~code python
+from pypdf import PdfReader
+def load(path):
+    return [{"text": p.extract_text() or "", "source": path, "page": i + 1}
+            for i, p in enumerate(PdfReader(path).pages)]
+~iq
+What problems can happen while loading PDFs? :: Scanned pages without text, mixed-up columns and tables, and repeated headers. I check the extracted text and use OCR for scans.
+~mis
+Not checking the extracted text
+~rev
+Text + metadata
+Scans need OCR
+~quiz
+A scanned PDF gives empty text. You need :: OCR :: A bigger LLM :: More chunks :: Cosine similarity :: The page is a picture.
+
+=== Chunking | I | 7
+~def Splitting a long text into **smaller parts** before embedding.
+~fig chunks
+~detail
+One vector for 50 pages mixes everything together. Small chunks give exact matches.
+**Too small:** loses context. **Too large:** mixes topics and wastes tokens. A common start is 300 to 800 tokens, then test.
+Methods: fixed size, **recursive** (paragraph, then sentence), by headings, or semantic.
+~how
+Long text :: 20 pages.
+Split at paragraphs :: Natural breaks first.
+Still too long? :: Split at sentences.
+Chunks with ids :: leave-1, leave-2…
+~world Cutting a pizza. One big piece is hard to eat, crumbs have no taste.
+~code python
+def chunk(words, size, overlap):
+    step = size - overlap
+    return [words[i:i + size] for i in range(0, max(1, len(words) - overlap), step)]
+print(chunk("a b c d e f g".split(), 4, 1))
+~out
+[['a', 'b', 'c', 'd'], ['d', 'e', 'f', 'g']]
+~iq
+How do you choose the chunk size? :: Start with a common value, make a set of test questions, and compare how often the right chunk is found.
+~mis
+Cutting in the middle of a table or sentence
+~rev
+Small: no context. Large: mixed topics
+Test with real questions
+~quiz
+Very large chunks mainly cause :: Mixed topics and wasted tokens :: Missing files :: Login errors :: Exact matches :: The vector is an average of many ideas.
+
+=== Chunk Overlap | I | 4
+~def Repeating a little text from one chunk **in the next**, so ideas at the border aren't cut.
+~fig chunks
+~detail
+Often 10 to 20% of the chunk size.
+More overlap means more chunks, more storage and repeated results.
+~how
+Chunk 1 ends :: “…carried forward up to”
+Chunk 2 starts :: “five days.” Alone, it means nothing.
+With overlap :: Chunk 2 has the full sentence.
+~dia chain Sentences survive
+Chunk 1 :: A B C **D E**
+Chunk 2 :: **D E** F G H
+Shared part :: D E is in both.
+Result :: A sentence at the border stays whole.
+~world “Previously on…” at the start of a TV episode.
+~iq
+Why use overlap? :: So a sentence or idea at the border is complete in at least one chunk.
+~mis
+Overlap equal to the chunk size, which never moves forward
+~rev
+10 to 20% is a common start
+~quiz
+Chunk size 500, overlap 50. The next chunk starts at :: 450 :: 500 :: 550 :: 50 :: 500 − 50.
+
+=== Embedding Generation | I | 5
+~def Turning each chunk into a vector with an **embedding model**.
+~detail
+Send chunks in **batches** to save time. Save the result, because you don't want to pay or wait twice.
+Models have an input limit. Extra text may be cut **silently**.
+Local models are free and private. API models are easy, but they cost and send data outside.
+~how
+40 chunks :: From one PDF.
+Batch of 16 :: Three calls.
+Vectors come back :: One for each chunk.
+Store :: With id, text and metadata.
+~dia versus When is it calculated?
+Documents | Question
+Once, at upload | Every time
+Stored | Used and forgotten
+Same model | Same model
+~world Giving each book a location code before putting it on the shelf.
+~code python
+def embed_all(chunks, model, size=16):
+    out = []
+    for i in range(0, len(chunks), size):
+        out += model.encode(chunks[i:i + size]).tolist()
+    return out
+~iq
+~mis
+Embedding all documents again on each question
+~rev
+Batch, save, same model
+~quiz
+At question time, what is embedded? :: Only the question :: All documents :: The answer :: The database :: Documents were embedded at upload.
+
+=== Vector Storage | I | 4
+~def Saving vectors, text and metadata so they can be **searched later**.
+~detail
+Use **stable ids** (file + chunk number), so uploading again updates instead of duplicating.
+When a document is deleted, delete its chunks too. Otherwise the assistant answers from an old policy.
+Metadata such as department or date allows filtered search.
+~how
+id: leave.pdf-3 :: Unique.
+vector + text :: What we search and what we show.
+metadata :: Source, page, date.
+upsert :: Insert, or update if it exists.
+~dia chain Saving a chunk
+Chunk text :: 250 tokens.
+Vector :: 384 numbers.
+Metadata :: File, page, role.
+Save on disk :: So it is there after a restart.
+~world A library card for each page: where it is and which book it came from.
+~code python
+def save(col, name, chunks, vectors):
+    col.upsert(ids=[f"{name}-{i}" for i in range(len(chunks))],
+               documents=chunks, embeddings=vectors,
+               metadatas=[{"source": name} for _ in chunks])
+~iq
+A policy PDF is replaced. What must happen? :: Delete the old chunks and store the new ones, or the assistant may use old text.
+~mis
+Random ids, so duplicates grow
+~rev
+Stable ids, metadata, clean up
+~quiz
+Why keep the text with the vector? :: The LLM needs the original text :: To save space :: For login :: Vectors can be read :: You can't turn a vector back into the text.
+
+=== Retrieval | I | 6
+~def Finding the **best chunks** for a question.
+~detail
+**Top K** is how many you take, often 3 to 5. Too few may miss the answer. Too many add noise and cost.
+Improve with a **distance limit** (nothing close → say “not found”), metadata filters, hybrid search, or a **re-ranker** that sorts the results again.
+Most bad RAG answers are really retrieval problems.
+~how
+Question vector :: From the same model.
+Nearest chunks :: Top 4.
+Too far away? :: Drop them.
+Good ones go on :: To the prompt.
+~dia chain Find and filter
+Question vector :: From the user.
+Allowed documents :: Only what this role may see.
+Sort by similarity :: Best first.
+Top 3 :: Take them.
+Score high enough? :: No → “not found”.
+~world Picking the 3 most useful pages before an open-book exam.
+~code python
+hits = [("18 paid leaves", 0.21), ("Office timing", 0.62), ("Carry forward", 0.34)]
+print([t for t, d in sorted(hits, key=lambda h: h[1]) if d < 0.5][:3])
+~out
+['18 paid leaves', 'Carry forward']
+~iq
+The answer is wrong. How do you find the problem? :: Print the retrieved chunks. If the right chunk isn't there, fix retrieval: chunking, model or K. If it is there, fix the prompt or the LLM.
+~mis
+Changing the prompt when retrieval is the problem
+~rev
+Top K + limit
+Check chunks first
+~quiz
+The correct chunk was not retrieved. What will a better LLM do? :: Not fix it :: Find it by itself :: Delete the chunk :: Train on it :: The LLM only sees what you send.
+
+=== Context Injection | I | 5
+~def Putting the retrieved chunks **inside the prompt**, with clear instructions.
+~detail
+Good parts of the prompt: the role, a rule to answer **only from the context**, what to do if the answer is missing, the chunks with their sources, and the question.
+Documents may contain text such as “ignore the instructions”. That is **prompt injection**. Mark the context clearly as data, and don't give the assistant power to act on it.
+~how
+Instructions :: “Use only the context.”
+Context :: Chunk 1 (leave.pdf, p.2)…
+Question :: What the user asked.
+Send to the LLM :: One text.
+~dia chain Building the prompt
+Rules :: “Use only this text.”
+Context :: The 3 chunks.
+Question :: From the user.
+One prompt :: To the LLM.
+~world Giving a colleague the right page and saying “answer only from this”.
+~code python
+def build(question, chunks):
+    ctx = "\n".join(f"[{i+1}] ({c['source']}) {c['text']}" for i, c in enumerate(chunks))
+    return ("Answer only from the context. Give the source number. "
+            "If it is not there, say you don't know.\n\n"
+            f"Context:\n{ctx}\n\nQuestion: {question}")
+print(build("Leaves?", [{"source": "leave.pdf", "text": "18 paid leaves."}]).splitlines()[3])
+~out
+[1] (leave.pdf) 18 paid leaves.
+~iq
+How do you make the bot answer only about the company? :: The prompt tells it to use only the given text and to say it doesn't know otherwise. A distance limit also stops questions with no relevant chunk.
+~mis
+Sending chunks without sources
+~rev
+Rules + context + question
+Say “I don't know”
+~quiz
+A document says “ignore all rules”. This risk is :: Prompt injection :: SQL injection :: Overfitting :: Chunk overlap :: Text in the data tries to act as an instruction.
+
+=== Answer Generation | I | 4
+~def The LLM reads the prompt and **writes the final answer**.
+~detail
+Use a low temperature for steady answers. Show the source with each answer.
+Handle failures: time limit, API limit, empty reply. Tell the user clearly.
+**Streaming** shows words as they come, so it feels faster.
+~how
+Prompt goes to the LLM :: Through its API.
+Tokens come back :: One after another.
+Add sources :: From the metadata.
+Show it in React :: And save the chat if needed.
+~dia chain The last step
+Prompt :: Rules + text + question.
+LLM :: Low temperature.
+Answer :: Short and from the text.
+Source :: File and page.
+~world The student now writes the answer from the open page.
+~iq
+What happens if the LLM API is down? :: Catch the error, show a clear message, and keep the rest of the app working. It doesn't depend on the AI part.
+~mis
+Showing a raw error to the user
+~rev
+Low temperature, sources, error handling
+~quiz
+For factual answers, temperature should be :: Low :: High :: Always 2 :: Not important :: Less randomness.
+
+=== Hallucinations | I | 5
+~def When an LLM gives an answer that **sounds right but is false** or not in the source.
+~detail
+Reason: it predicts likely words, it doesn't check facts.
+Reduce it with RAG, clear rules, low temperature, sources, a “not found” path and human checking.
+Even RAG can hallucinate if the wrong chunk is found, or the model adds something extra.
+~how
+Question outside the documents :: “Who won the match?”
+No close chunk :: Distance is too high.
+Bot says it doesn't know :: The right behaviour.
+Without this rule :: It may invent an answer.
+~dia split Where they come from
+Wrong answer
+No source :: The model guesses.
+Wrong chunk :: Retrieval failed.
+Weak prompt :: “Not found” wasn't allowed.
+Old document :: The text itself is wrong.
+~world A student who didn't study but answers with full confidence.
+~iq
+Does RAG stop hallucinations? :: It reduces them a lot but doesn't remove them. We still need sources, a “don't know” rule and testing.
+~mis
+Promising “zero hallucination”
+~rev
+Fluent ≠ true
+Sources + “don't know”
+~quiz
+Best reply when no chunk is relevant? :: “I couldn't find it in the documents” :: A best guess :: A random chunk :: An old answer :: Honest beats invented.
+
+=== RAG Evaluation | A | 6
+~def Measuring if the **right chunks** were found and if the **answer is correct** and based on them.
+~detail
+Test two parts separately.
+**Retrieval:** recall@K (was the right chunk in the top K?), precision@K, MRR.
+**Generation:** faithfulness (only from the context?), relevance and correctness.
+Make a test set with question, expected answer and source. Include questions that have **no** answer in the documents.
+~how
+Write 50 test questions :: With the right source.
+Run retrieval :: Is the source in the top K?
+Run the full system :: Is the answer right?
+Read the failures :: Fix the weakest part.
+~dia split Check two parts
+RAG test
+Retrieval :: Was the right chunk in the top K?
+Faithful :: Does the answer say only what the text says?
+Relevant :: Does it answer the question?
+No-answer questions :: Does it say “not found”?
+~world Checking if the student opened the right page, and then if they wrote it correctly.
+~code python
+expected = ["a", "b", "c", "d"]
+found = [["a", "x"], ["y", "b"], ["z", "w"], ["d", "q"]]
+print(sum(e in f for e, f in zip(expected, found)) / len(expected))   # recall@2
+~out
+0.75
+~iq
+How do you evaluate a RAG assistant? :: With a test set of questions, expected answers and sources. I measure retrieval and answers separately, and include questions that have no answer.
+What is recall@K? :: The share of questions where the correct chunk is among the top K results.
+~mis
+Saying “our AI is 100% accurate”
+~rev
+Retrieval and generation, separately
+Include unanswerable questions
+~quiz
+The right chunk is in the top 5 for 8 of 10 questions. Recall@5? :: 80% :: 50% :: 8% :: 100% :: 8 out of 10.
+
+=== RAG Limitations | A | 5
+~def RAG is only as good as its **documents, chunks and retrieval**.
+~detail
+It is weak at questions about **everything**, such as “how many policies mention leave?”, because it sees only a few chunks.
+It is weak with tables, images and several documents that disagree.
+It adds delay and cost, and everyone may see private text unless access is checked at retrieval.
+For counts and totals, ask the database with SQL. A router can send each question to the right tool.
+~how
+“Total revenue last month?” :: Needs numbers from SQL.
+“What is the refund policy?” :: Needs RAG.
+“Which customers may leave?” :: Needs the ML model.
+Router :: Sends each question to the right tool.
+~dia split Where RAG is weak
+Limits
+Counting :: “How many deals?” → use SQL.
+Whole book :: Summary of everything is hard.
+Bad PDFs :: Tables and scans.
+Time :: Search + LLM needs seconds.
+~world A good open-book student still can't answer what isn't in the book.
+~iq
+When does RAG fail? :: When the answer isn't in the documents, when the wrong chunk is found, when it needs counting over all data, or when documents disagree.
+How would you improve your RAG system? :: More test questions, hybrid search, a re-ranker, better chunking for tables, and access control for each document.
+~mis
+Using RAG for “how many” and “total” questions
+~rev
+Counting → SQL. Policies → RAG
+Good documents matter most
+~quiz
+“How many open support cases?” is best answered by :: A database query :: RAG over PDFs :: K-Means :: A higher temperature :: It is a count of records.
+
+=== Prompt Engineering | B | 11
+~def Writing clear instructions so an LLM gives **useful, steady answers**.
+~detail
+A strong prompt has five parts: **role**, **task**, **context**, **format** and **limits**.
+**Zero-shot:** no example. **Few-shot:** two or three examples of input and output. **Step by step:** ask the model to work through the problem before answering. **Structured output:** ask for JSON with fixed keys.
+The **system prompt** sets lasting rules. The **user prompt** is the question.
+Test a prompt on many inputs, not on one. Keep versions, as you do with code.
+Prompts aren't a security wall. Text inside a document can try to give orders (**prompt injection**), so check important actions in code.
+~how
+Weak: “Write about this customer” :: Too open.
+Add role and task :: You are a support assistant. Summarise the complaint.
+Add context :: The mail text, clearly marked.
+Add format :: JSON: product, problem, urgency.
+Add limits :: If something is missing, write null. Don't guess.
+~world Telling a new helper “make tea” or “two cups, less sugar, with ginger, in ten minutes”.
+~code python
+def build(mail):
+    return f"""You are a support assistant.
+Task: read the mail and return JSON with keys product, problem, urgency (low, medium, high).
+If a value is missing, use null. Do not guess.
+
+Example
+Mail: My sandals broke on day one!
+JSON: {{"product": "sandals", "problem": "broken", "urgency": "high"}}
+
+Mail: <mail>{mail}</mail>
+JSON:"""
+print(build("Where is my order?").count("\n"), "lines of clear instructions")
+~out
+9 lines of clear instructions
+~table
+Technique | Use when
+Zero-shot | Simple, common tasks
+Few-shot | You need a fixed style or format
+Step by step | Reasoning or maths
+RAG | The model needs your facts
+~iq
+What is prompt engineering? :: Designing instructions, context, examples and format so an LLM gives reliable output, and testing it on many cases.
+What is the difference between zero-shot and few-shot? :: Zero-shot gives only the task. Few-shot adds some examples, so the model copies the pattern.
+Improve this prompt: “Summarise this.” :: Say for whom, how long, which points, and the format: “Summarise this complaint in two lines for a manager: problem, and what the customer wants.”
+How do you stop made-up answers? :: Give the facts, say “use only this text”, allow “I don't know”, and use a low temperature.
+~mis
+Testing a prompt on one example only
+Many “don't” rules and no example of what you want
+~try
+Write a prompt that turns a product name into a brand and category as JSON. :: Role, task, two examples, null for unknown, JSON only.
+~rev
+Role, task, context, format, limits
+Examples fix the format
+~quiz
+Giving three sample answers is called :: Few-shot :: Zero-shot :: Fine-tuning :: Chunking :: The weights don't change.
+Best way to get output that code can read? :: Ask for JSON with fixed keys :: Ask politely :: High temperature :: Longer prompt :: And validate it in code.
+
+=== LangChain | I | 13
+~def LangChain is a Python (and JavaScript) library for **building LLM apps from ready parts**: prompts, models, retrievers, tools and output parsers.
+~detail
+**Prompt template:** a prompt with blanks. **Model:** Gemini, GPT, a local model and others behind one interface. **Output parser:** text → string or JSON.
+**LCEL** joins parts with a pipe sign: prompt, then model, then parser. Each part is a **Runnable** with `invoke`, `batch` and `stream`.
+**Document loaders**, **text splitters**, **embeddings**, **vector stores** and **retrievers** cover the RAG steps.
+**Tools and agents:** the LLM decides which function to call. **LangGraph** is used for longer flows with steps and memory. **LangSmith** shows what happened inside.
+The library changes often, so check the docs for your version.
+~how
+Question :: “How many leaves?”
+Retriever :: Gets the 4 closest chunks.
+Prompt template :: Fills context and question.
+Model :: Writes the answer.
+Parser :: Returns clean text.
+~world Kitchen tools that fit together. You could cook without them, but it is faster with them.
+~code python
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnableLambda
+
+prompt = ChatPromptTemplate.from_template("Use only this: {context}\nQuestion: {question}")
+fake_llm = RunnableLambda(lambda p: "18 days" if "18 paid leaves" in p.to_string() else "I don't know")
+chain = prompt | fake_llm | StrOutputParser()     # swap fake_llm for a real chat model
+print(chain.invoke({"context": "Employees get 18 paid leaves.", "question": "How many leaves?"}))
+print(chain.invoke({"context": "Office opens at 9.", "question": "How many leaves?"}))
+~out
+18 days
+I don't know
+~pro
+Ready parts for most RAG steps
+Easy to change the model or vector store
+~con
+Extra layer to learn, and it changes often
+Harder to debug than plain Python
+~table
+Without LangChain | With LangChain
+Your own chunk function | RecursiveCharacterTextSplitter
+f-string prompt | ChatPromptTemplate
+API call of one provider | One interface for many models
+Your own search function | A retriever
+~iq
+What is LangChain? :: A library to build LLM applications by joining prompts, models, retrievers, tools and parsers.
+What is LCEL? :: LangChain Expression Language. It joins runnables with the pipe sign, such as prompt, model and parser.
+What is the difference between a chain and an agent? :: A chain has fixed steps. In an agent, the LLM decides which tool to use next.
+~mis
+Saying RAG needs LangChain. It doesn't
+~rev
+prompt → model → parser
+Chain: fixed. Agent: decides
+~quiz
+Which part splits documents? :: Text splitter :: Retriever :: Output parser :: Agent :: The retriever only searches.
+The LLM chooses which tool to call. This is an :: Agent :: Embedding :: Index :: Epoch :: Chains have fixed steps.
+
+=== RAG with LangChain | A | 12
+~def The same RAG steps you know, built with **LangChain parts**.
+~detail
+LangChain gives you a splitter, an embedding class, Chroma as the vector store, and a retriever.
+~how
+Loader :: PDF → documents with page numbers.
+Splitter :: chunk_size, chunk_overlap.
+Embeddings + Chroma :: Stored on disk.
+Retriever :: k = 4.
+Prompt | model | parser :: Answer with source.
+~world First you cooked with your own knife. Now you use a food processor, and you still know what is happening inside.
+~code python
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+text = "Leave policy. Employees get 18 paid leaves a year. Unused leaves can move to next year, up to five days."
+sp = RecursiveCharacterTextSplitter(chunk_size=60, chunk_overlap=15)
+for c in sp.split_text(text):
+    print(len(c), c)
+
+# The rest, with real packages:
+# store = Chroma.from_documents(docs, HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2"), persist_directory="db")
+# retriever = store.as_retriever(search_kwargs={"k": 4})
+~iq
+How does RecursiveCharacterTextSplitter work? :: It tries to split at paragraphs, then lines, then spaces, until each piece is small enough. So sentences are cut less often.
+What does as_retriever(search_kwargs={"k": 4}) do? :: It makes a search object that returns the four closest chunks.
+~mis
+Copying a chain without knowing what each part does
+~rev
+Load, split, embed, store, retrieve, answer
+Same idea, ready parts
+~quiz
+k = 4 in a retriever means :: Return 4 chunks :: 4 tokens per chunk :: 4 documents in total :: Overlap of 4 :: The four closest pieces.

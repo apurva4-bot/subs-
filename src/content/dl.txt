@@ -1,0 +1,361 @@
+=== ANN from Scratch | B | 11 | Foundations
+~def An Artificial Neural Network (**ANN**) is made of layers of neurons. Each one does: inputs × weights + bias, then an activation.
+~detail
+**Input layer:** one node for each feature. **Hidden layers:** find patterns. **Output layer:** the answer.
+A **dense** (fully connected) layer links every input with every neuron. Its parameters = inputs × neurons + neurons (biases).
+Example: 4 features → 8 neurons → 1 output. (4 × 8 + 8) + (8 × 1 + 1) = 49 parameters.
+Other names: MLP (multi-layer perceptron), feed-forward network.
+~fig nn
+~how
+Features go in :: 4 numbers for one customer.
+Hidden layer :: Weighted sums, then ReLU.
+Output layer :: One number, then sigmoid.
+Compare with the truth :: Loss.
+Adjust the weights :: Backpropagation + optimizer.
+~dia chain One neuron
+Inputs :: 2 and 3
+× weights :: 0.5 and 1 → 1 and 3
++ bias :: 1 + 3 − 1 = 3
+ReLU :: 3 stays 3
+Output :: To the next layer.
+~world A panel of judges. Each gives more importance to different things, and the last judge combines their marks.
+~code python
+import numpy as np
+x = np.array([1.0, 2.0])
+W1, b1 = np.array([[0.5, -1.0], [1.0, 1.0]]), np.array([0.0, -1.0])
+W2, b2 = np.array([2.0, 1.0]), -1.0
+hidden = np.maximum(0, W1 @ x + b1)             # ReLU
+out = 1 / (1 + np.exp(-(W2 @ hidden + b2)))      # sigmoid
+print(hidden, round(out, 3))
+print((4 * 8 + 8) + (8 * 1 + 1))                 # parameter count
+~out
+[0. 2.] 0.731
+49
+~pro
+Learns curves and complex patterns
+Works with many kinds of data
+~con
+Needs more data and tuning than simple models
+Hard to explain
+~iq
+What is an ANN? :: Layers of neurons. Each neuron takes a weighted sum, adds a bias and applies an activation. The weights are learned from data.
+How many parameters are in a dense layer with 10 inputs and 5 neurons? :: 10 × 5 weights + 5 biases = 55.
+What is the difference between an ANN, a CNN and an RNN? :: An ANN uses dense layers for tables. A CNN uses sliding filters for images. An RNN keeps a memory for sequences.
+~mis
+Forgetting biases when counting parameters
+Scaling nothing. Neural networks need scaled inputs
+~try
+Count the parameters of 3 → 6 → 2. :: (3×6 + 6) + (6×2 + 2) = 24 + 14 = 38.
+~rev
+w·x + b → activation
+Dense parameters = in × out + out
+~quiz
+Dense layer: 20 inputs, 10 neurons. Parameters? :: 210 :: 200 :: 30 :: 220 :: 20 × 10 + 10.
+ANN suits which data best? :: Tables with numbers :: Raw photos :: Long text :: Audio waves :: Images and sequences have better designs.
+
+=== Loss Functions and Optimizers | I | 10 | Foundations
+~def The **loss** says how wrong the model is. The **optimizer** decides how to change the weights to lower it.
+~detail
+Number to predict: **MSE** or **MAE**. Two classes: **binary cross-entropy** with sigmoid. Many classes: **categorical cross-entropy** with softmax.
+In Keras, use `sparse_categorical_crossentropy` when labels are numbers like 0, 1, 2, and `categorical_crossentropy` when they are one-hot.
+**SGD:** simple steps. **Momentum:** remembers direction. **RMSprop:** adapts the step for each weight. **Adam:** momentum + RMSprop, a good default.
+~how
+Prediction 0.9, truth 1 :: Loss = −ln(0.9) = 0.105.
+Prediction 0.1, truth 1 :: Loss = −ln(0.1) = 2.303.
+Big mistake, big loss :: The weights change more.
+~dia split Choose the loss
+What is the output?
+A number :: MSE or MAE
+Yes or no :: Binary cross-entropy
+One of many :: Categorical cross-entropy
+~world Loss is the distance shown on the map. The optimizer is the way you drive.
+~code python
+import math
+bce = lambda y, p: -(y * math.log(p) + (1 - y) * math.log(1 - p))
+print(round(bce(1, 0.9), 3), round(bce(1, 0.1), 3))
+~out
+0.105 2.303
+~table
+Problem | Last activation | Loss
+Number | None | MSE
+Yes or no | Sigmoid | Binary cross-entropy
+One of many | Softmax | Categorical cross-entropy
+Several labels | Sigmoid for each | Binary cross-entropy
+~iq
+Why cross-entropy and not MSE for classification? :: It punishes confident wrong answers strongly and gives better gradients with sigmoid and softmax.
+Why is Adam popular? :: It adapts the step size for each weight and uses momentum, so it works well with little tuning.
+~mis
+Using softmax with one output neuron. It always gives 1
+~rev
+Number: MSE. Classes: cross-entropy
+Adam is a good start
+~quiz
+10 digit classes with labels 0 to 9 in Keras. Loss? :: sparse_categorical_crossentropy :: binary_crossentropy :: mse :: mae :: Labels are integers, not one-hot.
+
+=== Overfitting Control in Deep Learning | I | 9 | Foundations
+~def Tricks that stop a network from **memorising** the training data.
+~detail
+**Dropout:** switches off random neurons while training. It is off during prediction.
+**Early stopping:** stop when validation loss stops improving.
+**L2 / weight decay:** keeps weights small. **Data augmentation:** flips, turns and crops images to make more examples.
+**Batch normalisation:** keeps layer values in a steady range. Mainly it makes training faster and more stable.
+~how
+Training loss falls, validation loss falls :: Good, continue.
+Training falls, validation rises :: Overfitting starts here.
+Early stopping :: Go back to the best weights.
+~dia split Five tools
+Overfitting
+More data :: Or augmentation.
+Dropout :: Random neurons off.
+Weight decay :: Small weights.
+Early stopping :: Stop in time.
+Smaller network :: Fewer weights.
+~world In a group project, if a different member is absent each day, everyone learns the work.
+~code python
+val = [0.60, 0.48, 0.41, 0.43, 0.45, 0.47]
+best, wait, patience = float("inf"), 0, 2
+for epoch, v in enumerate(val, 1):
+    if v < best: best, best_epoch, wait = v, epoch, 0
+    else: wait += 1
+    if wait == patience: print("stop at", epoch, "use weights of", best_epoch); break
+~out
+stop at 5 use weights of 3
+~iq
+Is dropout used during prediction? :: No, only in training. All neurons work at prediction time.
+How do you see overfitting in a loss curve? :: Training loss keeps falling while validation loss starts rising.
+~mis
+Forgetting model.eval() in PyTorch, so dropout stays on
+~rev
+Dropout, early stopping, L2, augmentation
+Watch the validation loss
+~quiz
+Which creates more training images? :: Data augmentation :: Dropout :: Batch normalisation :: Early stopping :: Flips and crops of the same picture.
+
+=== TensorFlow and Keras | I | 13 | Frameworks
+~def **TensorFlow** is Google's deep learning library. **Keras** is its simple high-level API for building models quickly.
+~detail
+A **tensor** is an array with any number of dimensions. A number is 0-D, a list is 1-D, a table is 2-D, a colour image is 3-D.
+Three steps in Keras: **build** (layers), **compile** (loss, optimizer, metrics), **fit** (train).
+`Sequential` is for a simple stack. The **Functional API** is for models with branches.
+Save with `model.save("m.keras")`. **TensorBoard** shows training curves. **TensorFlow Lite** (now called LiteRT) runs models on phones.
+~how
+Build :: Input, Dense 8 relu, Dense 1 sigmoid.
+compile :: adam, binary_crossentropy, accuracy.
+fit :: 50 epochs, batch of 16, 20% validation.
+evaluate :: On test data.
+predict :: New customers.
+~dia chain Five lines of Keras
+Sequential :: Put layers in order.
+compile :: Loss, optimizer, metric.
+fit :: Train.
+evaluate :: Test.
+predict :: Use it.
+~world Keras is an automatic car. TensorFlow underneath is the engine.
+~code python
+import os; os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"; os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+import numpy as np, tensorflow as tf
+tf.keras.utils.set_random_seed(1)
+X = np.random.rand(400, 2).astype("float32")
+y = (X.sum(axis=1) > 1).astype("float32")          # rule to learn
+model = tf.keras.Sequential([
+    tf.keras.Input((2,)),
+    tf.keras.layers.Dense(8, activation="relu"),
+    tf.keras.layers.Dense(1, activation="sigmoid"),
+])
+model.compile(optimizer=tf.keras.optimizers.Adam(0.02), loss="binary_crossentropy", metrics=["accuracy"])
+model.fit(X, y, epochs=40, batch_size=32, verbose=0)
+print(model.count_params(), model.evaluate(X, y, verbose=0)[1] > 0.95)
+~out
+33 True
+~table
+Word | Meaning
+Epoch | All data once
+Batch size | Samples per weight update
+Metrics | What you watch, such as accuracy
+Callbacks | Extra actions, such as EarlyStopping
+~iq
+What is the difference between TensorFlow and Keras? :: TensorFlow is the full library. Keras is the high-level API that makes building and training models short.
+What is a tensor? :: A multi-dimensional array, like a NumPy array, that can also run on a GPU and track gradients.
+What do compile and fit do? :: compile sets the loss, optimizer and metrics. fit trains the model for some epochs.
+~mis
+Saying Keras and TensorFlow are competitors
+~try
+Train a digit classifier on MNIST in Colab. :: `tf.keras.datasets.mnist.load_data()`, divide by 255, Flatten → Dense 128 relu → Dense 10 softmax.
+~rev
+Build, compile, fit, evaluate
+Tensor = array + GPU + gradients
+~quiz
+1,000 samples, batch size 50, 3 epochs. Weight updates? :: 60 :: 20 :: 150 :: 3 :: 20 per epoch × 3.
+Which step sets the loss? :: compile :: fit :: predict :: Input :: compile takes loss, optimizer, metrics.
+
+=== PyTorch | I | 13 | Frameworks
+~def **PyTorch** is a deep learning library started by Meta. It feels like normal Python, and is very popular in research.
+~detail
+You write the training loop yourself, so you see each step.
+**autograd** calculates gradients automatically when a tensor has `requires_grad=True`.
+Five lines you must know: `zero_grad()`, forward, loss, `backward()`, `step()`.
+PyTorch **adds** gradients, so you must clear them each time.
+`model.train()` before training and `model.eval()` with `torch.no_grad()` before testing.
+~how
+optimizer.zero_grad() :: Clear old gradients.
+pred = model(X) :: Forward pass.
+loss = loss_fn(pred, y) :: How wrong?
+loss.backward() :: Calculate gradients.
+optimizer.step() :: Change the weights.
+~dia loop The training loop
+zero_grad :: Clear old gradients.
+model(x) :: Forward.
+loss :: How wrong?
+backward :: Gradients for all weights.
+step :: Change the weights.
+~world Keras is an automatic car. PyTorch is manual: more control, and you must use the clutch.
+~code python
+import torch
+from torch import nn
+torch.manual_seed(1)
+X = torch.rand(400, 2); y = (X.sum(1, keepdim=True) > 1).float()
+model = nn.Sequential(nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 1))
+opt = torch.optim.Adam(model.parameters(), lr=0.02)
+loss_fn = nn.BCEWithLogitsLoss()                 # sigmoid is inside
+for _ in range(300):
+    opt.zero_grad()
+    loss = loss_fn(model(X), y)
+    loss.backward()
+    opt.step()
+model.eval()
+with torch.no_grad():
+    acc = ((model(X) > 0) == y.bool()).float().mean().item()
+print(sum(p.numel() for p in model.parameters()), acc > 0.95)
+w = torch.tensor(3.0, requires_grad=True); (w ** 2).backward(); print(w.grad)
+~out
+33 True
+tensor(6.)
+~table
+Point | TensorFlow / Keras | PyTorch
+Training | model.fit() | You write the loop
+Style | High-level first | Pythonic, easy to debug
+Strong in | Phones, production tools | Research, new models
+~iq
+What is the difference between TensorFlow and PyTorch? :: Keras gives a ready fit() method. In PyTorch I write the loop, so it is flexible and easy to debug. Both use tensors, GPUs and automatic gradients.
+Why do we call zero_grad()? :: PyTorch adds new gradients to the old ones. Without clearing, the updates would be wrong.
+What does loss.backward() do? :: It calculates the gradient of the loss for every weight, using the chain rule. optimizer.step() then changes the weights.
+What is the difference between model.train() and model.eval()? :: They switch layers such as dropout and batch norm between training and testing behaviour.
+~mis
+Forgetting zero_grad
+Adding a sigmoid before BCEWithLogitsLoss
+~try
+Say the five training lines without looking. :: zero_grad, forward, loss, backward, step.
+~rev
+zero, forward, loss, backward, step
+eval() + no_grad() for testing
+~quiz
+Which line changes the weights? :: optimizer.step() :: loss.backward() :: zero_grad() :: model.eval() :: backward only calculates gradients.
+If you skip zero_grad(), gradients :: Add up :: Become zero :: Are deleted :: Turn negative :: PyTorch accumulates them.
+
+=== CNN in Practice | I | 11 | Networks
+~def Building an image classifier: **convolution → pooling → dense**.
+~detail
+**Conv2D(16, 3)** means 16 filters of size 3×3. Parameters = (3 × 3 × input channels + 1) × filters.
+**Padding "same"** keeps the size. **Stride 2** moves two pixels and halves the size.
+**Max pooling 2×2** halves width and height and has no parameters.
+Famous networks: LeNet, AlexNet, VGG, **ResNet** (skip connections, so very deep networks can train), MobileNet (small, for phones).
+~how
+28×28×1 image :: Grey digit.
+Conv 3×3, 16 filters :: 26×26×16. 160 parameters.
+MaxPool 2×2 :: 13×13×16.
+Flatten :: 2,704 numbers.
+Dense 10 softmax :: One score for each digit.
+~fig conv
+~world First you notice edges, then an ear, then you say “cat”.
+~code python
+out = lambda n, f, p=0, s=1: (n - f + 2 * p) // s + 1
+n = out(28, 3); n2 = n // 2
+print(n, n2, n2 * n2 * 16, (3 * 3 * 1 + 1) * 16)
+~out
+26 13 2704 160
+~iq
+How do you calculate Conv2D parameters? :: (filter height × width × input channels + 1 bias) × number of filters. For 16 filters of 3×3 on a grey image, that is 160.
+What problem does ResNet solve? :: Very deep networks were hard to train because gradients vanished. Skip connections let the signal pass around layers.
+~mis
+Giving pooling layers parameters. They have none
+~try
+Conv 5×5, 32 filters on a colour image. Parameters? :: (5×5×3 + 1) × 32 = 2,432.
+~rev
+(f × f × channels + 1) × filters
+Pooling halves, has no weights
+~quiz
+Input 32×32, filter 3×3, padding 1, stride 1. Output? :: 32×32 :: 30×30 :: 16×16 :: 34×34 :: (32 − 3 + 2)/1 + 1.
+
+=== RNN, LSTM and GRU in Practice | A | 9 | Networks
+~def Networks for **ordered data**: sentences, sensor values, sales by day.
+~detail
+Input shape is always **(samples, time steps, features)**. This is the most common error.
+**Many-to-one:** sentiment. **One-to-many:** image caption. **Many-to-many:** translation.
+**LSTM** has a cell state and three gates: forget, input, output. **GRU** has two gates and fewer weights.
+**Bidirectional** reads both ways, useful when the full sentence is available.
+For language, transformers are now the usual choice. LSTMs are still used for small time-series problems.
+~how
+Sales of 5 days :: One sample with 5 steps.
+Reads day by day :: Memory is updated.
+Last memory :: Dense layer.
+Prediction :: Day 6.
+~dia split The gates of an LSTM
+LSTM cell
+Forget gate :: What can go?
+Input gate :: What is new and important?
+Cell state :: The long memory.
+Output gate :: What do I show now?
+~world Reading a story and keeping the important things in mind.
+~code python
+sales = [10, 12, 13, 15, 16, 18]
+w = 3
+X = [sales[i:i + w] for i in range(len(sales) - w)]
+y = [sales[i + w] for i in range(len(sales) - w)]
+print(X, y)
+~out
+[[10, 12, 13], [12, 13, 15], [13, 15, 16]] [15, 16, 18]
+~iq
+What does each LSTM gate do? :: Forget decides what to throw away, input decides what to add, and output decides what to show now.
+LSTM or GRU? :: GRU has fewer weights and trains faster. LSTM can be better on longer sequences. I would test both.
+~mis
+Shuffling time-series data before splitting
+~rev
+(samples, steps, features)
+Forget, input, output gates
+~quiz
+100 stories, 50 words each, 32 numbers per word. Input shape? :: (100, 50, 32) :: (50, 100, 32) :: (32, 50, 100) :: (100, 32) :: Samples, time steps, features.
+
+=== Transfer Learning | I | 8 | Networks
+~def Taking a model already **trained on huge data** and adapting it to your small task.
+~detail
+**Feature extraction:** freeze the old layers and train only a new last layer.
+**Fine-tuning:** then unfreeze a few top layers and train with a very small learning rate.
+It needs less data and time. Works when the new task is similar to the old one.
+Embedding models used in RAG are the same idea: someone else trained them, you use them.
+~how
+Load MobileNet without its last layer :: Trained on ImageNet.
+Freeze it :: trainable = False.
+Add your own Dense layer :: 3 types of shoes.
+Train the new layer :: A few minutes.
+Fine-tune the top layers :: Small learning rate.
+~dia chain Reuse
+Trained base :: Millions of photos.
+Freeze :: Don't change it.
+New head :: Your 3 classes.
+Train the head :: Quick.
+Fine-tune :: A few upper layers, small steps.
+~world A good cook learns a new cuisine quickly, because she already knows how to cut and fry.
+~code python
+total, new_layer = 2_257_984, 1280 * 3 + 3      # MobileNetV2 body, new head for 3 classes
+print(new_layer, f"{new_layer / (total + new_layer):.2%} of weights to train")
+~out
+3843 0.17% of weights to train
+~iq
+What is transfer learning? :: Using a model trained on a big task as the start for a new small task. I freeze most layers and train a new last layer.
+What is the difference between feature extraction and fine-tuning? :: In feature extraction the old layers stay frozen. In fine-tuning some of them are trained again, with a small learning rate.
+~mis
+Fine-tuning with a large learning rate, which destroys the learned weights
+~rev
+Freeze, new head, then fine-tune gently
+~quiz
+You have only 300 shoe photos. Best start? :: Transfer learning :: Train ResNet from zero :: Linear regression on pixels :: K-Means :: The old model already knows edges and shapes.

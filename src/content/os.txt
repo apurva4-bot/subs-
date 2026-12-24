@@ -1,0 +1,354 @@
+=== Introduction to OS | B | 7
+~def An operating system is the software **between your programs and the hardware**. It shares the CPU, memory and devices fairly and safely.
+~detail
+The **kernel** is the core. It runs in **kernel mode** with full power. Your apps run in **user mode** with limits.
+When an app needs a file or the network, it asks the kernel through a **system call**.
+Main jobs: processes, memory, files, devices and security.
+~how
+You call open("a.txt") :: In user mode.
+System call :: The CPU switches to kernel mode.
+Kernel checks permission :: And talks to the disk.
+Returns a file handle :: Back to user mode.
+~world A hotel manager. Guests don't enter the kitchen or fix the lift. They ask the manager.
+~code python
+import os
+print(os.getpid() > 0)     # the OS gives every process an id
+~iq
+What is a kernel? :: The core of the OS. It manages the CPU, memory and devices, and runs in privileged mode.
+What is a system call? :: The way a program asks the kernel for a service, such as reading a file or creating a process.
+~mis
+Saying the OS and the kernel are the same. The kernel is one part
+~rev
+Kernel mode and user mode
+System call = request to the kernel
+~quiz
+How does an app ask the kernel for a file? :: A system call :: A SQL query :: An interrupt key :: A page fault :: The CPU switches to kernel mode.
+
+=== Process and Thread | B | 9
+~def A **process** is a running program with its own memory. A **thread** is a path of work inside a process.
+~why It is one of the most asked OS questions.
+~fig states
+~detail
+Each process has its own memory, so one crash doesn't break others. Threads of one process **share** code, data and heap, but each has its own **stack** and registers.
+Creating and switching threads is cheaper than processes.
+A process moves through states: new, ready, running, waiting, terminated.
+The OS keeps each process's details in a **PCB** (process control block).
+~how
+Double-click Chrome :: The OS creates a process.
+Memory is given :: Code, data, heap, stack.
+Threads start :: One draws, one uses the network.
+Context switch :: Save one, load another, many times a second.
+~world A process is a house. Threads are the people in it, sharing the kitchen but each having their own bed.
+~code python
+from threading import Thread
+total = []
+def work(n): total.append(n)          # threads share this list
+ts = [Thread(target=work, args=(i,)) for i in range(3)]
+for t in ts: t.start()
+for t in ts: t.join()
+print(sorted(total))
+~out
+[0, 1, 2]
+~table
+Point | Process | Thread
+Memory | Own | Shared with the process
+Creation | Slower | Faster
+Crash | Others survive | Can bring down the process
+Communication | IPC: pipes, sockets | Shared variables
+~iq
+What is the difference between a process and a thread? :: A process is an independent program with its own memory. A thread is a unit of work inside it that shares memory with other threads.
+What is a context switch? :: Saving the state of one process or thread and loading another. It costs time, because no useful work is done meanwhile.
+~mis
+Saying threads have their own heap
+~rev
+Process: own memory. Thread: shared memory, own stack
+PCB stores process details
+~quiz
+What does each thread have for itself? :: Its stack :: Its heap :: Its code :: Its open files :: The rest is shared in the process.
+
+=== Multitasking | B | 5
+~def Multitasking means the OS runs **many tasks** by switching the CPU between them very fast.
+~detail
+**Preemptive:** the OS can take the CPU back at any time. Modern systems do this.
+**Cooperative:** a task must give up the CPU itself. One bad task can freeze everything.
+**Concurrency** is dealing with many things by switching. **Parallelism** is really doing them at the same moment on several cores.
+~how
+Music gets the CPU :: For a few milliseconds.
+Timer interrupt :: The OS takes the CPU back.
+Browser gets it :: And so on.
+You feel everything runs together :: Because the switches are so fast.
+~world One cook with three pans (concurrency). Three cooks with one pan each (parallelism).
+~table
+Term | Meaning
+Multiprogramming | Keep several jobs in memory so the CPU isn't idle
+Multitasking | Switch quickly so users feel all run together
+Multiprocessing | Use more than one CPU or core
+~iq
+What is the difference between concurrency and parallelism? :: Concurrency is making progress on many tasks by switching. Parallelism is running them at the same instant on several cores.
+~mis
+Using the two words as if they were the same
+~rev
+Preemptive: the OS decides
+Concurrent ≠ parallel
+~quiz
+One core running 5 apps is :: Concurrency :: Parallelism :: Multiprocessing :: Deadlock :: It switches between them.
+
+=== Multithreading | I | 8
+~def Multithreading means one process uses **several threads** to do work.
+~detail
+Good for responsiveness: the screen stays alive while a download runs.
+**Race condition:** two threads change the same data and the result depends on timing.
+Protect shared data with a **lock (mutex)**. The protected code is the **critical section**.
+A **semaphore** allows up to N threads at once.
+In standard Python, the **GIL** means threads help with waiting work, not with heavy calculation.
+~how
+balance = 100 :: Two threads each add 50.
+Both read 100 :: At the same time.
+Both write 150 :: One update is lost.
+With a lock :: The second waits, then reads 150 and writes 200.
+~world Two people editing the same paper form. One must hold the pen at a time.
+~code python
+from threading import Thread, Lock
+balance, lock = 0, Lock()
+def add():
+    global balance
+    for _ in range(100_000):
+        with lock:                 # critical section
+            balance += 1
+ts = [Thread(target=add) for _ in range(2)]
+[t.start() for t in ts]; [t.join() for t in ts]
+print(balance)
+~out
+200000
+~table
+Point | Mutex | Semaphore
+Allows | One thread | Up to N threads
+Released by | The owner | Any thread can signal
+~iq
+What is a race condition? :: When the result depends on the timing of threads that change shared data. We prevent it with locks.
+What is the difference between a mutex and a semaphore? :: A mutex lets one thread in and only the owner unlocks it. A semaphore is a counter that lets up to N in.
+~mis
+Holding a lock while waiting for the network
+~rev
+Shared data needs a lock
+Mutex 1, semaphore N
+~quiz
+Code that touches shared data is the :: Critical section :: Kernel :: Page table :: Boot sector :: Only one thread should be there at a time.
+
+=== CPU Scheduling | I | 10
+~def Scheduling decides **which ready process gets the CPU next**.
+~fig gantt
+~detail
+**FCFS:** first come, first served. A long job makes everyone wait (**convoy effect**).
+**SJF:** shortest job first. Lowest average waiting time, but you must know the length, and long jobs may **starve**.
+**Round robin:** each gets a small **time slice**. Fair and responsive.
+**Priority:** important ones first. Starvation is solved by **aging**: slowly raising the priority of waiting jobs.
+**Turnaround** = finish − arrival. **Waiting** = turnaround − burst.
+~how
+Ready queue: P1(6), P2(2), P3(4) :: All arrive at 0.
+FCFS :: Waits are 0, 6, 8. Average 4.67.
+SJF :: Order P2, P3, P1. Waits 6, 0, 2. Average 2.67.
+Round robin (2) :: Everyone gets an early turn.
+~world A doctor's clinic: by token (FCFS), quick cases first (SJF), emergencies first (priority).
+~code python
+def fcfs(bursts):
+    t = wait = 0
+    for b in bursts:
+        wait += t
+        t += b
+    return round(wait / len(bursts), 2)
+print(fcfs([6, 2, 4]), fcfs(sorted([6, 2, 4])))   # FCFS and SJF
+~out
+4.67 2.67
+~iq
+What is starvation and how do you fix it? :: A process waits forever because others keep going first. Aging raises its priority over time.
+Which algorithm suits interactive systems? :: Round robin, because everyone gets the CPU soon. A slice too small wastes time switching, and one too large behaves like FCFS.
+~mis
+Mixing up waiting time and turnaround time
+~rev
+SJF: lowest average waiting
+Aging fixes starvation
+~quiz
+Which has the lowest average waiting time when all arrive together? :: SJF :: FCFS :: Round robin :: Random :: Short jobs don't wait behind long ones.
+Burst 4, arrival 0, finish 10. Waiting time? :: 6 :: 10 :: 4 :: 14 :: Turnaround 10 minus burst 4.
+
+=== Deadlocks | I | 9
+~def A deadlock is when processes **wait for each other forever**, so none can move.
+~fig deadlock
+~detail
+All **four conditions** must hold together: **mutual exclusion** (one user at a time), **hold and wait**, **no preemption** (can't be taken away), and **circular wait**.
+Break any one and deadlock can't happen. The easy way: always take locks **in the same order**, which breaks circular wait.
+Handling: prevention, avoidance (**Banker's algorithm**), detection and recovery, or ignoring it.
+~how
+A takes lock 1 :: Then wants lock 2.
+B takes lock 2 :: Then wants lock 1.
+Both wait :: A circle is complete.
+Fix :: Both must take lock 1 first.
+~world Two cars face to face on a one-lane bridge. Nobody reverses.
+~code python
+from threading import Lock
+lock1, lock2 = Lock(), Lock()
+def transfer():
+    with lock1:          # every function uses the same order
+        with lock2:
+            return "done"
+print(transfer())
+~out
+done
+~table
+Point | Deadlock | Starvation
+What happens | All wait for each other | One waits because others go first
+Ends by itself | No | Possibly
+~iq
+What are the four conditions for deadlock? :: Mutual exclusion, hold and wait, no preemption and circular wait.
+How do you prevent deadlock in code? :: Take locks in one fixed order, hold them for a short time, and use timeouts.
+~mis
+Forgetting that all four are needed
+~rev
+M, H, N, C: all four
+Same lock order breaks the circle
+~quiz
+Fixed lock order breaks which condition? :: Circular wait :: Mutual exclusion :: No preemption :: Aging :: A circle can't form.
+
+=== Memory Management | I | 7
+~def Memory management decides **which program gets which part of RAM**, and keeps them apart.
+~detail
+Programs use **logical addresses**. The **MMU** hardware turns them into **physical addresses**.
+Giving each program one continuous block causes **fragmentation**. **External:** free space is in small scattered pieces. **Internal:** wasted space inside a given block.
+Placement choices: first fit, best fit, worst fit.
+A process has code, data, **heap** (grows with new objects) and **stack** (function calls).
+~how
+Program asks for address 1000 :: Logical.
+MMU adds the mapping :: Base or page table.
+Physical address 5000 :: In real RAM.
+Out of limits? :: The OS stops the program.
+~world Parking: free spots everywhere, but no single space big enough for a bus. That is external fragmentation.
+~table
+Point | Stack | Heap
+Stores | Local variables, calls | Objects
+Managed | Automatically | By the program or garbage collector
+Error | Stack overflow | Out of memory
+~code python
+def f(): return f()
+try: f()
+except RecursionError: print("stack limit reached")
+~out
+stack limit reached
+~iq
+What is the difference between internal and external fragmentation? :: Internal is waste inside a given block. External is free memory split into pieces too small to use. Paging removes external fragmentation.
+~mis
+Mixing up the heap in memory with the heap data structure
+~rev
+Logical → MMU → physical
+Internal: inside the block. External: between blocks
+~quiz
+Free memory exists but in tiny pieces. This is :: External fragmentation :: Internal fragmentation :: Thrashing :: Paging :: No piece is large enough.
+
+=== Paging | I | 8
+~def Paging divides a program into fixed-size **pages** and RAM into **frames** of the same size.
+~fig paging
+~detail
+Any page can go in any free frame, so there is no external fragmentation. The last page may waste a little: internal fragmentation.
+The **page table** says which page is in which frame. The **TLB** is a small, fast cache of recent entries.
+Common page size: 4 KB.
+**Segmentation** divides by meaning instead (code, stack) and uses different sizes.
+~how
+Address = page number + offset :: For example page 1, offset 20.
+Check the TLB :: Hit means fast.
+Miss → page table :: Page 1 is in frame 0.
+Physical address :: Frame 0, offset 20.
+~world A book torn into pages and placed on different shelves, with a list that says where each page is.
+~code python
+PAGE = 4096
+table = {0: 2, 1: 0}
+addr = 4116
+page, offset = divmod(addr, PAGE)
+print(page, offset, table[page] * PAGE + offset)
+~out
+1 20 20
+~table
+Point | Paging | Segmentation
+Size | Fixed | Different
+Based on | Memory blocks | Program parts
+Fragmentation | Internal | External
+~iq
+What is a TLB? :: Translation Lookaside Buffer: a fast cache of recent page-to-frame mappings, so we don't read the page table each time.
+~mis
+Saying paging has no fragmentation at all
+~rev
+Page → page table → frame
+TLB caches the table
+~quiz
+Page size and frame size are :: Always the same :: Always different :: Decided by the program :: Only same on Linux :: Any page must fit any frame.
+
+=== Virtual Memory | A | 8
+~def Virtual memory lets programs use **more memory than the RAM** you have, by keeping some pages on disk.
+~detail
+**Demand paging:** a page is loaded only when used.
+**Page fault:** the page isn't in RAM. The OS brings it from disk. This is slow, but not an error.
+If RAM is full, a **replacement algorithm** picks a page to remove: **FIFO**, **LRU** (least recently used) or **Optimal** (theory only, needs the future).
+**Thrashing:** the system spends more time swapping pages than working.
+~how
+CPU wants page 5 :: Check the page table.
+Not in RAM :: Page fault.
+Choose a victim :: LRU removes the one not used for longest.
+Load page 5 from disk :: Update the table.
+Run the instruction again :: Now it works.
+~world A study table and a cupboard. Only today's books are on the table.
+~code python
+from collections import OrderedDict
+def lru_faults(refs, size):
+    ram, faults = OrderedDict(), 0
+    for p in refs:
+        if p in ram: ram.move_to_end(p)
+        else:
+            faults += 1
+            if len(ram) == size: ram.popitem(last=False)
+            ram[p] = 1
+    return faults
+print(lru_faults([1, 2, 3, 1, 4, 2], 3))
+~out
+5
+~iq
+What is a page fault? :: The needed page isn't in RAM, so the OS loads it from disk and repeats the instruction.
+What is thrashing? :: Too many page faults, so the CPU mostly waits for the disk. Fix: more RAM or fewer running programs.
+~mis
+Calling a page fault a crash
+~rev
+Page fault → load from disk
+LRU removes the oldest used
+Thrashing = only swapping
+~quiz
+LRU removes the page that was :: Not used for the longest time :: Loaded first :: Used most :: Largest :: Loaded first would be FIFO.
+
+=== File Systems | B | 6
+~def A file system decides **how files are stored, named and found** on a disk.
+~detail
+The disk is divided into **blocks**. A file may use many blocks that aren't next to each other.
+On Linux, an **inode** holds a file's details: size, owner, permissions and block addresses. The **name** is in the folder, not in the inode.
+**Allocation:** contiguous (fast, but fragments), linked (each block points to the next), indexed (one block lists all).
+**Journaling** writes the plan first, so a crash doesn't break the file system.
+Examples: NTFS on Windows, ext4 on Linux, APFS on Mac, FAT32 and exFAT on USB drives.
+~how
+open("/home/a.txt") :: Start at the root folder.
+Folder gives inode 42 :: Name → number.
+Inode 42 :: Permissions and block addresses.
+Read the blocks :: The content comes back.
+~world A library catalogue: the card (inode) tells where the book is and who may borrow it.
+~code python
+import os, tempfile
+p = tempfile.mkstemp()[1]
+open(p, "w").write("hello")
+print(os.stat(p).st_size, "bytes")
+~out
+5 bytes
+~iq
+What is an inode? :: A record with a file's metadata and block locations. It doesn't hold the file name.
+What do Linux permissions 755 mean? :: Owner can read, write and execute (7). Group and others can read and execute (5).
+~mis
+Saying the inode stores the name
+~rev
+Blocks, inode, folder
+Journaling helps after a crash
+~quiz
+Where is a Linux file's name stored? :: In the directory :: In the inode :: In the first block :: In the kernel :: The directory links names to inode numbers.

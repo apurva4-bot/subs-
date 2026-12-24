@@ -1,0 +1,725 @@
+=== Introduction to Java | B | 8
+~def Java is a **statically typed**, **object-oriented** language that runs on any machine that has a JVM.
+~why Expect basics in a fresher interview: OOP, JVM, strings and a small program.
+~detail
+Java code is compiled to **bytecode** (.class files). The same bytecode runs on Windows, Mac or Linux, because each has its own JVM. That is **write once, run anywhere**.
+Every program starts from `public static void main(String[] args)`. `public` so the JVM can reach it, `static` so no object is needed, `void` because it returns nothing.
+Recent Java versions allow a shorter main for beginners, but interviews still use the classic form.
+~how
+Hello.java :: Your source code.
+javac Hello.java :: The compiler checks types and creates bytecode.
+Hello.class :: Same file for every operating system.
+java Hello :: The JVM loads and runs it.
+~world A movie with one script and different theatres. The script (bytecode) is the same, and each theatre (JVM) knows how to play it.
+~code java
+public class Hello {
+    public static void main(String[] args) {
+        String name = "Asha";
+        System.out.println("Hi " + name);
+    }
+}
+~out
+Hi Asha
+~pro
+Platform independent
+Type errors are caught before running
+~con
+More code than Python for the same task
+JVM start-up takes time and memory
+~iq
+Why is Java platform independent? :: The compiler creates bytecode, not machine code. Any system with a JVM can run that bytecode. The JVM itself is platform dependent.
+Why is main static? :: So the JVM can call it without creating an object of the class.
+~mis
+Saying the JVM is platform independent. The bytecode is, the JVM isn't
+~rev
+Source → javac → bytecode → JVM
+Statically typed, class-based
+~quiz
+What does javac produce? :: Bytecode :: Machine code :: Python code :: HTML :: The JVM turns bytecode into machine code.
+Which part is platform dependent? :: The JVM :: The bytecode :: The .java file :: The main method :: Each operating system needs its own JVM.
+
+=== JDK, JRE and JVM | B | 8
+~def **JVM** runs bytecode. **JRE** is the JVM plus libraries. **JDK** is the JRE plus tools such as the compiler.
+~why One of the most asked Java theory questions.
+~detail
+Think of three boxes inside each other: JDK contains JRE, and JRE contains JVM.
+Inside the JVM: the **class loader** loads .class files, the **memory areas** hold the heap and stacks, and the **execution engine** runs code.
+The **JIT compiler** turns often-used bytecode into fast machine code while running. The **garbage collector** frees unused objects.
+Since Java 11, Oracle ships only the JDK, not a separate JRE download.
+~how
+Class loader :: Finds and loads the .class file.
+Bytecode verifier :: Checks that the code is safe.
+Interpreter :: Starts running at once.
+JIT compiler :: Hot code becomes machine code.
+Garbage collector :: Cleans unused objects from the heap.
+~world JDK is a full kitchen with tools, JRE is a kitchen that can only heat food, and JVM is the stove.
+~table
+Part | Contains | Who needs it
+JVM | Execution engine | Runs bytecode
+JRE | JVM + libraries | Someone who only runs Java apps
+JDK | JRE + javac, jar, debugger | Developers
+~iq
+What is the difference between JDK, JRE and JVM? :: The JVM executes bytecode. The JRE adds the standard libraries needed to run programs. The JDK adds development tools like javac.
+What is JIT? :: Just-In-Time compiler. It converts frequently used bytecode to machine code at run time, so the program speeds up.
+~mis
+Saying the JVM compiles .java files. That is javac's job
+~rev
+JDK ⊃ JRE ⊃ JVM
+JIT makes hot code fast
+~quiz
+You want to compile Java code. You need :: JDK :: JRE :: JVM :: JIT :: javac comes with the JDK.
+What frees unused objects? :: The garbage collector :: The class loader :: javac :: The programmer with free() :: It runs automatically inside the JVM.
+
+=== Data Types | B | 7
+~def Java has **8 primitive types** that hold simple values, and **reference types** that point to objects.
+~detail
+Primitives: `byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`.
+References: String, arrays and every class. Their default value is `null`.
+**Widening** is automatic (int → long → double). **Narrowing** needs a cast and can lose data: `(int) 3.9` is 3.
+**Wrapper classes** (Integer, Double) let primitives go inside collections. Converting automatically is called **autoboxing**.
+~how
+int x = 5 :: The value 5 is stored directly.
+String s = "hi" :: s stores a reference to a String object.
+double d = x :: Widening, automatic.
+int y = (int) 3.9 :: Narrowing, needs a cast, gives 3.
+~world Primitives are coins in your hand. References are a locker key: the thing itself is somewhere else.
+~code java
+int a = 7, b = 2;
+System.out.println(a / b);          // both int, so int division
+System.out.println((double) a / b);
+long big = 3_000_000_000L;          // needs L
+char c = 'A';
+System.out.println(c + 1);          // char becomes a number
+~out
+3
+3.5
+66
+~table
+Type | Size | Example
+int | 4 bytes | 42
+long | 8 bytes | 42L
+double | 8 bytes | 3.14
+char | 2 bytes | 'A'
+boolean | Not fixed by the language | true
+~iq
+What is autoboxing? :: Automatic conversion between a primitive and its wrapper, such as int to Integer when adding to an ArrayList.
+Why is char 2 bytes in Java? :: It stores a UTF-16 code unit, so it can represent far more than ASCII letters.
+~mis
+Expecting 7 / 2 to be 3.5
+Comparing Integer objects with `==` instead of equals()
+~rev
+8 primitives, everything else is a reference
+int / int gives int
+Narrowing needs a cast
+~quiz
+What is 7 / 2 in Java? :: 3 :: 3.5 :: 4 :: An error :: Two ints give an int.
+Which is not a primitive? :: String :: int :: char :: boolean :: String is a class.
+
+=== Variables | B | 6
+~def A variable is a named place with a **fixed type**. You must declare it before using it.
+~detail
+**Local** variables live inside a method. They have no default value, so you must assign one first.
+**Instance** variables belong to each object and get defaults (0, false, null).
+**Static** variables belong to the class and are shared by all objects.
+`final` means it can be assigned only once. For an object, the reference is fixed but its contents can still change.
+Since Java 10, `var` lets the compiler find the type of a local variable. It is still static typing.
+~how
+static int count :: One copy for the whole class.
+String name :: One copy in each object.
+int i in a method :: Created at the call, gone after it.
+~world A classroom clock is static (one for all). Each student's notebook is an instance variable.
+~code java
+class Student {
+    static int count = 0;      // shared
+    final String name;         // set once
+    Student(String name) { this.name = name; count++; }
+}
+// new Student("A"); new Student("B"); Student.count is 2
+~iq
+What is the difference between static and instance variables? :: A static variable has one shared copy for the class. An instance variable has a separate copy in each object.
+Can you change an object declared final? :: You can't point the variable to another object, but you can change the object's own data.
+~mis
+Using a local variable before giving it a value. It doesn't compile
+~rev
+Local: no default. Instance: default values
+static is shared, final is assigned once
+~quiz
+Which variable has one copy for the whole class? :: static :: local :: instance :: parameter :: It belongs to the class.
+What does var do in Java? :: Lets the compiler infer a fixed type :: Makes typing dynamic :: Creates a constant :: Makes it global :: The type can't change later.
+
+=== Operators | B | 6
+~def Java operators calculate, compare and combine values, much like Python but with `&&`, `||` and `!`.
+~detail
+`++i` increases first and then gives the value. `i++` gives the old value first.
+`==` on objects compares **references**. Use `.equals()` to compare content.
+`&&` and `||` short-circuit. `&` and `|` don't.
+The ternary is `condition ? a : b`.
+~how
+int i = 5 :: i is 5.
+int a = i++ :: a gets 5, then i becomes 6.
+int b = ++i :: i becomes 7, then b gets 7.
+~world i++ is “take the ticket, then move ahead”. ++i is “move ahead, then take the ticket”.
+~code java
+int i = 5;
+System.out.println(i++ + " " + i);
+System.out.println(1 + 2 + "a" + 1 + 2);   // left to right
+System.out.println(-7 / 2 + " " + -7 % 2); // rounds towards zero
+~out
+5 6
+3a12
+-3 -1
+~table
+Case | Java | Python
+-7 divided by 2 (int) | -3 | -7 // 2 is -4
+-7 % 2 | -1 | 1
+And, or, not | &&, two pipes, ! | and, or, not
+~iq
+What is the difference between == and equals()? :: == checks whether two references point to the same object (or compares primitive values). equals() compares content when the class defines it, as String does.
+~mis
+Comparing strings with `==`
+~rev
+i++ old value first, ++i new value first
+String + anything joins as text
+~quiz
+int i = 3; int x = i++; What is x? :: 3 :: 4 :: 2 :: 5 :: The old value is given first.
+"5" + 2 in Java gives :: "52" :: 7 :: An error :: 52 as an int :: Joining with a String makes text.
+
+=== Conditions | B | 5
+~def Use `if`, `else if`, `else` and `switch` to choose which code runs.
+~detail
+The condition must be a **boolean**. `if (x = 5)` doesn't compile for an int, and `if (list)` doesn't work like Python's truthiness.
+In the classic `switch`, forgetting `break` makes execution **fall through** to the next case.
+The newer arrow form (Java 14+) needs no break and can return a value.
+~how
+Evaluate the condition :: Must be true or false.
+True → run the block :: Then skip the rest.
+switch(value) :: Jumps to the matching case.
+break :: Leaves the switch.
+~world A lift: you press a floor number (value) and it goes straight there (case).
+~code java
+int day = 6;
+String type = switch (day) {
+    case 6, 7 -> "Weekend";
+    default -> "Weekday";
+};
+System.out.println(type);
+~out
+Weekend
+~iq
+What is fall-through in switch? :: Without break, the code continues into the next case. Sometimes it is used on purpose to share code between cases.
+Which types can switch use? :: int-like types, char, String and enums. Newer versions also support patterns.
+~mis
+Forgetting break in a classic switch
+~rev
+Condition must be boolean
+Arrow switch: no fall-through
+~quiz
+A classic case has no break. What happens? :: The next case also runs :: A compile error :: The switch ends :: The program stops :: This is fall-through.
+
+=== Loops | B | 6
+~def Java has `for`, `while`, `do-while` and the **enhanced for** loop.
+~detail
+`for (int i = 0; i < n; i++)` when you need the index.
+`for (int x : arr)` when you need only the values.
+`do-while` checks **after** the body, so it always runs at least once. Good for menus.
+A **label** lets you break out of an outer loop: `outer: for (...)` and `break outer;`.
+~how
+Initialise :: int i = 0, once.
+Check :: i < n?
+Body :: Run the block.
+Update :: i++, then check again.
+~world An ATM menu is a do-while: it shows once, then asks “another transaction?”.
+~code java
+int[] marks = {72, 85, 91};
+int sum = 0;
+for (int m : marks) sum += m;
+System.out.println(sum / marks.length);
+
+int n = 0;
+do { System.out.println("runs once"); } while (n > 5);
+~out
+82
+runs once
+~table
+Loop | Check happens | Minimum runs
+for, while | Before the body | 0
+do-while | After the body | 1
+~iq
+What is the difference between while and do-while? :: while checks first, so it may never run. do-while runs the body once before checking.
+~mis
+Writing `i <= arr.length`, which goes one step too far
+~rev
+do-while runs at least once
+Enhanced for gives values, not indexes
+~quiz
+Which loop always runs at least once? :: do-while :: for :: while :: enhanced for :: Its condition is checked at the end.
+
+=== Arrays | B | 8
+~def An array is a **fixed-size** list of values of the **same type**.
+~detail
+The size is set when you create it. For a list that grows, use **ArrayList**.
+Elements get default values: 0, false or null.
+Use `arr.length` (no brackets) for arrays, `s.length()` for strings and `list.size()` for lists.
+`Arrays.sort(arr)` sorts and `Arrays.toString(arr)` prints nicely.
+~how
+new int[4] :: Memory for 4 ints in a row.
+arr[2] :: Address = start + 2 × 4 bytes. One jump, O(1).
+arr[9] :: ArrayIndexOutOfBoundsException.
+~world An egg tray with 30 places. You can't add a 31st.
+~code java
+int[] a = {5, 2, 9};
+Arrays.sort(a);
+System.out.println(Arrays.toString(a) + " max " + a[a.length - 1]);
+
+List<Integer> list = new ArrayList<>();
+list.add(5); list.add(7);
+System.out.println(list.size());
+~out
+[2, 5, 9] max 9
+2
+~table
+Point | Array | ArrayList
+Size | Fixed | Grows
+Holds | Primitives and objects | Objects only
+Length | arr.length | list.size()
+~iq
+What is the difference between an array and an ArrayList? :: An array has a fixed size and can hold primitives. An ArrayList grows, holds objects, and has methods such as add and remove.
+~mis
+Printing an array directly, which shows something like [I@1b6d3586
+~rev
+Fixed size, same type, index from 0
+Out of range → exception
+~quiz
+How do you get the size of an int array? :: a.length :: a.length() :: a.size() :: len(a) :: It is a field, not a method.
+
+=== Strings | B | 8
+~def A String is an **immutable** object that holds text.
+~why “Why is String immutable?” and “String vs StringBuilder” are standard questions.
+~detail
+String literals are kept in the **string pool**, so two equal literals share one object. `new String("hi")` makes a separate object.
+Because Strings are immutable, joining in a loop creates many objects. Use **StringBuilder** for that.
+**StringBuffer** is like StringBuilder but synchronised, so it is thread-safe and slower.
+~how
+String a = "hi" :: Stored in the pool.
+String b = "hi" :: Same object from the pool. a == b is true.
+String c = new String("hi") :: New object on the heap. a == c is false.
+a.equals(c) :: true, because the content is the same.
+~world The pool is a shared library copy. `new` is buying your own copy of the same book.
+~code java
+String a = "java", b = "java", c = new String("java");
+System.out.println((a == b) + " " + (a == c) + " " + a.equals(c));
+System.out.println(new StringBuilder("madam1").reverse());
+~out
+true false true
+1madam
+~table
+Class | Changeable | Thread-safe
+String | No | Yes, since it never changes
+StringBuilder | Yes | No
+StringBuffer | Yes | Yes, but slower
+~iq
+Why are Strings immutable? :: So they can be shared in the pool, used safely between threads, trusted in security checks, and cached as hash keys.
+When do you use StringBuilder? :: When building text in a loop, because it changes one buffer instead of creating a new String each time.
+~mis
+Using `==` to compare text
+Calling s.toUpperCase() without saving the result
+~rev
+Pool shares literals
+equals() for content
+StringBuilder for loops
+~quiz
+String s = "a"; s.concat("b"); What is s? :: "a" :: "ab" :: "b" :: null :: concat returns a new String that was not saved.
+Which is thread-safe and changeable? :: StringBuffer :: StringBuilder :: String :: char :: Its methods are synchronised.
+
+=== Methods | B | 6
+~def A method is a named block of code inside a class, with a return type and parameters.
+~detail
+Java is always **pass by value**. For objects, the value that is copied is the reference. So a method can change your object, but it can't make your variable point to another object.
+**Overloading:** same name, different parameters. The compiler chooses the match.
+A `static` method belongs to the class and can't use instance variables directly.
+~how
+max(3, 9) :: Copies of 3 and 9 go in.
+Stack frame :: Local variables live here.
+return 9 :: The frame is removed.
+~world A vending machine: fixed type of input, fixed type of output.
+~code java
+static int max(int a, int b) { return a > b ? a : b; }
+static double max(double a, double b) { return a > b ? a : b; }  // overloaded
+static void change(int x) { x = 99; }
+
+int n = 5;
+change(n);
+System.out.println(n + " " + max(3, 9));
+~out
+5 9
+~iq
+Is Java pass by value or pass by reference? :: Always pass by value. For objects, the reference is copied, so the method can change the object but not the caller's variable.
+Can methods be overloaded by return type only? :: No. The parameters must differ.
+~mis
+Saying objects are passed by reference
+~rev
+Always pass by value
+Overload: different parameters
+~quiz
+Overloading needs a difference in :: Parameters :: Return type only :: Method body :: Comments :: The compiler chooses by parameters.
+
+=== Classes and Objects | B | 7
+~def A class is a **blueprint**. An object is an **instance** created from it with `new`.
+~detail
+A class holds fields (data) and methods (behaviour).
+`new` allocates memory on the **heap**. The variable on the **stack** holds the reference.
+`this` means the current object.
+If no variable refers to an object, the garbage collector can remove it.
+~how
+Product p :: Only a reference variable. No object yet.
+new Product() :: Object created on the heap.
+p = ... :: The reference is stored in p.
+p.price :: Follow the reference to the object.
+~world Blueprint and house. Many houses, one blueprint.
+~code java
+class Product {
+    String name; int price;
+    int discounted(int pct) { return price * (100 - pct) / 100; }
+}
+Product p = new Product();
+p.name = "Serum"; p.price = 600;
+System.out.println(p.discounted(10));
+~out
+540
+~iq
+Where are objects and local variables stored? :: Objects are on the heap. Local variables and references are in the thread's stack.
+What causes a NullPointerException? :: Using a method or field through a reference that is null.
+~mis
+Declaring `Product p;` and using p without new
+~rev
+Class is the plan, object is on the heap
+null reference → NullPointerException
+~quiz
+Which keyword creates an object? :: new :: this :: class :: create :: It allocates memory and calls the constructor.
+
+=== Constructors | B | 7
+~def A constructor is a special block that runs when an object is created. It has the **class name** and **no return type**.
+~detail
+If you write none, Java adds a **default constructor** with no parameters. Once you write any constructor, that free one is gone.
+Constructors can be **overloaded**. `this(...)` calls another constructor in the same class, and `super(...)` calls the parent's.
+Constructors can't be inherited, static, final or abstract.
+~how
+new Student("Asha") :: Memory is set aside.
+super() :: The parent's constructor runs first.
+Your constructor body :: Fields get their values.
+Reference returned :: The object is ready.
+~world Filling an admission form on the day you join. It happens once, at the start.
+~code java
+class Student {
+    String name; int year;
+    Student(String name) { this(name, 1); }
+    Student(String name, int year) { this.name = name; this.year = year; }
+}
+System.out.println(new Student("Asha").year);
+~out
+1
+~table
+Point | Constructor | Method
+Name | Same as class | Any
+Return type | None | Required
+Called | Automatically by new | By you
+~iq
+What is constructor overloading? :: Several constructors with different parameters, so objects can be created in different ways.
+Can a constructor be private? :: Yes. It is used in the Singleton pattern so no outside code can create objects.
+~mis
+Writing `void Student()`, which is a normal method
+~rev
+Class name, no return type
+this() and super() come first
+~quiz
+You write only Student(String n). Does new Student() work? :: No :: Yes :: Only in main :: Only if static :: The default constructor is no longer added.
+
+=== OOP Principles | B | 8
+~def The four principles are **Encapsulation, Inheritance, Polymorphism and Abstraction**.
+~why Say each in one line with one example. Don't list definitions from a book.
+~detail
+**Encapsulation:** private fields with controlled access. Example: a balance you can't edit directly.
+**Inheritance:** a child class reuses a parent. Example: SavingsAccount extends Account.
+**Polymorphism:** one call, different behaviour. Example: pay() for UPI and for card.
+**Abstraction:** show what, hide how. Example: a Payment interface.
+~how
+Abstraction :: Decide what a Payment can do.
+Encapsulation :: Protect its data.
+Inheritance :: Share common code between types.
+Polymorphism :: Treat all types through one call.
+~world A car: pedals and steering hide the engine (abstraction), the engine is sealed (encapsulation), an SUV is a kind of car (inheritance), and pressing the horn sounds different in each (polymorphism).
+~code java
+abstract class Payment {                         // abstraction
+    private final double amount;                 // encapsulation
+    Payment(double amount) { this.amount = amount; }
+    double getAmount() { return amount; }
+    abstract String pay();
+}
+class Upi extends Payment {                      // inheritance
+    Upi(double a) { super(a); }
+    String pay() { return "UPI " + getAmount(); } // polymorphism
+}
+Payment p = new Upi(250);
+System.out.println(p.pay());
+~out
+UPI 250.0
+~iq
+Explain the four pillars with one real example. :: Use a payment system: Payment hides the details (abstraction), amount is private (encapsulation), Upi extends Payment (inheritance), and p.pay() runs the right version (polymorphism).
+Is Java 100% object-oriented? :: Not strictly, because it has primitive types such as int that are not objects.
+~mis
+Mixing up abstraction and encapsulation
+~rev
+Hide data, reuse code, one call many forms, show only what matters
+~quiz
+Making a field private with a getter is :: Encapsulation :: Inheritance :: Polymorphism :: Overloading :: Access to the data is controlled.
+
+=== Inheritance | I | 6
+~def With `extends`, a class takes over the fields and methods of one parent class.
+~detail
+Java allows only **one parent class**. Multiple inheritance of classes is not allowed because of the **diamond problem**: if two parents have the same method, which one should run?
+A class can implement **many interfaces** instead.
+`super` reaches the parent. A `final` class can't be extended, and a `final` method can't be overridden.
+Every class finally extends **Object**.
+~how
+Dog d = new Dog() :: Animal's constructor runs first.
+d.eat() :: Not in Dog, so Animal's version runs.
+d.sound() :: Dog overrides it, so Dog's version runs.
+~world You get the family house, and you add your own room.
+~code java
+class Animal { String sound() { return "..."; } String eat() { return "eating"; } }
+class Dog extends Animal { @Override String sound() { return "Bark"; } }
+Dog d = new Dog();
+System.out.println(d.sound() + ", " + d.eat());
+~out
+Bark, eating
+~iq
+Why doesn't Java support multiple inheritance of classes? :: To avoid the diamond problem, where two parents give the same method. Interfaces are used instead.
+What does @Override do? :: It asks the compiler to check that you are really overriding a parent method, so spelling mistakes are caught.
+~mis
+Trying `class A extends B, C`
+~rev
+One parent class, many interfaces
+final stops extending or overriding
+~quiz
+How many classes can a Java class extend? :: One :: Two :: Any number :: None :: It can implement many interfaces.
+
+=== Polymorphism | I | 6
+~def One reference type can work with many object types, and the right method runs.
+~detail
+**Compile-time** polymorphism is method **overloading**. The compiler picks by parameters.
+**Run-time** polymorphism is method **overriding**. The JVM picks by the real object. This is **dynamic method dispatch**.
+Static, private and final methods are not overridden.
+~how
+Animal a = new Dog() :: Reference type Animal, object type Dog.
+a.sound() :: The compiler checks that Animal has sound().
+JVM looks at the object :: It is a Dog.
+Dog's sound() runs :: Bark.
+~world One TV remote button, “play”, does different things on YouTube and on a game.
+~code java
+Animal[] zoo = { new Dog(), new Animal() };
+for (Animal a : zoo) System.out.println(a.sound());
+~out
+Bark
+...
+~table
+Point | Overloading | Overriding
+Class | Same class | Parent and child
+Parameters | Different | Same
+Decided | At compile time | At run time
+~iq
+What is the difference between overloading and overriding? :: Overloading is the same name with different parameters in one class, decided at compile time. Overriding is a child redefining a parent method, decided at run time.
+Can static methods be overridden? :: No. A child can define the same static method, but that is method hiding.
+~mis
+Thinking the reference type decides which overridden method runs
+~rev
+Overload → compile time, override → run time
+The object type decides
+~quiz
+Animal a = new Dog(); a.sound() runs :: Dog's version :: Animal's version :: Both :: Neither :: The real object is a Dog.
+
+=== Abstraction | I | 6
+~def Abstraction hides the working and shows only what is needed, using **abstract classes** and **interfaces**.
+~detail
+An abstract class can have both unfinished (abstract) and finished methods, plus fields and constructors.
+You can't create an object of it. A child must complete all abstract methods or be abstract too.
+Choose an abstract class when children are closely related and share code. Choose an interface when you only want a common ability.
+~how
+abstract class Shape :: Says every shape has area().
+Circle extends Shape :: Writes the formula.
+Shape s = new Circle(2) :: The caller uses only Shape.
+~world A TV remote. You know the buttons, not the circuit.
+~code java
+abstract class Shape {
+    abstract double area();
+    void show() { System.out.printf("%.1f%n", area()); }
+}
+class Circle extends Shape {
+    double r; Circle(double r) { this.r = r; }
+    double area() { return Math.PI * r * r; }
+}
+new Circle(2).show();
+~out
+12.6
+~iq
+Can an abstract class have a constructor? :: Yes. It runs when a child object is created and sets the shared fields.
+~mis
+Trying `new Shape()`
+~rev
+abstract class: some code shared
+Can't be instantiated
+~quiz
+A class has one abstract method. The class must be :: abstract :: final :: static :: private :: Otherwise it doesn't compile.
+
+=== Encapsulation | I | 5
+~def Encapsulation keeps fields `private` and gives controlled access through methods.
+~detail
+Access levels, from tight to open: `private` (same class), default (same package), `protected` (package + children), `public` (everyone).
+A setter can check the value before saving it. That is the real benefit, not the getter itself.
+~how
+account.deposit(-50) :: Outside code calls a method.
+Check the amount :: Negative? Throw an exception.
+balance changes :: Only when valid.
+~world A medical shop counter. You ask, and the chemist takes it from the shelf.
+~code java
+class Account {
+    private double balance;
+    void deposit(double amt) {
+        if (amt <= 0) throw new IllegalArgumentException("Invalid amount");
+        balance += amt;
+    }
+    double getBalance() { return balance; }
+}
+~table
+Modifier | Class | Package | Child | World
+private | Yes | No | No | No
+default | Yes | Yes | No* | No
+protected | Yes | Yes | Yes | No
+public | Yes | Yes | Yes | Yes
+~iq
+What are the benefits of encapsulation? :: Values are validated, the inner design can change without breaking others, and data can't be corrupted from outside.
+~mis
+Making every field public “for now”
+~rev
+private fields, public methods
+Validate in the setter
+~quiz
+Which allows access only inside the same class? :: private :: protected :: public :: default :: It is the tightest level.
+
+=== Interfaces | I | 7
+~def An interface is a **contract**: a list of methods that a class promises to write.
+~detail
+A class uses `implements`, and it can implement **many** interfaces.
+Methods are public and abstract by default. Since Java 8, interfaces can also have `default` and `static` methods with a body.
+Fields are always `public static final`, so they are constants.
+An interface with one abstract method is a **functional interface**. You can write it as a lambda.
+~how
+interface Payable :: Declares pay().
+class Upi implements Payable :: Writes pay().
+Payable p = new Upi() :: Code depends on the contract only.
+~world A charging socket standard. Any phone that fits the standard can charge.
+~code java
+interface Payable { String pay(int amt); default String receipt() { return "Receipt sent"; } }
+class Upi implements Payable { public String pay(int amt) { return "Paid " + amt; } }
+
+Payable p = new Upi();
+System.out.println(p.pay(250) + ". " + p.receipt());
+Payable cash = amt -> "Cash " + amt;      // lambda
+System.out.println(cash.pay(100));
+~out
+Paid 250. Receipt sent
+Cash 100
+~table
+Point | Abstract class | Interface
+Keyword | extends | implements
+How many | One | Many
+Fields | Any kind | Constants only
+Constructor | Yes | No
+~iq
+What is the difference between an abstract class and an interface? :: An abstract class can hold state, constructors and shared code, and you extend only one. An interface is a contract, and a class can implement many.
+Why were default methods added? :: To add new methods to existing interfaces without breaking the classes that already implement them.
+~mis
+Forgetting `public` on the implemented method
+~rev
+Contract, many allowed
+default methods have a body
+~quiz
+A class can implement :: Many interfaces :: Only one interface :: No interface if it extends a class :: Two at most :: This is how Java gets multiple inheritance of type.
+
+=== Exception Handling | I | 8
+~def Exceptions are problems at run time. Java handles them with `try`, `catch`, `finally`, `throw` and `throws`.
+~detail
+**Checked** exceptions (IOException) must be caught or declared with `throws`. The compiler forces you.
+**Unchecked** exceptions (NullPointerException, ArithmeticException) extend RuntimeException. They usually mean a bug.
+**Errors** (OutOfMemoryError) are serious and normally not caught.
+**try-with-resources** closes files automatically.
+~how
+Throwable :: The top of the tree.
+Error or Exception :: Error is serious. Exception can be handled.
+RuntimeException :: Unchecked.
+Everything else under Exception :: Checked.
+~world Checked is “carry an umbrella, rain is forecast”. Unchecked is “you tripped because you weren't looking”.
+~code java
+static int divide(int a, int b) {
+    try { return a / b; }
+    catch (ArithmeticException e) { System.out.println("Can't divide by zero"); return 0; }
+    finally { System.out.println("Done"); }
+}
+System.out.println(divide(10, 0));
+~out
+Can't divide by zero
+Done
+0
+~table
+Word | Use
+throw | Actually throws an exception object
+throws | Declares that a method may throw
+final | Can't be changed
+finally | Always runs
+~iq
+What is the difference between checked and unchecked exceptions? :: Checked ones are verified by the compiler and must be handled or declared. Unchecked ones extend RuntimeException and usually come from bugs.
+What is the difference between throw and throws? :: throw raises one exception inside a method. throws is written in the method header to warn the caller.
+~mis
+Catching Exception before a more specific one. It won't compile
+~rev
+Checked: compiler forces you
+throw raises, throws declares
+~quiz
+NullPointerException is :: Unchecked :: Checked :: An Error :: A compile error :: It extends RuntimeException.
+IOException must be :: Caught or declared :: Ignored :: Always rethrown :: Marked static :: It is a checked exception.
+
+=== Java vs Python | I | 8
+~def Both are high-level and object-oriented. Java is stricter and usually faster. Python is shorter and quicker to write.
+~why If you know both, “which do you prefer and why?” is likely.
+~detail
+Give a balanced answer. For example: “I prefer Python for ML and quick APIs. I know Java fundamentals and like that the compiler catches type errors early.”
+Don't say one is better at everything.
+~how
+Small script or ML :: Python: less code, strong ML libraries.
+Large enterprise backend :: Java: static types, mature tools like Spring.
+Android :: Kotlin and Java.
+Coding round :: Use the one you are most fluent in.
+~world An auto-rickshaw and a bus. The auto starts quickly and goes anywhere. The bus needs a plan but carries more.
+~table
+Point | Java | Python
+Typing | Static | Dynamic
+Syntax | More code | Less code
+Speed | Usually faster (JIT) | Slower in pure loops
+Multiple inheritance | Only interfaces | Yes, with MRO
+Method overloading | Yes | No, use defaults
+Private | private keyword | Naming convention
+Memory | Garbage collector | Reference counting + GC
+Integer size | int has a limit | Unlimited
+~code java
+// Java
+for (int i = 0; i < 3; i++) System.out.println(i);
+// Python:  for i in range(3): print(i)
+~iq
+Which do you prefer, Java or Python? :: Pick one and give a reason from your own work, then say something fair about the other.
+Why is Java usually faster than Python? :: Types are known at compile time and the JIT compiler turns hot code into machine code. CPython interprets bytecode and checks types at run time.
+~mis
+Running down a language the company uses
+~rev
+Java: static, faster, more code
+Python: dynamic, shorter, ML
+~quiz
+Which language has unlimited-size integers by default? :: Python :: Java :: Both :: Neither :: Java's int overflows, and BigInteger is needed.

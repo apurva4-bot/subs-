@@ -1,0 +1,252 @@
+=== Images as Numbers | B | 8
+~def For a computer, an image is an **array of numbers**. Each small square is a **pixel**.
+~detail
+Grey image: shape (height, width), values 0 (black) to 255 (white). Colour image: (height, width, 3).
+OpenCV reads colours as **BGR**, not RGB. That is why a photo looks blue in Matplotlib if you forget to convert.
+**HSV** separates colour (hue) from brightness, so it is easier for “find all red things”.
+Coordinates are (x, y), but array indexing is [row, column], which is [y, x].
+~how
+Photo 1920 × 1080 :: Width × height.
+Array (1080, 1920, 3) :: Height first.
+img[10, 20] :: Row 10, column 20. Three values: B, G, R.
+~dia chain Photo → array
+Photo :: What you see.
+Pixels :: Small squares.
+B, G, R :: Three numbers, 0 to 255.
+Array :: height × width × 3
+~world A mosaic wall made of small coloured tiles.
+~code python
+import numpy as np
+img = np.zeros((2, 3, 3), dtype=np.uint8)
+img[0, 1] = (0, 0, 255)                    # red in BGR
+print(img.shape, img[0, 1], img.size)
+print(np.uint8(200) + np.uint8(100))       # uint8 goes round after 255
+~out
+(2, 3, 3) [  0   0 255] 18
+44
+~iq
+How is an image stored? :: As an array: height × width × channels, usually with values from 0 to 255.
+Why does an OpenCV image look wrong in Matplotlib? :: OpenCV uses BGR and Matplotlib expects RGB. Convert with cv2.cvtColor(img, cv2.COLOR_BGR2RGB).
+Why use HSV for finding a colour? :: Hue holds the colour alone, so shadows and light change it less.
+~mis
+Mixing (x, y) with [row, column]
+Adding uint8 values and going over 255. Use cv2.add
+~rev
+(height, width, channels), 0 to 255
+OpenCV = BGR
+~quiz
+A 640 × 480 colour photo has array shape :: (480, 640, 3) :: (640, 480, 3) :: (3, 640, 480) :: (480, 640) :: Height comes first.
+OpenCV's channel order is :: BGR :: RGB :: HSV :: CMYK :: Convert it for Matplotlib.
+
+=== OpenCV Basics | B | 9
+~def OpenCV is an open-source library for **reading, changing and analysing** images and video.
+~detail
+Read and write: `cv2.imread`, `cv2.imwrite`. If the path is wrong, imread returns **None** and gives no error.
+Change: `cv2.resize(img, (width, height))`, crop with slicing `img[y1:y2, x1:x2]`, `cv2.rotate`.
+Draw: `cv2.rectangle`, `cv2.putText`.
+Video: `cv2.VideoCapture(0)` reads the webcam frame by frame.
+~how
+Read a frame :: From a file or camera.
+Convert to grey :: Less data.
+Process :: Blur, edges, detect.
+Draw the result :: Box and text.
+Show or save :: Repeat for the next frame.
+~dia chain The first five calls
+imread :: Load.
+cvtColor :: BGR → grey.
+resize :: Smaller.
+rectangle :: Draw.
+imwrite :: Save.
+~world Photo editing, but with code, so it can run on 10,000 pictures.
+~code python
+import cv2, numpy as np
+img = np.full((100, 200, 3), 255, np.uint8)
+cv2.rectangle(img, (50, 20), (150, 80), (0, 0, 0), -1)
+grey = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+small = cv2.resize(grey, (100, 50))
+crop = grey[20:80, 50:150]
+print(grey.shape, small.shape, crop.mean(), cv2.imread("nofile.jpg") is None)
+~out
+(100, 200) (50, 100) 0.0 True
+~iq
+What have you used OpenCV for? :: Say only what is true. A small honest example is good: reading images, converting to grey, finding edges and detecting faces with a ready model.
+What does cv2.imread return if the file is missing? :: None. So I check it before using the image.
+~mis
+Giving resize (height, width). It wants (width, height)
+~try
+Count how many dark pixels are in a grey image. :: `(grey < 100).sum()`
+~rev
+imread, cvtColor, resize, imwrite
+Check for None
+~quiz
+cv2.resize takes size as :: (width, height) :: (height, width) :: One number :: (channels, width) :: The opposite order of shape.
+
+=== Image Processing | I | 12
+~def Changing an image to **remove noise** or to **show the important parts**.
+~detail
+**Blur:** Gaussian for general noise, **median** for salt-and-pepper dots.
+**Threshold:** makes black and white. **Otsu** finds the limit automatically. **Adaptive** is better with uneven light.
+**Edges:** Sobel finds changes. **Canny** = blur, gradient, thin the edges, and keep strong ones with two limits.
+**Morphology:** erosion shrinks, dilation grows. **Opening** removes small dots. **Closing** fills small holes.
+**Contours:** the outlines of shapes, used for counting objects.
+All filters work by **convolution**: a small matrix (kernel) slides over the picture.
+~how
+Photo of coins :: Colour.
+Grey + blur :: Less noise.
+Otsu threshold :: Coins white, background black.
+Opening :: Remove dots.
+findContours :: Count the outlines.
+~dia chain Counting coins
+Grey :: One channel.
+Blur :: Less noise.
+Threshold :: Black and white.
+Contours :: Outlines.
+Count :: 7 coins
+~world Cleaning your glasses before counting the birds.
+~code python
+import cv2, numpy as np
+img = np.zeros((120, 200), np.uint8)
+for x in (40, 100, 160): cv2.circle(img, (x, 60), 20, 200, -1)
+img[5, 5] = 255                                     # one noisy dot
+clean = cv2.medianBlur(img, 5)
+_, bw = cv2.threshold(clean, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+cnts, _ = cv2.findContours(bw, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+print(len(cnts), cv2.Canny(img, 50, 150).max())
+~out
+3 255
+~table
+Task | Use
+Salt-and-pepper noise | Median blur
+Black and white, even light | Otsu threshold
+Uneven light | Adaptive threshold
+Object outlines | findContours
+Edges | Canny
+~iq
+What are the steps of Canny edge detection? :: Gaussian blur, find gradients, thin the edges (non-maximum suppression), and keep edges with two limits (hysteresis).
+What is the difference between erosion and dilation? :: Erosion removes pixels at the border and shrinks shapes. Dilation adds pixels and grows them.
+What is a kernel? :: A small matrix that slides over the image. Different numbers give blur, sharpen or edge effects.
+~mis
+Finding edges without blurring, which gives noisy edges
+~rev
+Median for dots, Otsu for threshold
+Opening = erode then dilate
+~quiz
+Remove small white dots but keep big shapes. Use :: Opening :: Closing :: Dilation :: Resize :: Erosion removes dots, dilation brings the shapes back.
+How many threshold limits does Canny use? :: Two :: One :: Three :: None :: A low and a high limit.
+
+=== Object Detection and IoU | I | 11
+~def Object detection says **what** is in the picture and **where**, with a box around each object.
+~detail
+**Classification:** one label for the image. **Detection:** boxes + labels. **Segmentation:** the exact pixels.
+**IoU** (Intersection over Union) = common area ÷ total area. It says how well a predicted box fits the true box. Above 0.5 is often counted as correct.
+**NMS** (non-maximum suppression): keep the box with the highest score and remove others that overlap too much with it.
+**mAP:** mean average precision over all classes. mAP50 uses IoU 0.5. mAP50-95 averages over stricter limits.
+**Two-stage** detectors (Faster R-CNN) first find regions, then classify. **One-stage** (YOLO, SSD) do both at once, so they are faster.
+~how
+Model gives 6 boxes on one shoe :: Scores from 0.4 to 0.9.
+Take the best, 0.9 :: Keep it.
+Check IoU of others with it :: Above 0.5?
+Remove them :: One shoe, one box.
+~dia chain How good is the box?
+Real box :: Drawn by a human.
+Predicted box :: From the model.
+Overlap ÷ union :: IoU.
+≥ 0.5 :: Often counted as correct.
+~world Two people draw a circle around the same house on a map. IoU tells how much their circles match.
+~code python
+def iou(a, b):                     # boxes as x1, y1, x2, y2
+    w = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    h = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = w * h
+    area = lambda r: (r[2] - r[0]) * (r[3] - r[1])
+    return inter / (area(a) + area(b) - inter)
+print(round(iou((0, 0, 10, 10), (5, 0, 15, 10)), 2), iou((0, 0, 1, 1), (5, 5, 6, 6)))
+~out
+0.33 0.0
+~iq
+What is IoU? :: The common area of two boxes divided by their combined area. 1 is a perfect match and 0 means no overlap.
+Why do we need NMS? :: A detector gives several boxes for one object. NMS keeps the best and removes the overlapping ones.
+What is mAP? :: The average precision for each class, averaged over classes. Higher is better.
+~mis
+Forgetting to subtract the common area in the union
+~try
+Two 10×10 boxes share a 10×5 area. IoU? :: 50 / (100 + 100 − 50) = 0.33.
+~rev
+IoU = common ÷ union
+NMS removes duplicates
+~quiz
+IoU of two identical boxes? :: 1 :: 0 :: 0.5 :: 2 :: Common area equals the union.
+Exact pixels of each object is called :: Segmentation :: Detection :: Classification :: Regression :: Detection gives only boxes.
+
+=== YOLO | I | 12
+~def YOLO (**You Only Look Once**) is a very fast one-stage detector. It looks at the image once and gives all boxes together.
+~detail
+The first version (2015) divided the image into a grid. The cell that holds an object's centre was responsible for it. Newer versions improve the network, but the idea of one single pass stays.
+Three parts: **backbone** (finds features), **neck** (mixes sizes), **head** (gives boxes and classes).
+Each result has: class, **confidence**, and box.
+Models come in sizes: n (nano), s, m, l, x. Nano is fast, x is accurate.
+To train on your own data you need images, a **label file** for each (class, x-centre, y-centre, width, height, all from 0 to 1), and a small YAML file.
+~how
+Image resized to 640 :: Fixed input size.
+One pass through the network :: Many candidate boxes.
+Remove weak ones :: Confidence below 0.25.
+NMS :: Remove duplicates (some new versions don't need it).
+Boxes + labels :: Draw with OpenCV.
+~dia chain One look
+Photo :: 640 × 640.
+One network pass :: Many boxes at once.
+Confidence :: Remove weak ones.
+NMS :: Remove doubles.
+Result :: “shoe 0.92” + box
+~world One quick look at a room and you know: two chairs, one table. You don't check every corner separately.
+~code python
+# In Colab: pip install ultralytics
+from ultralytics import YOLO
+model = YOLO("yolo11n.pt")                      # small, already trained
+result = model("street.jpg", conf=0.4)[0]
+for b in result.boxes:
+    print(result.names[int(b.cls)], round(float(b.conf), 2), b.xyxy[0].tolist())
+# Your own data: model.train(data="shoes.yaml", epochs=50, imgsz=640)
+~table
+Point | YOLO | Faster R-CNN
+Stages | One | Two
+Speed | Real time | Slower
+Good for | Video, phones | When accuracy matters more
+~iq
+How does YOLO work? :: The full image goes through the network once. It predicts boxes, classes and confidence together. Weak and duplicate boxes are then removed.
+Why is YOLO faster than R-CNN? :: R-CNN types first find regions and then classify each. YOLO does everything in one pass.
+What does a YOLO label file look like? :: One line per object: class, x-centre, y-centre, width, height, all divided by the image size.
+~mis
+Writing pixel values in the label file. They must be from 0 to 1
+~try
+Box from (100, 50) to (300, 150) in a 400 × 200 image. YOLO label? :: Centre (200, 100) → 0.5 0.5, size 200 × 100 → 0.5 0.5.
+~rev
+One pass: class, confidence, box
+n s m l x: small to large
+~quiz
+Which YOLO size is best for a phone? :: n :: x :: l :: m :: Nano is the smallest and fastest.
+In a YOLO label, the first number is the :: Class :: Width :: Confidence :: Image id :: Then centre x, centre y, width, height.
+
+=== Computer Vision Interview Round | A | 15
+~def Mixed questions, and one small project that makes your CV section real.
+~how
+Choose a tiny project :: Count people or shoes in photos.
+Pre-trained YOLO nano :: In Google Colab.
+Draw boxes with OpenCV :: Save the result.
+Test on 20 photos :: Write down mistakes.
+Put it on GitHub :: With a README and pictures.
+~world One small dish cooked by you is better than ten recipes you have read.
+~iq
+Choose one: image classification or detection for counting cars? :: Detection, because I need the number and position of cars, not one label for the picture.
+The model works in daylight but fails at night. Why? :: The training data had few night photos. I would add night images and brightness augmentation.
+What is data augmentation for images? :: Flips, turns, crops and brightness changes that create more training examples.
+How do you reduce processing time on video? :: A smaller model, a smaller image size, every second or third frame, and a GPU.
+What is OCR? :: Optical Character Recognition: reading text from an image. Tesseract is a well-known free tool.
+~mis
+Claiming experience you can't show
+~rev
+Classification, detection, segmentation
+IoU, NMS, mAP
+~quiz
+Counting shoes in a photo needs :: Detection :: Classification :: OCR :: Regression only :: Each shoe needs its own box.
+Reading a price tag needs :: OCR :: NMS :: K-Means :: Erosion only :: It turns image text into real text.

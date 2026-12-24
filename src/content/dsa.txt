@@ -1,0 +1,2513 @@
+=== Arrays | B | 10 | Linear structures
+~def An array stores items **next to each other** in memory, so you can jump to any position directly.
+~why Most coding-round questions start with an array.
+~detail
+Reading by index is O(1), because address = start + index × size.
+Inserting or deleting in the middle is O(n), because the others shift.
+Python's list is a dynamic array.
+Key patterns: **two pointers**, **sliding window**, **prefix sum**, **one-pass tracking**.
+~how
+sum of a window of 3 :: Add the first three.
+Slide by one :: Add the new item, subtract the old one.
+Keep the best :: No need to add all three again. O(n).
+~world Numbered lockers in a row. Go straight to locker 7.
+~code python
+def max_window(a, k):                 # sliding window, O(n)
+    cur = best = sum(a[:k])
+    for i in range(k, len(a)):
+        cur += a[i] - a[i - k]
+        best = max(best, cur)
+    return best
+
+def reverse(a):                       # two pointers, O(1) extra space
+    l, r = 0, len(a) - 1
+    while l < r:
+        a[l], a[r] = a[r], a[l]
+        l, r = l + 1, r - 1
+    return a
+
+print(max_window([2, 1, 5, 1, 3, 2], 3), reverse([1, 2, 3]))
+~out
+9 [3, 2, 1]
+~pro
+Instant access by index
+Simple and memory friendly
+~con
+Slow insert and delete in the middle
+~iq
+Why is array access O(1)? :: Items are the same size and side by side, so the address is calculated directly from the index.
+Find the missing number from 1 to n. :: Expected sum n(n+1)/2 minus the actual sum. O(n) time, O(1) space.
+~mis
+Going one index too far
+~try
+Rotate [1,2,3,4,5] right by 2. :: `k %= n; a[-k:] + a[:-k]` gives [4,5,1,2,3]. In place: reverse all, then reverse the two parts.
+Best time to buy and sell one stock. :: Track the lowest price so far and the best profit in one pass.
+~rev
+Index O(1), insert in the middle O(n)
+Two pointers, window, prefix sum
+~quiz
+Deleting the first item of an array costs :: O(n) :: O(1) :: O(log n) :: O(n²) :: All others shift left.
+
+=== Strings | B | 8 | Linear structures
+~def A string is an array of characters. In Python and Java it can't be changed in place.
+~detail
+**Counting letters** solves anagrams and duplicates. **Two pointers** solves palindromes. **Sliding window** solves “longest substring” problems.
+~how
+"racecar" :: left = 0, right = 6.
+r == r :: Move both inwards.
+a == a, c == c :: Continue.
+Pointers meet :: It is a palindrome.
+~world Reading a word from both ends with two fingers.
+~code python
+def is_palindrome(s):
+    s = [c.lower() for c in s if c.isalnum()]
+    l, r = 0, len(s) - 1
+    while l < r:
+        if s[l] != s[r]: return False
+        l, r = l + 1, r - 1
+    return True
+
+def is_anagram(a, b):
+    from collections import Counter
+    return Counter(a) == Counter(b)
+
+print(is_palindrome("Nurses run"), is_anagram("listen", "silent"))
+~out
+True True
+~iq
+How do you check a palindrome without extra space? :: Two pointers from both ends, comparing and moving inwards. O(n) time and O(1) space.
+~mis
+Forgetting capital letters and spaces
+~try
+Compress "aaabb" to "a3b2". :: Walk through, count while the letter is the same, and add letter + count when it changes.
+~rev
+Count, two pointers, window
+~quiz
+Best tool to compare letter counts? :: A hash map :: A stack :: A tree :: Binary search :: Counter is a hash map.
+
+=== Linked Lists | I | 10 | Linear structures
+~def A linked list is a chain of **nodes**. Each node has a value and a link to the next node.
+~detail
+Nodes can be anywhere in memory. There is no index, so reaching the 5th node means walking there: O(n).
+Adding at the head is O(1), because only one link changes.
+**Singly** linked goes one way. **Doubly** linked goes both ways. **Circular** connects the end to the start.
+**Fast and slow pointers** find the middle and detect a cycle.
+~fig linked
+~how
+prev = None, cur = head :: Start.
+Save cur.next :: Or you will lose the rest.
+cur.next = prev :: Turn the arrow back.
+Move both forward :: Repeat until cur is None. prev is the new head.
+~world A treasure hunt. Each clue tells you only where the next one is.
+~code python
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+def reverse(head):
+    prev = None
+    while head:
+        head.next, prev, head = prev, head, head.next
+    return prev
+
+def has_cycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+        if slow is fast: return True
+    return False
+
+n = reverse(Node(1, Node(2, Node(3))))
+print(n.val, n.next.val, n.next.next.val, has_cycle(n))
+~out
+3 2 1 False
+~table
+Point | Array | Linked list
+Access by index | O(1) | O(n)
+Insert at the front | O(n) | O(1)
+Extra memory | None | One link per node
+~iq
+How do you detect a cycle? :: Floyd's method: slow moves one step and fast moves two. If they meet, there is a cycle. O(n) time and O(1) space.
+How do you find the middle node? :: When fast reaches the end, slow is at the middle.
+~mis
+Losing the rest of the list while reversing
+Not handling an empty list
+~try
+Merge two sorted linked lists. :: Use a dummy node. Attach the smaller node each time, then attach what is left.
+~rev
+No index, easy insert at head
+Slow and fast pointers
+~quiz
+Inserting at the head of a linked list is :: O(1) :: O(n) :: O(log n) :: O(n²) :: Only one link changes.
+
+=== Stacks | B | 7 | Linear structures
+~def A stack is **LIFO**: Last In, First Out.
+~detail
+Operations: **push**, **pop**, **peek**. All O(1).
+In Python, a list works: `append` and `pop`.
+Uses: undo, browser back, function calls, matching brackets, evaluating expressions.
+~fig stack
+~world A pile of plates. You take the top one.
+~code python
+def valid(s):
+    pairs, st = {")": "(", "]": "[", "}": "{"}, []
+    for c in s:
+        if c in "([{":
+            st.append(c)
+        elif not st or st.pop() != pairs[c]:
+            return False
+    return not st
+
+print(valid("{[()]}"), valid("(]"))
+~out
+True False
+~how
+Read "{" :: Push.
+Read "[" :: Push.
+Read "]" :: Pop "[". It matches.
+Read "}" :: Pop "{". It matches.
+Stack is empty :: The string is valid.
+~iq
+Where are stacks used in real systems? :: The call stack for functions, undo in editors, and checking brackets in compilers.
+How do you build a queue from two stacks? :: Push into the first. When you need to remove, move everything to the second, which reverses the order. Average O(1).
+~mis
+Popping from an empty stack
+~try
+Next greater element for [2, 1, 3]. :: Keep a stack of indexes waiting for a bigger value. Answer: [3, 3, -1].
+~rev
+LIFO, push, pop, peek
+Brackets → stack
+~quiz
+Push 1, 2, 3, then pop. What comes out? :: 3 :: 1 :: 2 :: Nothing :: Last in, first out.
+
+=== Queues | B | 6 | Linear structures
+~def A queue is **FIFO**: First In, First Out.
+~detail
+Operations: **enqueue** at the back, **dequeue** from the front.
+In Python use `collections.deque`. `list.pop(0)` is O(n).
+Types: circular queue, **deque** (both ends) and **priority queue** (smallest or most important first, made with a heap).
+Uses: printers, task queues, BFS in graphs, CPU scheduling.
+~fig queue
+~how
+People join at the back :: enqueue.
+The first person is served :: dequeue.
+Everyone keeps their order :: FIFO.
+~world The line at a railway ticket counter.
+~code python
+from collections import deque
+import heapq
+q = deque(["A", "B"])
+q.append("C")
+print(q.popleft())
+
+h = [(2, "normal"), (1, "urgent")]
+heapq.heapify(h)
+print(heapq.heappop(h)[1])
+~out
+A
+urgent
+~table
+Point | Stack | Queue
+Order | LIFO | FIFO
+Graph search | DFS | BFS
+Example | Undo | Printer
+~iq
+What is the difference between a stack and a queue? :: A stack removes the newest item first. A queue removes the oldest first.
+~mis
+Using a list with pop(0) for a big queue
+~rev
+FIFO, use deque
+Priority queue = heap
+~quiz
+BFS uses a :: Queue :: Stack :: Set only :: Tree :: It visits level by level.
+
+=== Hash Tables | B | 8 | Lookup and search
+~def A hash table stores key-value pairs and finds a key in **O(1) on average**.
+~detail
+A **hash function** turns a key into a number, and that number gives the slot (bucket).
+Two keys can land in the same slot. This is a **collision**. Solutions: **chaining** (a small list in each slot) or **open addressing** (try another slot; Python does this).
+When the table fills up, it grows and everything is placed again: **rehashing**.
+Worst case is O(n), if all keys collide.
+~how
+key "price" :: hash("price") = a big number.
+number % table size :: Slot 5.
+Slot 5 is empty? :: Store it there.
+Taken by another key? :: Collision. Try another slot or add to the chain.
+~world Coat counter tokens. Your token number leads straight to your coat.
+~code python
+def group_anagrams(words):
+    groups = {}
+    for w in words:
+        groups.setdefault("".join(sorted(w)), []).append(w)
+    return list(groups.values())
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat"]))
+~out
+[['eat', 'tea', 'ate'], ['tan', 'nat']]
+~iq
+What is a collision and how is it handled? :: Two keys get the same slot. Chaining keeps a list in the slot, and open addressing looks for another free slot.
+What is the worst-case lookup time? :: O(n), when many keys collide. A good hash function and resizing keep the average at O(1).
+~mis
+Saying lookup is always O(1)
+~try
+First non-repeating character. :: Count with a dict, then scan again for count 1.
+~rev
+Hash → slot
+Average O(1), worst O(n)
+~quiz
+Two keys in one slot is called a :: Collision :: Rotation :: Deadlock :: Overflow :: It is solved by chaining or probing.
+
+=== Searching | B | 8 | Lookup and search
+~def Searching means finding an item. **Linear search** checks one by one. **Binary search** halves a **sorted** list each time.
+~fig binary
+~detail
+Binary search needs sorted data. Compare with the middle. If the target is smaller, go left. If it's bigger, go right.
+A million items need only about 20 checks, because log2(1,000,000) ≈ 20.
+~how
+lo = 0, hi = n − 1 :: The whole list.
+mid = (lo + hi) // 2 :: Look at the middle.
+Equal? :: Return mid.
+Smaller or bigger? :: Move hi or lo past mid.
+lo > hi :: Not found.
+~world Opening a dictionary in the middle to find a word.
+~code python
+def binary_search(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x: return mid
+        if a[mid] < x: lo = mid + 1
+        else: hi = mid - 1
+    return -1
+print(binary_search([3, 8, 12, 19, 25], 19), binary_search([3, 8], 5))
+~out
+3 -1
+~table
+Point | Linear | Binary
+Needs sorted data | No | Yes
+Time | O(n) | O(log n)
+Good for | Small or unsorted lists | Large sorted lists
+~iq
+Why is binary search O(log n)? :: Each step cuts the remaining items in half, so the number of steps is log2 n.
+~mis
+Writing `lo < hi` and missing the last item
+Setting lo = mid, which can loop forever
+~try
+First position of 5 in [1,5,5,5,9]. :: When a[mid] == 5, save mid and keep going left with hi = mid − 1.
+~rev
+Sorted → binary search
+lo = mid + 1, hi = mid − 1
+~quiz
+Binary search on 1,000 sorted items needs at most about :: 10 checks :: 500 checks :: 1,000 checks :: 100 checks :: 2 to the power 10 is 1,024.
+
+=== Sorting | I | 12 | Lookup and search
+~def Sorting puts items in order. Simple sorts are O(n²). Good ones are O(n log n).
+~fig sort
+~detail
+**Bubble:** swap wrong neighbours, so the biggest moves to the end. **Selection:** pick the smallest each time. **Insertion:** put each item into its place on the left, like cards in your hand. It is great for nearly sorted data.
+**Merge:** split in half, sort both, merge. Always O(n log n) but needs O(n) space.
+**Quick:** choose a pivot, smaller left, bigger right. Average O(n log n), worst O(n²).
+A **stable** sort keeps equal items in their original order.
+Python's `sort` uses a merge-insertion hybrid called Timsort and is stable.
+~how
+[7, 3, 9, 2] :: Split into halves.
+[7, 3] and [9, 2] :: Split again.
+[3, 7] and [2, 9] :: Sort the small ones.
+[2, 3, 7, 9] :: Merge by taking the smaller front item.
+~world Arranging playing cards in your hand is insertion sort.
+~code python
+def insertion_sort(a):
+    for i in range(1, len(a)):
+        x, j = a[i], i - 1
+        while j >= 0 and a[j] > x:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = x
+    return a
+
+def merge_sort(a):
+    if len(a) < 2: return a
+    m = len(a) // 2
+    l, r, out = merge_sort(a[:m]), merge_sort(a[m:]), []
+    i = j = 0
+    while i < len(l) and j < len(r):
+        if l[i] <= r[j]: out.append(l[i]); i += 1
+        else: out.append(r[j]); j += 1
+    return out + l[i:] + r[j:]
+
+print(insertion_sort([5, 2, 4]), merge_sort([7, 3, 9, 2]))
+~out
+[2, 4, 5] [2, 3, 7, 9]
+~table
+Sort | Best | Average | Worst | Space | Stable
+Bubble | n (with early stop) | n² | n² | 1 | Yes
+Selection | n² | n² | n² | 1 | No
+Insertion | n | n² | n² | 1 | Yes
+Merge | n log n | n log n | n log n | n | Yes
+Quick | n log n | n log n | n² | log n | No
+~iq
+Merge sort or quick sort? :: Merge is stable and always O(n log n), but needs extra memory. Quick is usually faster in practice and sorts in place, with a rare O(n²) worst case.
+When is insertion sort a good choice? :: For small or nearly sorted lists, where it is close to O(n).
+What is a stable sort? :: Equal items keep their original order, which matters when sorting by a second field.
+~mis
+Saying quick sort is always O(n log n)
+~rev
+Simple: n². Merge, quick: n log n
+Insertion loves nearly sorted data
+~quiz
+Which is always O(n log n)? :: Merge sort :: Quick sort :: Bubble sort :: Insertion sort :: Quick sort can fall to O(n²).
+Nearly sorted list. Best simple choice? :: Insertion sort :: Selection sort :: Quick sort with first pivot :: Bubble without early stop :: It is close to O(n).
+
+=== Binary Search in Detail | B | 14 | Binary search
+~def Binary search finds an item in a **sorted** list by looking at the middle and throwing away **half** of the list each time.
+~why Almost every company asks it. Many people know the idea but write the borders wrong, so practise until you can write it without looking.
+~detail
+Keep one promise: **if x is in the list, it is between lo and hi**. Every line protects that promise.
+`mid` is too small → x can only be to the right → `lo = mid + 1`. `mid` is too big → `hi = mid - 1`. We use + 1 and − 1 because mid is already checked.
+The loop runs while `lo <= hi`. When lo == hi, one item is still left to check, so the `=` is important.
+**How fast?** Each step halves the list: 1,000 → 500 → 250 → … → 1. That is about 10 steps. For a million, 20 steps.
+**Memory hook:** three lines to remember: `while lo <= hi`, `lo = mid + 1`, `hi = mid - 1`.
+~how
+Find 23 in [2, 5, 8, 12, 16, 23, 38, 56, 72, 91] :: lo = 0, hi = 9.
+mid = 4, value 16 :: Too small. lo = 5.
+mid = 7, value 56 :: Too big. hi = 6.
+mid = 5, value 23 :: Found at index 5 after 3 looks.
+~fig binary
+~world Guess a number from 1 to 100. You say 50. “Higher.” You say 75. At most 7 guesses.
+~code python
+def binary_search(a, x):
+    lo, hi = 0, len(a) - 1        ## x can be anywhere, so the borders are the first and last index.
+    while lo <= hi:               ## There is still at least one item to check.
+        mid = (lo + hi) // 2      ## The middle index, rounded down.
+        if a[mid] == x:           ## Lucky? Then we are done.
+            return mid            ## Return the index, not the value.
+        if a[mid] < x:            ## The middle is too small, so the left half is useless.
+            lo = mid + 1          ## Continue on the right, without mid.
+        else:                     ## The middle is too big, so the right half is useless.
+            hi = mid - 1          ## Continue on the left, without mid.
+    return -1                     ## The borders crossed, so x isn't in the list.
+
+print(binary_search([2, 5, 8, 12, 16, 23, 38, 56, 72, 91], 23))
+print(binary_search([2, 5, 8, 12], 7))
+~out
+5
+-1
+~table Iterations: find 23
+Step | lo | hi | mid | a[mid] | Decision
+1 | 0 | 9 | 4 | 16 | Too small: lo = 5
+2 | 5 | 9 | 7 | 56 | Too big: hi = 6
+3 | 5 | 6 | 5 | 23 | Found. Return 5
+List: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+~table Iterations: find 72
+Step | lo | hi | mid | a[mid] | Decision
+1 | 0 | 9 | 4 | 16 | Too small: lo = 5
+2 | 5 | 9 | 7 | 56 | Too small: lo = 8
+3 | 8 | 9 | 8 | 72 | Found. Return 8
+List: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+~table Iterations: find 7 (not in the list)
+Step | lo | hi | mid | a[mid] | Decision
+1 | 0 | 9 | 4 | 16 | Too big: hi = 3
+2 | 0 | 3 | 1 | 5 | Too small: lo = 2
+3 | 2 | 3 | 2 | 8 | Too big: hi = 1
+4 | 2 | 1 | none | none | lo > hi. Return -1
+List: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+~table Loop or recursion
+Point | Loop | Recursion
+Space | O(1) | O(log n) for the call stack
+In interviews | Preferred | Good to know as a second version
+~prob Recursive binary search
+Write binary search with recursion.
+---
+The base case is lo > hi. Each call gets new borders. Don't forget to return the recursive call.
+---
+def search(a, x, lo, hi):
+    if lo > hi:
+        return -1
+    mid = (lo + hi) // 2
+    if a[mid] == x:
+        return mid
+    if a[mid] < x:
+        return search(a, x, mid + 1, hi)
+    return search(a, x, lo, mid - 1)
+print(search([1, 4, 6, 9, 15], 9, 0, 4))
+~prob Where should x be inserted?
+Return the index of x, or the place where it should go to keep the list sorted. Example: [1, 3, 5, 6], 2 → 1
+---
+Normal binary search. When it ends without success, lo is the right place.
+---
+def insert_place(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return lo
+print(insert_place([1, 3, 5, 6], 2), insert_place([1, 3, 5, 6], 7))
+~prob Search in a descending list
+The list goes from big to small. Example: [9, 7, 4, 1], 4 → 2
+---
+Only the direction changes. If a[mid] is bigger than x, go right.
+---
+def search_desc(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[mid] > x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+print(search_desc([9, 7, 4, 1], 4))
+~iq
+Why does the list have to be sorted? :: Because one look at the middle must tell us which half can't contain x. Without order it tells nothing.
+What happens if you write lo = mid and not mid + 1? :: With two items left, mid can stay equal to lo, so the loop never ends.
+Why do some people write lo + (hi - lo) // 2? :: In Java and C++, lo + hi can become too big for an int. Python integers have no such limit.
+How many steps at most for 1,000 items? :: 10, because 2¹⁰ = 1,024.
+The list isn't sorted. Should you sort it first? :: For one search, no: linear search is O(n) and sorting is O(n log n). For many searches, yes.
+~mis
+while lo < hi in this version: the last item is never checked
+lo = mid, which can loop forever
+Using it on a linked list, where reaching the middle is slow
+~rev
+lo <= hi, mid + 1, mid − 1
+Sorted data only
+O(log n), a million in 20 steps
+~quiz
+[1, 3, 5, 7, 9], find 7. The first mid value is :: 5 :: 3 :: 7 :: 9 :: Index (0 + 4) // 2 = 2.
+And the next mid value? :: 7 :: 9 :: 5 :: 3 :: lo = 3, hi = 4, mid = 3.
+The loop ends without success when :: lo > hi :: lo == hi :: mid == 0 :: a[mid] == x :: No item is left between the borders.
+
+=== Binary Search Patterns | I | 16 | Binary search
+~def Many problems hide a binary search. Look for something that goes **no, no, no, yes, yes, yes**, and find the **first yes**.
+~why First and last position, rotated array and “minimum speed” questions are the usual next step after plain binary search.
+~detail
+**Lower bound:** first index where a[i] ≥ x. **Upper bound:** first index where a[i] > x. The count of x is upper − lower.
+Here we use a second style: `while lo < hi`, `hi = mid`, `lo = mid + 1`. We keep mid when it is a “yes”, because it can be the answer. At the end lo == hi, and that is the answer.
+**Rotated array:** [4, 5, 6, 7, 0, 1, 2]. One half is always sorted. Check if x is in the sorted half. If not, go to the other.
+**Search on the answer:** no list at all. Try a value, ask “is it enough?”, and halve the range of possible answers.
+Python has `bisect_left` and `bisect_right` for lower and upper bound.
+~how
+[1, 2, 2, 2, 3], first index with value ≥ 2 :: no, yes, yes, yes, yes.
+mid = 2 is yes :: hi = 2. Keep it.
+mid = 1 is yes :: hi = 1.
+mid = 0 is no :: lo = 1.
+lo == hi == 1 :: The first yes.
+~world Finding the day when milk went bad. Good, good, good, bad, bad. You don't taste every day. You check the middle day.
+~code python
+def lower_bound(a, x):
+    lo, hi = 0, len(a)            ## hi is len(a), because the answer can be “after the last item”.
+    while lo < hi:                ## Stop when only one place is left.
+        mid = (lo + hi) // 2      ## The middle.
+        if a[mid] >= x:           ## A “yes”. It can be the first one, so keep it.
+            hi = mid              ## Not mid - 1, because mid may be the answer.
+        else:                     ## A “no”. The answer is after mid.
+            lo = mid + 1          ## So skip mid.
+    return lo                     ## lo == hi: the first “yes”.
+
+a = [1, 2, 2, 2, 3]
+first = lower_bound(a, 2)         ## First 2.
+after = lower_bound(a, 3)         ## For whole numbers, the first 3 is where the 2s end.
+print(first, after - 1, after - first)   ## First index, last index, how many.
+~out
+1 3 3
+~table The two styles side by side
+Point | Find exactly x | Find the first yes
+hi starts at | len(a) − 1 | len(a)
+Loop | lo <= hi | lo < hi
+Go left | hi = mid − 1 | hi = mid
+Go right | lo = mid + 1 | lo = mid + 1
+Answer | mid, or −1 | lo
+Don't mix the two styles. That is where most bugs come from.
+~prob Search in a rotated sorted list
+Example: [4, 5, 6, 7, 0, 1, 2], find 0 → 4
+---
+If a[lo] <= a[mid], the left half is sorted. Is x inside it? If yes, go left, else right. Otherwise the right half is sorted.
+---
+def search_rotated(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[lo] <= a[mid]:
+            if a[lo] <= x < a[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:
+            if a[mid] < x <= a[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+print(search_rotated([4, 5, 6, 7, 0, 1, 2], 0))
+~prob Minimum of a rotated list
+Example: [4, 5, 6, 1, 2] → 1
+---
+Compare with the last item. If a[mid] > a[hi], the minimum is on the right.
+---
+def find_min(a):
+    lo, hi = 0, len(a) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] > a[hi]:
+            lo = mid + 1
+        else:
+            hi = mid
+    return a[lo]
+print(find_min([4, 5, 6, 1, 2]))
+~prob Square root without sqrt
+Return the whole part of the square root. Example: 27 → 5
+---
+Search on the answer: the biggest m with m × m <= n.
+---
+def int_sqrt(n):
+    lo, hi, best = 0, n, 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if mid * mid <= n:
+            best = mid
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return best
+print(int_sqrt(27), int_sqrt(16))
+~prob Find a peak
+Return the index of an item bigger than its neighbours. Example: [1, 3, 8, 6, 2] → 2
+---
+If the right neighbour is bigger, a peak must be on the right. Walk uphill.
+---
+def peak(a):
+    lo, hi = 0, len(a) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] < a[mid + 1]:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+print(peak([1, 3, 8, 6, 2]))
+~prob Koko eats bananas (search on the answer)
+Piles of bananas, h hours. Each hour she eats up to k from one pile. Find the smallest k. Example: [3, 6, 7, 11], h = 8 → 4
+---
+Slow speeds are “no”, fast speeds are “yes”. Find the first yes between 1 and the biggest pile.
+---
+def min_speed(piles, h):
+    lo, hi = 1, max(piles)
+    while lo < hi:
+        k = (lo + hi) // 2
+        hours = sum((p + k - 1) // k for p in piles)
+        if hours <= h:
+            hi = k
+        else:
+            lo = k + 1
+    return lo
+print(min_speed([3, 6, 7, 11], 8))
+~prob Search in a sorted matrix
+Each row is sorted, and each row starts after the end of the row before. Find x.
+---
+Think of it as one long list. Row = mid // columns, column = mid % columns.
+---
+def in_matrix(m, x):
+    cols = len(m[0])
+    lo, hi = 0, len(m) * cols - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        v = m[mid // cols][mid % cols]
+        if v == x:
+            return True
+        if v < x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return False
+print(in_matrix([[1, 3, 5], [7, 9, 11]], 9), in_matrix([[1, 3, 5], [7, 9, 11]], 8))
+~iq
+How do you count how often x occurs in a sorted list? :: Upper bound minus lower bound. Two binary searches, O(log n).
+How do you see that a problem needs binary search? :: The data is sorted, or the answer has a border: everything before it fails and everything after it works.
+Why hi = mid in the first-yes style? :: Because mid passed the test, it can be the answer. mid − 1 could throw it away.
+What do bisect_left and bisect_right return? :: The first place with a value ≥ x, and the first place with a value > x.
+~mis
+Mixing lo <= hi with hi = mid, which never ends
+~rev
+No no yes yes → first yes
+lo < hi, hi = mid, lo = mid + 1
+Rotated: one half is always sorted
+~quiz
+lower_bound([1, 3, 3, 5], 3) is :: 1 :: 2 :: 3 :: 0 :: The first 3.
+In [6, 7, 1, 2, 3], mid = 2. Which half is sorted? :: The right one, [1, 2, 3] :: The left one :: Both :: None :: a[lo] = 6 is bigger than a[mid] = 1.
+Smallest speed that finishes in time is a :: Search on the answer :: Sorting problem :: Graph problem :: Hash table problem :: The speeds go no, no, yes, yes.
+
+=== Bubble Sort | B | 9 | Sorting algorithms
+~def Bubble sort compares **neighbours** and swaps them if they are in the wrong order. After each pass, the biggest remaining number reaches the end.
+~why It is the easiest sort to write in an interview, and a common first question. The follow-up is always: “Can you make it faster?”
+~detail
+**Idea in one line:** big numbers float to the right, like bubbles.
+The **outer loop** counts passes. The **inner loop** compares neighbours. After pass 1 the last place is fixed, after pass 2 the last two, so the inner loop gets shorter: `n - 1 - i`.
+**Early stop:** if a full pass makes no swap, the list is already sorted. That makes the best case O(n).
+**Memory hook:** compare j and j + 1, swap, shrink the end.
+~how
+Pass starts :: j = 0.
+Compare a[j] and a[j + 1] :: Left one bigger? Swap.
+Move j by one :: Until the sorted part begins.
+End of pass :: The biggest is now in place.
+No swap in the pass? :: Stop. It is sorted.
+~world Children in a line by height. The teacher walks along and swaps two neighbours whenever the taller one is in front.
+~code python
+def bubble_sort(a):
+    n = len(a)                          ## Save the length, because we use it twice.
+    for i in range(n - 1):              ## One pass for each i. After i passes, the last i places are fixed.
+        swapped = False                 ## We assume the list is sorted until we see a swap.
+        for j in range(n - 1 - i):      ## Walk over neighbours, but skip the part that is already fixed.
+            if a[j] > a[j + 1]:         ## Is the left one bigger? Then the order is wrong.
+                a[j], a[j + 1] = a[j + 1], a[j]   ## Swap the two in one line.
+                swapped = True          ## Remember that this pass changed something.
+        if not swapped:                 ## A full pass without a swap means it is sorted.
+            break                       ## So stop early. This gives the O(n) best case.
+    return a                            ## Same list, now in order.
+
+print(bubble_sort([5, 1, 4, 2, 8]))
+~out
+[1, 2, 4, 5, 8]
+~table Every iteration for [5, 1, 4, 2, 8]
+Pass | j | Compare | Action | List now
+1 | 0 | 5 and 1 | Swap | [1, 5, 4, 2, 8]
+1 | 1 | 5 and 4 | Swap | [1, 4, 5, 2, 8]
+1 | 2 | 5 and 2 | Swap | [1, 4, 2, 5, 8]
+1 | 3 | 5 and 8 | Keep | [1, 4, 2, 5, 8]
+2 | 0 | 1 and 4 | Keep | [1, 4, 2, 5, 8]
+2 | 1 | 4 and 2 | Swap | [1, 2, 4, 5, 8]
+2 | 2 | 4 and 5 | Keep | [1, 2, 4, 5, 8]
+3 | 0 | 1 and 2 | Keep | [1, 2, 4, 5, 8]
+3 | 1 | 2 and 4 | Keep | [1, 2, 4, 5, 8]
+The last pass has no swap, so the loop stops.
+~table Complexity
+Case | Time | When
+Best | O(n) | Already sorted, with early stop
+Average | O(n²) | Random order
+Worst | O(n²) | Reverse order
+Space | O(1) | Swaps inside the same list
+~prob Count the swaps
+Return how many swaps bubble sort needs. Example: [3, 2, 1] → 3
+---
+Copy bubble sort and add 1 to a counter at each swap. This number is also the count of inversions.
+---
+def count_swaps(a):
+    count = 0
+    for i in range(len(a) - 1):
+        for j in range(len(a) - 1 - i):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                count += 1
+    return count
+print(count_swaps([3, 2, 1]))
+~prob Is the list sorted?
+Return True if the list is in increasing order. Equal neighbours are fine. Do it in one pass.
+---
+It is the check part of bubble sort, without the swap.
+---
+def is_sorted(a):
+    for j in range(len(a) - 1):
+        if a[j] > a[j + 1]:
+            return False
+    return True
+print(is_sorted([1, 2, 2, 5]), is_sorted([1, 3, 2]))
+~iq
+Why does the inner loop run to n - 1 - i? :: The last i items are already in place, and j + 1 must stay inside the list.
+How do you make bubble sort O(n) for a sorted list? :: Use a swapped flag. If one pass has no swap, stop.
+Is bubble sort stable? :: Yes. It swaps only when the left item is strictly bigger, so equal items never cross.
+How do you sort in descending order? :: Change `>` to `<` in the comparison.
+~mis
+Writing range(n) in the inner loop, so a[j + 1] goes outside the list
+Using `>=`, which makes useless swaps and breaks stability
+~rev
+Neighbours, swap, biggest goes to the end
+swapped flag → best case O(n)
+Stable, in place, O(n²)
+~quiz
+After the first pass, which item is surely in place? :: The largest :: The smallest :: The middle one :: None :: It is carried to the end.
+How many passes for a sorted list with the flag? :: 1 :: 0 :: n - 1 :: n² :: One pass is needed to see that nothing changes.
+[4, 3, 1] after one full pass is :: [3, 1, 4] :: [1, 3, 4] :: [3, 4, 1] :: [4, 1, 3] :: 4 moves past 3, then past 1.
+
+=== Selection Sort | B | 8 | Sorting algorithms
+~def Selection sort finds the **smallest** remaining item and puts it at the front. Then it repeats for the rest.
+~why It makes the **fewest swaps**: at most n − 1. Interviewers ask when that matters.
+~detail
+The list has two parts: sorted on the left, unsorted on the right.
+For each position i, look through the rest and remember the **index** of the smallest, not only its value. Then swap once.
+It always looks at everything, so even a sorted list needs O(n²).
+**Memory hook:** find the minimum index, swap once, move the wall.
+~how
+i = 0 :: Assume a[0] is the smallest.
+Look at the rest with j :: Found a smaller one? Remember its index m.
+End of the search :: Swap a[i] and a[m].
+Wall moves right :: Repeat for i = 1, 2, …
+~world Picking players for a photo: find the shortest, send them to place 1. Then find the next shortest.
+~code python
+def selection_sort(a):
+    n = len(a)                      ## Save the length.
+    for i in range(n - 1):          ## i is the place we fill now. The last item is then automatically right.
+        m = i                       ## m is the index of the smallest so far. Start with i itself.
+        for j in range(i + 1, n):   ## Search the unsorted part.
+            if a[j] < a[m]:         ## Is this one smaller than the best so far?
+                m = j               ## Remember its index. Don't swap yet.
+        a[i], a[m] = a[m], a[i]     ## One swap per pass: the smallest goes to place i.
+    return a                        ## Done.
+
+print(selection_sort([29, 10, 14, 37, 13]))
+~out
+[10, 13, 14, 29, 37]
+~table Every pass for [29, 10, 14, 37, 13]
+i | Smallest in the rest | Action | List now | Sorted part
+0 | 10 (index 1) | Swap 29 and 10 | [10, 29, 14, 37, 13] | [10]
+1 | 13 (index 4) | Swap 29 and 13 | [10, 13, 14, 37, 29] | [10, 13]
+2 | 14 (index 2) | No change | [10, 13, 14, 37, 29] | [10, 13, 14]
+3 | 29 (index 4) | Swap 37 and 29 | [10, 13, 14, 29, 37] | [10, 13, 14, 29]
+~table Complexity
+Case | Time | Why
+Best, average, worst | O(n²) | It always searches the full rest
+Swaps | At most n − 1 | One per pass
+Space | O(1) | Same list
+~prob K-th smallest with selection
+Return the k-th smallest item by running only k passes. Example: [7, 2, 9, 4], k = 2 → 4
+---
+After k passes, the first k places are final. You don't need to sort the rest.
+---
+def kth_smallest(a, k):
+    for i in range(k):
+        m = i
+        for j in range(i + 1, len(a)):
+            if a[j] < a[m]:
+                m = j
+        a[i], a[m] = a[m], a[i]
+    return a[k - 1]
+print(kth_smallest([7, 2, 9, 4], 2))
+~prob Minimum and its index
+Return the smallest value and its index in one pass, without min().
+---
+This is the inner loop of selection sort.
+---
+def min_index(a):
+    m = 0
+    for j in range(1, len(a)):
+        if a[j] < a[m]:
+            m = j
+    return a[m], m
+print(min_index([8, 3, 6, 1, 9]))
+~iq
+Why do we store the index and not the value? :: Because we need the position for the swap.
+Is selection sort stable? :: No. The long swap can carry an item past an equal one. In [2a, 2b, 1], the first swap puts 2a behind 2b.
+When would you choose selection sort? :: When writing to memory is expensive, because it makes at most n − 1 swaps. Otherwise rarely.
+What is the best case? :: Still O(n²). It can't know that the list is sorted.
+~mis
+Swapping inside the inner loop
+Saying the best case is O(n)
+~rev
+Min index, one swap, wall moves
+Always O(n²), fewest swaps, not stable
+~quiz
+How many swaps at most for 10 items? :: 9 :: 10 :: 45 :: 100 :: One per pass, n − 1 passes.
+Selection sort on a sorted list takes :: O(n²) :: O(n) :: O(log n) :: O(1) :: It still checks everything.
+
+=== Insertion Sort | B | 9 | Sorting algorithms
+~def Insertion sort takes the next item and **slides it left** into its right place among the items before it.
+~why It is the best simple sort for **small or nearly sorted** lists. Python's own sort uses it for small pieces.
+~detail
+The left part is always sorted. We start from index 1, because one item alone is sorted.
+Save the item as `x`. Move every bigger item one step to the right. When you find a smaller one, or the start, drop `x` in the gap.
+It **shifts**, it doesn't swap.
+**Memory hook:** pick x, shift the bigger ones, drop x.
+~how
+Take x = a[i] :: The card in your hand.
+Look left with j :: Is a[j] bigger than x?
+Yes :: Copy it one place to the right, and move j left.
+No, or start reached :: Put x at j + 1.
+~world Sorting playing cards in your hand.
+~code python
+def insertion_sort(a):
+    for i in range(1, len(a)):        ## Start at 1. A single item at index 0 is already sorted.
+        x = a[i]                      ## Take the item out and remember it.
+        j = i - 1                     ## j looks at the sorted part, from right to left.
+        while j >= 0 and a[j] > x:    ## Continue while we are inside the list and the item is bigger than x.
+            a[j + 1] = a[j]           ## Shift the bigger item one place to the right.
+            j -= 1                    ## Look one more to the left.
+        a[j + 1] = x                  ## The gap is just after j. Drop x there.
+    return a                          ## Sorted.
+
+print(insertion_sort([12, 11, 13, 5, 6]))
+~out
+[5, 6, 11, 12, 13]
+~table Every pass for [12, 11, 13, 5, 6]
+i | x | Items that shift right | x goes to index | List now
+1 | 11 | 12 | 0 | [11, 12, 13, 5, 6]
+2 | 13 | none | 2 | [11, 12, 13, 5, 6]
+3 | 5 | 13, 12, 11 | 0 | [5, 11, 12, 13, 6]
+4 | 6 | 13, 12, 11 | 1 | [5, 6, 11, 12, 13]
+~table Complexity
+Case | Time | When
+Best | O(n) | Already sorted: the while loop never runs
+Average | O(n²) | Random
+Worst | O(n²) | Reverse order
+Space | O(1) | Same list
+~prob Insert into a sorted list
+Insert x into a sorted list and keep it sorted. Example: [1, 3, 7], 5 → [1, 3, 5, 7]
+---
+Append x, then do one round of insertion sort for the last place.
+---
+def insert_sorted(a, x):
+    a.append(x)
+    j = len(a) - 2
+    while j >= 0 and a[j] > x:
+        a[j + 1] = a[j]
+        j -= 1
+    a[j + 1] = x
+    return a
+print(insert_sorted([1, 3, 7], 5))
+~prob Sort words by length
+Sort words by length, and keep the original order for equal lengths.
+---
+Insertion sort is stable if you compare with > and not >=.
+---
+def by_length(w):
+    for i in range(1, len(w)):
+        x, j = w[i], i - 1
+        while j >= 0 and len(w[j]) > len(x):
+            w[j + 1] = w[j]
+            j -= 1
+        w[j + 1] = x
+    return w
+print(by_length(["mango", "fig", "kiwi", "plum", "date"]))
+~iq
+Why a[j + 1] = x and not a[j] = x? :: When the loop ends, j points at the item that is not bigger, or at −1. The gap is one place after it.
+Why must j >= 0 come before a[j] > x? :: Python checks from left to right. If j is −1, `a[-1]` would read the last item by mistake.
+When is it better than quick sort? :: For small lists, about 10 to 50 items, or lists that are almost sorted.
+Is it stable? :: Yes, because equal items aren't shifted.
+~mis
+Forgetting to save x before shifting, so it is overwritten
+Writing `>=`, which breaks stability
+~rev
+Take x, shift bigger ones, drop at j + 1
+Nearly sorted → almost O(n)
+~quiz
+Best case of insertion sort is :: O(n) :: O(n²) :: O(log n) :: O(1) :: One check per item.
+Insert 5 into [2, 4, 6, 8]. How many shifts? :: 2 :: 1 :: 3 :: 4 :: 8 and 6 move.
+
+=== Merge Sort | I | 12 | Sorting algorithms
+~def Merge sort **splits** the list in half until each part has one item, then **merges** the parts back in order.
+~why It is the most asked O(n log n) sort. The merge step alone solves many other problems.
+~detail
+It is **divide and conquer**: divide, solve the small parts, combine.
+**Splitting** gives about log n levels: 8 → 4 → 2 → 1. On each level, merging touches all n items. So the total is n × log n.
+**Merging:** two sorted lists, one finger on each. Take the smaller front item. When one list ends, add the rest of the other.
+Use `<=` when comparing, so the left one goes first for equal items. That keeps it **stable**.
+**Memory hook:** split, sort left, sort right, two fingers.
+~how
+[38, 27, 43, 3] :: Split.
+[38, 27] and [43, 3] :: Split again.
+[38] [27] [43] [3] :: One item is sorted.
+[27, 38] and [3, 43] :: Merge pairs.
+[3, 27, 38, 43] :: Merge again.
+~world Two sorted piles of exam papers. You always take the smaller roll number from the top of either pile.
+~code python
+def merge(l, r):
+    out, i, j = [], 0, 0                  ## Empty result, and one finger on each list.
+    while i < len(l) and j < len(r):      ## While both lists still have items.
+        if l[i] <= r[j]:                  ## Left is smaller or equal. The = keeps the sort stable.
+            out.append(l[i])              ## Take it from the left.
+            i += 1                        ## Move the left finger.
+        else:                             ## Otherwise the right one is smaller.
+            out.append(r[j])              ## Take it from the right.
+            j += 1                        ## Move the right finger.
+    return out + l[i:] + r[j:]            ## One list is empty now. Add what is left of the other.
+
+def merge_sort(a):
+    if len(a) <= 1:                       ## Base case: 0 or 1 item is already sorted.
+        return a                          ## Give it back.
+    m = len(a) // 2                       ## The middle.
+    left = merge_sort(a[:m])              ## Sort the first half. Trust the function.
+    right = merge_sort(a[m:])             ## Sort the second half.
+    return merge(left, right)             ## Join two sorted halves.
+
+print(merge_sort([38, 27, 43, 3]))
+~out
+[3, 27, 38, 43]
+~table The last merge: [27, 38] and [3, 43]
+Compare | Take | Result now
+27 and 3 | 3 | [3]
+27 and 43 | 27 | [3, 27]
+38 and 43 | 38 | [3, 27, 38]
+One list is empty | 43 (the rest) | [3, 27, 38, 43]
+~table Complexity
+Point | Value | Why
+Time, all cases | O(n log n) | log n levels × n work
+Space | O(n) | New lists while merging
+Stable | Yes | `<=` takes the left one first
+~prob Merge two sorted arrays in place
+a has empty places at the end. Merge b into a. Example: a = [1, 3, 5, 0, 0], m = 3, b = [2, 6] → [1, 2, 3, 5, 6]
+---
+Fill from the back. Then you never overwrite an item you still need.
+---
+def merge_in_place(a, m, b):
+    i, j, k = m - 1, len(b) - 1, len(a) - 1
+    while j >= 0:
+        if i >= 0 and a[i] > b[j]:
+            a[k] = a[i]
+            i -= 1
+        else:
+            a[k] = b[j]
+            j -= 1
+        k -= 1
+    return a
+print(merge_in_place([1, 3, 5, 0, 0], 3, [2, 6]))
+~prob Count inversions
+Count pairs where a bigger number stands before a smaller one. Example: [2, 4, 1, 3] → 3
+---
+While merging, if you take from the right, every item still waiting on the left is bigger. Add len(left) - i.
+---
+def inversions(a):
+    if len(a) <= 1:
+        return a, 0
+    m = len(a) // 2
+    l, x = inversions(a[:m])
+    r, y = inversions(a[m:])
+    out, i, j, count = [], 0, 0, x + y
+    while i < len(l) and j < len(r):
+        if l[i] <= r[j]:
+            out.append(l[i])
+            i += 1
+        else:
+            out.append(r[j])
+            j += 1
+            count += len(l) - i
+    return out + l[i:] + r[j:], count
+print(inversions([2, 4, 1, 3])[1])
+~iq
+Why is merge sort O(n log n)? :: Halving gives log n levels, and each level merges all n items once.
+Why is it good for linked lists? :: Merging only changes links, so no extra list is needed, and it doesn't need fast index access.
+What is external sorting? :: Sorting data that is too big for memory: sort pieces, write them to disk, then merge them. Merge sort is made for this.
+Merge sort or quick sort for an array in memory? :: Quick sort is usually faster and needs little extra space. Merge sort when stability or a guaranteed O(n log n) matters.
+~mis
+Forgetting to add the rest after the loop
+Using `<` and losing stability
+No base case
+~rev
+Split to one, merge with two fingers
+Always n log n, O(n) space, stable
+~quiz
+How many levels for 8 items? :: 3 :: 8 :: 4 :: 2 :: 8 → 4 → 2 → 1.
+Extra space of merge sort? :: O(n) :: O(1) :: O(n²) :: O(log n) only :: For the merged lists.
+Merging [1, 4] and [2, 3] takes first :: 1, then 2 :: 1, then 4 :: 2, then 1 :: 4, then 3 :: The smaller front item each time.
+
+=== Quick Sort | I | 13 | Sorting algorithms
+~def Quick sort picks a **pivot**, puts smaller items on its left and bigger ones on its right, then does the same to both sides.
+~why Interviewers love the **partition** step, and the question “What is the worst case?”
+~detail
+After one partition the pivot is in its **final place** forever.
+**Lomuto partition** (below): the pivot is the last item. `i` is the end of the “small” part. `j` walks through the list. When a[j] is small, grow the small part and swap a[j] into it.
+Good pivots cut the list in half: O(n log n). Bad pivots leave everything on one side: O(n²). That happens with a sorted list and the last item as pivot.
+**Fix:** choose a **random** pivot or the median of three.
+**Memory hook:** i guards the small zone, j explores.
+~how
+Pivot = last item :: Everything is compared with it.
+j walks from left :: a[j] ≤ pivot? Grow i and swap.
+End :: Swap the pivot to i + 1.
+Pivot is fixed :: Left side smaller, right side bigger.
+Repeat :: On the left part and on the right part.
+~world A teacher picks one student. Shorter ones go left, taller ones go right. Then each group repeats it.
+~code python
+def partition(a, lo, hi):
+    pivot = a[hi]                     ## The last item is the pivot.
+    i = lo - 1                        ## End of the small zone. It is empty at the start.
+    for j in range(lo, hi):           ## j looks at every item except the pivot.
+        if a[j] <= pivot:             ## Does it belong to the small zone?
+            i += 1                    ## Make the small zone one bigger.
+            a[i], a[j] = a[j], a[i]   ## Bring this item into it.
+    a[i + 1], a[hi] = a[hi], a[i + 1] ## Put the pivot just after the small zone.
+    return i + 1                      ## This is the pivot's final index.
+
+def quick_sort(a, lo, hi):
+    if lo < hi:                       ## Fewer than 2 items? Nothing to do.
+        p = partition(a, lo, hi)      ## Place one pivot.
+        quick_sort(a, lo, p - 1)      ## Sort the left side.
+        quick_sort(a, p + 1, hi)      ## Sort the right side.
+    return a                          ## Sorted in the same list.
+
+print(quick_sort([10, 80, 30, 90, 40, 50, 70], 0, 6))
+~out
+[10, 30, 40, 50, 70, 80, 90]
+~table First partition of [10, 80, 30, 90, 40, 50, 70], pivot 70
+j | a[j] | a[j] ≤ 70? | i after | List now
+0 | 10 | Yes | 0 | [10, 80, 30, 90, 40, 50, 70]
+1 | 80 | No | 0 | [10, 80, 30, 90, 40, 50, 70]
+2 | 30 | Yes | 1 | [10, 30, 80, 90, 40, 50, 70]
+3 | 90 | No | 1 | [10, 30, 80, 90, 40, 50, 70]
+4 | 40 | Yes | 2 | [10, 30, 40, 90, 80, 50, 70]
+5 | 50 | Yes | 3 | [10, 30, 40, 50, 80, 90, 70]
+end | 70 (pivot) | Swap to i + 1 | 4 | [10, 30, 40, 50, 70, 90, 80]
+70 is now at index 4, its final place. Next: sort [10, 30, 40, 50] and [90, 80].
+~table Complexity
+Case | Time | When
+Best and average | O(n log n) | The pivot cuts near the middle
+Worst | O(n²) | Sorted list with the last item as pivot
+Space | O(log n) | Call stack on average
+Stable | No | Long swaps
+~prob Sort 0s, 1s and 2s (Dutch flag)
+Sort a list of only 0, 1 and 2 in one pass. Example: [2, 0, 2, 1, 1, 0] → [0, 0, 1, 1, 2, 2]
+---
+Three pointers: low for 0s, mid explores, high for 2s. After a swap with high, don't move mid, because the new item isn't checked yet.
+---
+def dutch_flag(a):
+    low, mid, high = 0, 0, len(a) - 1
+    while mid <= high:
+        if a[mid] == 0:
+            a[low], a[mid] = a[mid], a[low]
+            low += 1
+            mid += 1
+        elif a[mid] == 1:
+            mid += 1
+        else:
+            a[mid], a[high] = a[high], a[mid]
+            high -= 1
+    return a
+print(dutch_flag([2, 0, 2, 1, 1, 0]))
+~prob K-th largest with quickselect
+Find the k-th largest without sorting everything. Example: [3, 2, 1, 5, 6, 4], k = 2 → 5
+---
+After one partition the pivot's place is final. If it is the place you want, stop. Otherwise search only one side.
+---
+def kth_largest(a, k):
+    want, lo, hi = len(a) - k, 0, len(a) - 1
+    while True:
+        pivot, i = a[hi], lo
+        for j in range(lo, hi):
+            if a[j] <= pivot:
+                a[i], a[j] = a[j], a[i]
+                i += 1
+        a[i], a[hi] = a[hi], a[i]
+        if i == want:
+            return a[i]
+        if i < want:
+            lo = i + 1
+        else:
+            hi = i - 1
+print(kth_largest([3, 2, 1, 5, 6, 4], 2))
+~iq
+When does quick sort become O(n²), and how do you avoid it? :: When the pivot is always the smallest or biggest, for example a sorted list with the last item as pivot. Use a random pivot or median of three.
+What is true after one partition? :: The pivot is in its final place, everything on its left is smaller or equal, and everything on its right is bigger.
+Why is quick sort often faster than merge sort in practice? :: It works in place, so it copies less and uses the CPU cache well.
+What is quickselect? :: Partition, then continue only on the side with the wanted position. O(n) on average.
+~mis
+Including the pivot in the recursive calls
+Starting i at lo in this version. It must start at lo − 1
+~rev
+Pivot, small zone i, explorer j
+Pivot is final after partition
+Random pivot avoids O(n²)
+~quiz
+Partition [7, 2, 9, 4] with pivot 4. Where does 4 end (index)? :: 1 :: 0 :: 2 :: 3 :: Only 2 is smaller.
+Worst case with the last item as pivot comes from :: A sorted list :: A random list :: Two items :: A small list :: The pivot is always the biggest.
+Quick sort is :: In place, not stable :: Stable, not in place :: Both :: Neither, needs O(n²) space :: Swaps go over long distances.
+
+=== Heap Sort | A | 12 | Sorting algorithms
+~def Heap sort turns the list into a **max heap**, then takes the biggest item out again and again and puts it at the end.
+~why It has O(n log n) in **every** case with O(1) extra space. The heap itself is used in many top-K questions.
+~detail
+A heap is a complete binary tree **stored in a list**. For index i: left child `2i + 1`, right child `2i + 2`, parent `(i - 1) // 2`.
+**Max heap:** every parent is bigger than or equal to its children, so the biggest is at index 0.
+**Heapify (sift down):** compare a parent with its children. If a child is bigger, swap and continue below.
+**Build:** heapify from the last parent `n // 2 - 1` back to 0. This takes only O(n).
+**Memory hook:** build heap, swap root with the end, shrink, heapify.
+~how
+Build a max heap :: Biggest at the top.
+Swap a[0] with the last :: The biggest is in place.
+Shrink the heap by one :: The end is sorted.
+Heapify from 0 :: The next biggest comes up.
+Repeat :: Until one item is left.
+~world A knockout tournament: the winner leaves with the trophy, and the rest play for the next place.
+~code python
+def heapify(a, n, i):
+    big = i                                ## Assume the parent is the biggest.
+    l, r = 2 * i + 1, 2 * i + 2            ## Where the two children live in the list.
+    if l < n and a[l] > a[big]:            ## Left child exists and is bigger?
+        big = l                            ## Remember it.
+    if r < n and a[r] > a[big]:            ## Right child exists and is even bigger?
+        big = r                            ## Remember it.
+    if big != i:                           ## A child was bigger, so the parent must go down.
+        a[i], a[big] = a[big], a[i]        ## Swap parent and child.
+        heapify(a, n, big)                 ## Continue where the old parent landed.
+
+def heap_sort(a):
+    n = len(a)                             ## Size of the heap.
+    for i in range(n // 2 - 1, -1, -1):    ## From the last parent up to the root.
+        heapify(a, n, i)                   ## After this loop, it is a max heap.
+    for end in range(n - 1, 0, -1):        ## The place that gets the next biggest.
+        a[0], a[end] = a[end], a[0]        ## Move the biggest to the end.
+        heapify(a, end, 0)                 ## Repair the smaller heap.
+    return a                               ## Sorted.
+
+print(heap_sort([4, 10, 3, 5, 1]))
+~out
+[1, 3, 4, 5, 10]
+~table Every round for [4, 10, 3, 5, 1]
+Phase | Action | List now | Sorted part
+Build | heapify index 1 | [4, 10, 3, 5, 1] | none
+Build | heapify index 0 | [10, 5, 3, 4, 1] | none
+Sort | 10 goes to index 4, then heapify | [5, 4, 3, 1, 10] | [10]
+Sort | 5 goes to index 3, then heapify | [4, 1, 3, 5, 10] | [5, 10]
+Sort | 4 goes to index 2, then heapify | [3, 1, 4, 5, 10] | [4, 5, 10]
+Sort | 3 goes to index 1, then heapify | [1, 3, 4, 5, 10] | [3, 4, 5, 10]
+~table Complexity
+Point | Value
+Time, all cases | O(n log n)
+Building the heap | O(n)
+Space | O(1), plus the call stack of heapify here
+Stable | No
+~prob Is this list a max heap?
+Return True if every parent is bigger than or equal to its children.
+---
+Check each parent i against 2i + 1 and 2i + 2, if they exist.
+---
+def is_max_heap(a):
+    for i in range(1, len(a)):
+        if a[i] > a[(i - 1) // 2]:
+            return False
+    return True
+print(is_max_heap([10, 5, 3, 4, 1]), is_max_heap([4, 10, 3]))
+~prob K largest numbers
+Return the k largest, biggest first. Example: [3, 1, 9, 7, 5], k = 2 → [9, 7]
+---
+Keep a min heap of size k. The smallest of the best k is on top and leaves when a bigger one comes.
+---
+import heapq
+def k_largest(a, k):
+    heap = []
+    for x in a:
+        heapq.heappush(heap, x)
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return sorted(heap, reverse=True)
+print(k_largest([3, 1, 9, 7, 5], 2))
+~iq
+Where are the children of index i? :: At 2i + 1 and 2i + 2. The parent is at (i − 1) // 2.
+Why do we start heapify at n // 2 - 1? :: That is the last node with a child. The items after it are leaves, so they are already heaps.
+Heap sort or quick sort? :: Heap sort never falls to O(n²) and needs almost no space. Quick sort is usually faster, because it reads memory in order.
+Why a max heap for increasing order? :: The biggest is on top, and we move it to the end each time.
+~mis
+Calling heapify with n and not with the smaller size
+Using the 1-based formulas 2i and 2i + 1 on a 0-based list
+~rev
+2i + 1, 2i + 2, (i − 1) // 2
+Build O(n), then n times log n
+~quiz
+Children of index 2? :: 5 and 6 :: 4 and 5 :: 3 and 4 :: 2 and 3 :: 2·2+1 and 2·2+2.
+Heap sort's worst case? :: O(n log n) :: O(n²) :: O(n) :: O(log n) :: The tree is always balanced.
+
+=== Counting Sort | I | 8 | Sorting algorithms
+~def Counting sort doesn't compare items. It **counts** how many times each value occurs and writes them back in order.
+~why It beats O(n log n) when values are small whole numbers, such as marks from 0 to 100.
+~detail
+Make a list `count` with one place for each possible value from 0 to the maximum k.
+**Time** O(n + k), **space** O(k). If k is huge (for example phone numbers), it is a bad idea.
+The simple version below is for plain numbers. To sort **records** in a stable way, use running totals (see the second problem).
+**Memory hook:** count, then write back.
+~how
+Find the max :: Size of the count list.
+Count each value :: count[x] += 1.
+Go through count :: From small to big.
+Write each value count times :: Sorted.
+~world Counting votes: make one pile per candidate, and don't compare the papers.
+~code python
+def counting_sort(a):
+    count = [0] * (max(a) + 1)          ## One counter for each value from 0 to the maximum.
+    for x in a:                         ## Look at each item once.
+        count[x] += 1                   ## Use the value itself as the index.
+    out = []                            ## The sorted result.
+    for value in range(len(count)):     ## Values in increasing order.
+        out += [value] * count[value]   ## Write the value as many times as it occurred.
+    return out                          ## Sorted without a single comparison of items.
+
+print(counting_sort([4, 2, 2, 8, 3, 3, 1]))
+~out
+[1, 2, 2, 3, 3, 4, 8]
+~table Reading the count list
+Value | Count | Action | Result now
+0 | 0 | write nothing | []
+1 | 1 | write 1 1 time | [1]
+2 | 2 | write 2 2 times | [1, 2, 2]
+3 | 2 | write 3 2 times | [1, 2, 2, 3, 3]
+4 | 1 | write 4 1 time | [1, 2, 2, 3, 3, 4]
+5 | 0 | write nothing | [1, 2, 2, 3, 3, 4]
+6 | 0 | write nothing | [1, 2, 2, 3, 3, 4]
+7 | 0 | write nothing | [1, 2, 2, 3, 3, 4]
+8 | 1 | write 8 1 time | [1, 2, 2, 3, 3, 4, 8]
+~table Complexity
+Point | Value
+Time | O(n + k), where k is the biggest value
+Space | O(n + k)
+Works for | Whole numbers in a small range
+~prob Sort with negative numbers
+Sort numbers that can be negative. Example: [3, -2, 0, -2] → [-2, -2, 0, 3]
+---
+Shift all values by the minimum, so the smallest gets index 0.
+---
+def counting_neg(a):
+    low = min(a)
+    count = [0] * (max(a) - low + 1)
+    for x in a:
+        count[x - low] += 1
+    out = []
+    for i, c in enumerate(count):
+        out += [i + low] * c
+    return out
+print(counting_neg([3, -2, 0, -2]))
+~prob Stable counting sort for records
+Sort (name, mark) pairs by mark. Students with equal marks must keep their order.
+---
+Running totals tell where each mark ends. Go through the list from the back to keep it stable.
+---
+def sort_marks(rows, k):
+    count = [0] * (k + 1)
+    for _, m in rows:
+        count[m] += 1
+    for v in range(1, k + 1):
+        count[v] += count[v - 1]
+    out = [None] * len(rows)
+    for row in reversed(rows):
+        count[row[1]] -= 1
+        out[count[row[1]]] = row
+    return out
+print(sort_marks([("Asha", 3), ("Ravi", 1), ("Meena", 3)], 5))
+~iq
+How can counting sort be faster than O(n log n)? :: That limit is only for sorts that compare items. Counting sort uses the value as an index.
+When should you not use it? :: When the range is much bigger than the number of items, or values are decimals or text.
+~mis
+Making count of size max(a) and not max(a) + 1
+~rev
+Value = index
+O(n + k), small ranges only
+~quiz
+Best use of counting sort? :: Marks from 0 to 100 :: Phone numbers :: Names :: Prices with decimals :: Small range of whole numbers.
+[2, 0, 2] gives the count list :: [1, 0, 2] :: [2, 0, 1] :: [0, 1, 2] :: [1, 2] :: One 0, no 1, two 2s.
+
+=== Radix Sort | A | 8 | Sorting algorithms
+~def Radix sort orders numbers **digit by digit**, from the last digit to the first, with a stable sort each time.
+~detail
+Ones, then tens, then hundreds. Each round puts numbers into 10 buckets (0 to 9) and collects them in order.
+It works only because each round is **stable**: numbers with the same tens digit keep the order from the ones round.
+Time is O(d × (n + 10)), where d is the number of digits.
+**Memory hook:** last digit first, collect in order.
+~how
+170, 45, 75, 90 :: Sort by ones.
+170, 90, 45, 75 :: Sort by tens.
+45, 170, 75, 90 :: 170 and 75 both have tens digit 7.
+Sort by hundreds :: 45, 75, 90, 170.
+~world Sorting dates by first grouping days, then months, then years.
+~code python
+def radix_sort(a):
+    exp = 1                                    ## 1 means ones, then 10 for tens, then 100.
+    while max(a) // exp > 0:                   ## Stop when the biggest number has no more digits.
+        buckets = [[] for _ in range(10)]      ## Ten empty buckets, one for each digit.
+        for x in a:                            ## Keep the current order. That makes it stable.
+            digit = x // exp % 10              ## Cut out one digit. 170 // 10 % 10 = 7.
+            buckets[digit].append(x)           ## Put the number into its bucket.
+        a = [x for b in buckets for x in b]    ## Collect the buckets from 0 to 9.
+        exp *= 10                              ## Next digit to the left.
+    return a                                   ## Sorted after the last digit.
+
+print(radix_sort([170, 45, 75, 90, 802, 24, 2, 66]))
+~out
+[2, 24, 45, 66, 75, 90, 170, 802]
+~table Every round
+Digit | Number → digit | List after the round
+Ones | 170→0, 45→5, 75→5, 90→0, 802→2, 24→4, 2→2, 66→6 | [170, 90, 802, 2, 24, 45, 75, 66]
+Tens | 170→7, 90→9, 802→0, 2→0, 24→2, 45→4, 75→7, 66→6 | [802, 2, 24, 45, 66, 170, 75, 90]
+Hundreds | 802→8, 2→0, 24→0, 45→0, 66→0, 170→1, 75→0, 90→0 | [2, 24, 45, 66, 75, 90, 170, 802]
+~table Complexity
+Point | Value
+Time | O(d × (n + 10))
+Space | O(n + 10)
+Stable | Yes, and it must be
+~prob Get a digit
+Return the digit at a position, counted from the right, starting at 0. Example: 802, position 2 → 8
+---
+Divide away the digits on the right, then take % 10.
+---
+def digit_at(n, pos):
+    return n // 10 ** pos % 10
+print(digit_at(802, 2), digit_at(802, 0), digit_at(45, 2))
+~prob Sort words of the same length
+Sort words that all have the same length, letter by letter, from the last letter.
+---
+The same idea as radix sort. Python's sort is stable, so sort by each letter from right to left.
+---
+def sort_words(w):
+    for i in range(len(w[0]) - 1, -1, -1):
+        w = sorted(w, key=lambda s: s[i])
+    return w
+print(sort_words(["bat", "car", "bar", "cat"]))
+~iq
+Why start from the last digit? :: With stable rounds, the later and more important digits decide, and earlier rounds break the ties.
+What happens if a round isn't stable? :: The order from earlier digits is lost, and the result is wrong.
+Is it always faster than quick sort? :: No. With many digits or few items, the buckets cost more.
+~mis
+Starting from the first digit in this version
+~rev
+Ones, tens, hundreds, stable each time
+~quiz
+After the ones round, [21, 13, 11] is :: [21, 11, 13] :: [11, 13, 21] :: [13, 21, 11] :: [11, 21, 13] :: 21 stays before 11.
+
+=== Bucket Sort | A | 6 | Sorting algorithms
+~def Bucket sort spreads items into **ranges**, sorts each small bucket, and joins them.
+~detail
+It is good for decimal numbers that are **spread evenly**, such as values from 0 to 1.
+With n buckets and even data, each bucket holds about one item, so the average is O(n). If everything falls into one bucket, you get that bucket's worst case, O(n²) with insertion sort.
+**Memory hook:** spread, sort small, join.
+~how
+Make n empty buckets :: Each one covers a range.
+Put x into bucket int(n × x) :: 0.42 with 5 buckets → 2.
+Sort each bucket :: They are small.
+Join :: From left to right.
+~world Sorting letters by area first, and then each postman sorts his own small pile.
+~code python
+def bucket_sort(a):
+    n = len(a)                          ## Use as many buckets as items.
+    buckets = [[] for _ in range(n)]    ## Make a new empty list for each bucket.
+    for x in a:                         ## x is between 0 and 1, without 1 itself.
+        buckets[int(n * x)].append(x)   ## The range decides the bucket.
+    out = []                            ## The final list.
+    for b in buckets:                   ## Buckets are already in increasing order.
+        out += sorted(b)                ## Sort a small bucket and add it.
+    return out                          ## Joined and sorted.
+
+print(bucket_sort([0.42, 0.32, 0.23, 0.52, 0.25]))
+~out
+[0.23, 0.25, 0.32, 0.42, 0.52]
+~table Three sorts that don't compare all items
+Sort | Groups by | Use for
+Counting | Exact value | Small whole numbers
+Radix | One digit at a time | Bigger whole numbers
+Bucket | Range | Evenly spread decimals
+~prob Top K frequent items
+Return the k most common numbers. Example: [1, 1, 1, 2, 2, 3], k = 2 → [1, 2]
+---
+Count with a dictionary. Then use the count as the bucket number, and read from the biggest bucket.
+---
+def top_k(a, k):
+    count = {}
+    for x in a:
+        count[x] = count.get(x, 0) + 1
+    buckets = [[] for _ in range(len(a) + 1)]
+    for x, c in count.items():
+        buckets[c].append(x)
+    out = []
+    for b in reversed(buckets):
+        out += b
+    return out[:k]
+print(top_k([1, 1, 1, 2, 2, 3], 2))
+~iq
+When is bucket sort O(n)? :: When the values are spread evenly, so each bucket has only a few items.
+Why not write [[]] * n for the buckets? :: All places would point to the same list. A list comprehension makes separate ones.
+~mis
+Using it for data that sits in one small range
+~rev
+Spread, sort small, join
+Even data → about O(n)
+~quiz
+0.72 with 10 buckets goes to bucket :: 7 :: 2 :: 0 :: 72 :: int(10 × 0.72) = 7.
+
+=== Shell Sort | A | 6 | Sorting algorithms
+~def Shell sort is insertion sort with a **gap**. It first compares far items, then nearer ones, and ends with gap 1.
+~detail
+Insertion sort is slow when a small item stands far on the right, because it moves one step at a time. A big gap lets it **jump**.
+Common gaps: n/2, n/4, …, 1. The last round is normal insertion sort, but the list is already nearly sorted.
+The time depends on the gaps. With n/2, n/4, … the worst case is O(n²), but it is much faster than insertion sort in practice.
+**Memory hook:** insertion sort where 1 becomes gap.
+~how
+gap = n // 2 :: Compare items far apart.
+Insertion sort with that gap :: Small ones jump left.
+gap = gap // 2 :: Closer.
+gap = 1 :: Final clean-up.
+~world Tidying a room: first big furniture, then boxes, then pencils.
+~code python
+def shell_sort(a):
+    gap = len(a) // 2                      ## Start with a big step.
+    while gap > 0:                         ## The last round has gap 1.
+        for i in range(gap, len(a)):       ## Same as insertion sort, but it starts at gap.
+            x, j = a[i], i                 ## Take the item out.
+            while j >= gap and a[j - gap] > x:   ## Is the item one gap to the left bigger?
+                a[j] = a[j - gap]          ## Move it one gap to the right.
+                j -= gap                   ## Jump left.
+            a[j] = x                       ## Drop x in its place.
+        gap //= 2                          ## Use a smaller step.
+    return a                               ## Sorted.
+
+print(shell_sort([23, 12, 1, 8, 34, 54, 2, 3]))
+~out
+[1, 2, 3, 8, 12, 23, 34, 54]
+~table After each gap
+Gap | List now
+4 | [23, 12, 1, 3, 34, 54, 2, 8]
+2 | [1, 3, 2, 8, 23, 12, 34, 54]
+1 | [1, 2, 3, 8, 12, 23, 34, 54]
+~prob Sort only every second place
+Sort the items at even positions and leave the others. Example: [9, 0, 5, 0, 1] → [1, 0, 5, 0, 9]
+---
+It is one round of shell sort with gap 2, only for the group that starts at 0.
+---
+def sort_even_places(a):
+    for i in range(2, len(a), 2):
+        x, j = a[i], i
+        while j >= 2 and a[j - 2] > x:
+            a[j] = a[j - 2]
+            j -= 2
+        a[j] = x
+    return a
+print(sort_even_places([9, 0, 5, 0, 1]))
+~iq
+How is shell sort better than insertion sort? :: Far items move in big jumps first, so the last round has little work.
+Is it stable? :: No. Equal items can jump over each other in different gap groups.
+~mis
+Ending before gap 1
+~rev
+Insertion sort with a shrinking gap
+~quiz
+The final gap must be :: 1 :: 0 :: 2 :: n :: Only gap 1 guarantees a sorted list.
+
+=== Choosing a Sort and Sorting Problems | I | 14 | Sorting algorithms
+~def Most interview questions don't ask for a sort. They ask for a problem that becomes **easy after sorting**.
+~detail
+**In real code**, use `sorted()` or `.sort()`. Both use **Timsort**: O(n log n), O(n) for sorted data, and stable.
+`sorted(a)` gives a new list. `a.sort()` changes the list and returns None.
+Use `key=` to say what to sort by, and `reverse=True` for descending. For two fields: `key=lambda s: (-s[1], s[0])` means marks from high to low, then names from A to Z.
+**After sorting you can use:** two pointers, binary search, equal items side by side, and greedy choices.
+~how
+Nearly sorted or tiny list :: Insertion sort.
+Small whole numbers :: Counting sort.
+Must be stable or guaranteed :: Merge sort.
+Little memory, never n² :: Heap sort.
+General use in memory :: Quick sort, or the built-in sort.
+~world You choose a vehicle by the trip: bicycle, bike or truck.
+~code python
+students = [("Ravi", 80), ("Asha", 92), ("Meena", 80)]
+by_mark = sorted(students, key=lambda s: (-s[1], s[0]))   ## Minus sign: high marks first. Then the name breaks ties.
+print(by_mark)                                            ## The original list didn't change.
+nums = [3, 1, 2]
+print(nums.sort(), nums)                                  ## .sort() returns None and changes nums itself.
+~out
+[('Asha', 92), ('Meena', 80), ('Ravi', 80)]
+None [1, 2, 3]
+~table All sorts on one page
+Sort | Best | Average | Worst | Space | Stable | One-line memory
+Bubble | n | n² | n² | 1 | Yes | Swap neighbours
+Selection | n² | n² | n² | 1 | No | Find min, swap once
+Insertion | n | n² | n² | 1 | Yes | Cards in hand
+Merge | n log n | n log n | n log n | n | Yes | Split, two fingers
+Quick | n log n | n log n | n² | log n | No | Pivot is final
+Heap | n log n | n log n | n log n | 1 | No | Biggest to the end
+Counting | n + k | n + k | n + k | k | Yes | Value is the index
+Radix | d·n | d·n | d·n | n | Yes | Last digit first
+Bucket | n | n | n² | n | Yes | Spread, sort, join
+Shell | n log n | depends on gaps | n² | 1 | No | Insertion with a gap
+~prob Merge overlapping intervals
+Join intervals that overlap. Example: [[1,3],[2,6],[8,10]] → [[1,6],[8,10]]
+---
+Sort by start. If the next start is inside the last interval, make its end longer.
+---
+def merge_intervals(a):
+    a.sort()
+    out = [a[0]]
+    for s, e in a[1:]:
+        if s <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return out
+print(merge_intervals([[8, 10], [1, 3], [2, 6]]))
+~prob Three numbers with sum zero
+Return all different triples with sum 0. Example: [-1, 0, 1, 2, -1, -4] → [[-1, -1, 2], [-1, 0, 1]]
+---
+Sort. Fix one number, then use two pointers for the other two. Skip equal numbers.
+---
+def three_sum(a):
+    a.sort()
+    out = []
+    for i in range(len(a) - 2):
+        if i and a[i] == a[i - 1]:
+            continue
+        l, r = i + 1, len(a) - 1
+        while l < r:
+            s = a[i] + a[l] + a[r]
+            if s < 0:
+                l += 1
+            elif s > 0:
+                r -= 1
+            else:
+                out.append([a[i], a[l], a[r]])
+                l += 1
+                while l < r and a[l] == a[l - 1]:
+                    l += 1
+    return out
+print(three_sum([-1, 0, 1, 2, -1, -4]))
+~prob Group anagrams
+Group words with the same letters. Example: ["eat", "tea", "tan"] → [["eat", "tea"], ["tan"]]
+---
+Sorted letters are the same for all anagrams. Use them as the dictionary key.
+---
+def group_anagrams(words):
+    groups = {}
+    for w in words:
+        key = "".join(sorted(w))
+        groups.setdefault(key, []).append(w)
+    return list(groups.values())
+print(group_anagrams(["eat", "tea", "tan"]))
+~prob Smallest difference between two numbers
+Find the smallest difference between any two numbers. Example: [30, 5, 20, 9] → 4
+---
+After sorting, the closest pair are neighbours.
+---
+def min_diff(a):
+    a.sort()
+    return min(a[i + 1] - a[i] for i in range(len(a) - 1))
+print(min_diff([30, 5, 20, 9]))
+~prob Largest number from a list
+Join numbers to form the biggest number. Example: [3, 30, 34, 5, 9] → 9534330
+---
+Compare two texts x and y by x + y against y + x.
+---
+from functools import cmp_to_key
+def largest_number(a):
+    s = sorted(map(str, a), key=cmp_to_key(lambda x, y: 1 if x + y < y + x else -1))
+    return "0" if s[0] == "0" else "".join(s)
+print(largest_number([3, 30, 34, 5, 9]))
+~iq
+Which sort does Python use? :: Timsort, a stable mix of merge sort and insertion sort. O(n log n), and O(n) if the data is already sorted.
+What is the difference between sort() and sorted()? :: sort() changes the list and returns None. sorted() returns a new list and works on any iterable.
+Can a comparison sort be faster than O(n log n)? :: Not in the worst case. n items have n! possible orders, and each comparison only halves them. Counting and radix sort don't compare, so the limit isn't for them.
+You must sort 10 GB of data with 1 GB of memory. How? :: External merge sort: sort 1 GB pieces, save them, then merge them.
+~mis
+Writing x = a.sort(), which gives None
+~rev
+Sort first, then two pointers, neighbours or greedy
+key and reverse
+~quiz
+Which sorts are stable? :: Merge and insertion :: Quick and heap :: Heap and merge :: Selection and quick :: The others swap over long distances.
+Sorting needs to be O(n log n) always, with O(1) space. Choose :: Heap sort :: Merge sort :: Quick sort :: Counting sort :: Merge needs O(n) space.
+
+=== Recursion | I | 9 | Techniques
+~def Recursion is when a function **calls itself** on a smaller problem.
+~detail
+You need a **base case** that stops, and a **recursive case** that moves towards it.
+Each call takes space on the **call stack**. Python stops at about 1,000 levels with RecursionError.
+Plain recursive Fibonacci repeats work and is O(2ⁿ). **Memoization** (saving answers) makes it O(n). That is the first step into dynamic programming.
+~how
+fact(3) :: Needs 3 × fact(2).
+fact(2) :: Needs 2 × fact(1).
+fact(1) :: Base case. Returns 1.
+Go back up :: 2 × 1 = 2, then 3 × 2 = 6.
+~world Asking the person in front of you which row it is. They ask the next one, until the first row answers “1”, and the answers come back.
+~code python
+from functools import lru_cache
+
+@lru_cache(None)
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+def power(b, e):              # O(log e)
+    if e == 0: return 1
+    half = power(b, e // 2)
+    return half * half * (b if e % 2 else 1)
+
+print(fib(50), power(2, 10))
+~out
+12586269025 1024
+~iq
+What happens without a base case? :: The function calls itself until the stack is full: RecursionError in Python, StackOverflowError in Java.
+Recursion or loop? :: Loops use less memory. Recursion is clearer for trees and divide-and-conquer.
+~mis
+Forgetting to return the recursive call
+~try
+Sum of digits with recursion. :: `return 0 if n == 0 else n % 10 + s(n // 10)`
+~rev
+Base case + smaller problem
+Memoization removes repeated work
+~quiz
+Space used by recursion of depth n is at least :: O(n) :: O(1) :: O(n²) :: Zero :: Each call has a frame on the stack.
+
+=== Trees | A | 12 | Non-linear structures
+~def A tree is a structure of nodes with **one root** and children below, with no cycles.
+~fig tree
+~detail
+**Binary tree:** at most two children. **BST (binary search tree):** left is smaller, right is bigger.
+Searching a balanced BST is O(log n). If you insert sorted data, it becomes a line and falls to O(n). AVL and red-black trees keep themselves balanced.
+**Depth-first:** inorder (left, root, right), preorder (root, left, right), postorder (left, right, root). **Breadth-first:** level by level.
+Inorder of a BST gives **sorted** order.
+~how
+Find 60 :: Start at 50.
+60 > 50 :: Go right to 70.
+60 < 70 :: Go left to 60.
+Found :: 3 checks for 7 nodes.
+~world A family tree, or folders on your laptop.
+~code python
+class Node:
+    def __init__(self, v, l=None, r=None): self.v, self.l, self.r = v, l, r
+
+def inorder(n): return inorder(n.l) + [n.v] + inorder(n.r) if n else []
+def height(n): return 1 + max(height(n.l), height(n.r)) if n else 0
+def level(n):
+    out, q = [], [n]
+    while q:
+        out.append([x.v for x in q])
+        q = [c for x in q for c in (x.l, x.r) if c]
+    return out
+
+t = Node(50, Node(30, Node(20), Node(40)), Node(70))
+print(inorder(t), height(t), level(t))
+~out
+[20, 30, 40, 50, 70] 3 [[50], [30, 70], [20, 40]]
+~iq
+How do you check if a tree is a valid BST? :: Pass a low and high limit down, or check that the inorder list is strictly increasing. Comparing only with direct children isn't enough.
+What is the difference between a binary tree and a BST? :: A binary tree only limits children to two. A BST also keeps smaller values left and bigger values right.
+~mis
+Checking a BST with only parent and child
+~rev
+Inorder of a BST is sorted
+Balanced O(log n), skewed O(n)
+~quiz
+Which traversal gives sorted order in a BST? :: Inorder :: Preorder :: Postorder :: Level order :: Left, root, right.
+
+=== Graphs | A | 12 | Non-linear structures
+~def A graph is a set of **nodes** connected by **edges**. Unlike a tree, it can have cycles and no root.
+~fig graph
+~detail
+Types: directed or undirected, weighted or unweighted.
+Store as an **adjacency list** (dictionary of neighbours, good for few edges) or a **matrix** (n × n, good for many edges).
+**BFS** uses a queue and finds the shortest path when edges have no weight. **DFS** uses a stack or recursion.
+Always keep a **visited** set, or cycles will trap you.
+With weights, use **Dijkstra** (no negative weights).
+~how
+Start at A :: Queue: A. Visited: A.
+Take A :: Add its neighbours B and D.
+Take B :: Add C and E.
+Continue :: Each node is visited once. O(V + E).
+~world Metro stations and lines, or friends on Instagram.
+~code python
+from collections import deque
+G = {"A": ["B", "D"], "B": ["A", "C", "E"], "C": ["B", "E"], "D": ["A", "E"], "E": ["B", "C", "D"]}
+
+def shortest(s, t):
+    q, seen = deque([[s]]), {s}
+    while q:
+        path = q.popleft()
+        if path[-1] == t: return path
+        for n in G[path[-1]]:
+            if n not in seen:
+                seen.add(n); q.append(path + [n])
+print(shortest("A", "C"))
+~out
+['A', 'B', 'C']
+~table
+Point | BFS | DFS
+Uses | Queue | Stack or recursion
+Finds shortest path | Yes, unweighted | No
+Good for | Nearest things | Cycles, exploring all paths
+~iq
+What is the difference between BFS and DFS? :: BFS goes level by level with a queue and gives the shortest path in unweighted graphs. DFS goes deep first with a stack or recursion.
+What is the time complexity of BFS? :: O(V + E), because each node and edge is handled once.
+~mis
+Forgetting the visited set
+~rev
+BFS queue, DFS stack
+O(V + E)
+~quiz
+Shortest path without weights? :: BFS :: DFS :: Binary search :: Merge sort :: BFS reaches nearer nodes first.
+
+=== Tree Traversals | I | 13 | Trees
+~def A traversal visits **every node once**. The name tells you when the **root** is visited.
+~why Traversals are the base of almost all tree questions. If you can write these four, half of the tree round is done.
+~detail
+**Inorder:** left, **root**, right. **Preorder:** **root**, left, right. **Postorder:** left, right, **root**. These three are **depth-first** and use recursion.
+**Level order** goes row by row. It is **breadth-first** and uses a queue.
+**What each is good for:** inorder gives sorted order in a BST. Preorder copies a tree. Postorder deletes a tree or adds up folder sizes, because children come first. Level order finds the shortest depth.
+All are O(n) time. Recursion needs O(h) space, where h is the height.
+**Memory hook:** pre = root before, in = root in between, post = root after.
+~how
+Tree: 1 at the top, 2 and 3 below, 4 and 5 under 2 :: Start at 1.
+Preorder :: 1 2 4 5 3
+Inorder :: 4 2 5 1 3
+Postorder :: 4 5 2 3 1
+Level order :: 1, then 2 3, then 4 5
+~world Reading a book's index. Preorder: chapter title first, then its sections.
+~code python
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def inorder(node, out):
+    if node is None:              ## Base case: an empty place. Nothing to do.
+        return out                ## Go back up.
+    inorder(node.left, out)       ## First the whole left side.
+    out.append(node.val)          ## Then this node. Move this line up for preorder, down for postorder.
+    inorder(node.right, out)      ## Last the whole right side.
+    return out                    ## The list with everything so far.
+
+root = Node(1, Node(2, Node(4), Node(5)), Node(3))
+print(inorder(root, []))
+~out
+[4, 2, 5, 1, 3]
+~table One line moves
+Order | Line 1 | Line 2 | Line 3 | Result
+Preorder | visit | left | right | 1 2 4 5 3
+Inorder | left | visit | right | 4 2 5 1 3
+Postorder | left | right | visit | 4 5 2 3 1
+~prob Preorder and postorder
+Write both for the same tree.
+---
+Only the place of the append line changes.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def preorder(node, out):
+    if node:
+        out.append(node.val)
+        preorder(node.left, out)
+        preorder(node.right, out)
+    return out
+def postorder(node, out):
+    if node:
+        postorder(node.left, out)
+        postorder(node.right, out)
+        out.append(node.val)
+    return out
+root = Node(1, Node(2, Node(4), Node(5)), Node(3))
+print(preorder(root, []), postorder(root, []))
+~prob Level order, row by row
+Return one list for each level. Example → [[1], [2, 3], [4, 5]]
+---
+Use a queue. At the start of each round, len(queue) is the size of this level.
+---
+from collections import deque
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def level_order(root):
+    if not root:
+        return []
+    out, queue = [], deque([root])
+    while queue:
+        level = []
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            level.append(node.val)
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        out.append(level)
+    return out
+print(level_order(Node(1, Node(2, Node(4), Node(5)), Node(3))))
+~prob Inorder without recursion
+Write inorder with your own stack.
+---
+Go left as far as you can and push each node. Pop one, visit it, then go to its right child.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def inorder_stack(node):
+    out, stack = [], []
+    while node or stack:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        out.append(node.val)
+        node = node.right
+    return out
+print(inorder_stack(Node(1, Node(2, Node(4), Node(5)), Node(3))))
+~iq
+Which traversal would you use to delete a tree? :: Postorder, because children are handled before their parent.
+How do you do level order? :: With a queue: take a node from the front, add its children to the back.
+Can you rebuild a tree from preorder alone? :: No. You need inorder too. Preorder gives the root, and inorder shows what is left and right of it.
+What is the space complexity of recursion here? :: O(h), the height: O(log n) for a balanced tree, O(n) for a line.
+~mis
+Forgetting the base case for None
+Using a stack for level order
+~rev
+Pre: root first. In: root middle. Post: root last
+Level order = queue
+~quiz
+Root 2 with children 1 and 3. Postorder is :: 1 3 2 :: 2 1 3 :: 1 2 3 :: 3 1 2 :: Left, right, root.
+Which one uses a queue? :: Level order :: Inorder :: Preorder :: Postorder :: First in, first out gives rows.
+
+=== Binary Search Tree | I | 15 | Trees
+~def A BST is a binary tree where **everything on the left is smaller** and **everything on the right is bigger**, at every node.
+~why Search, insert and delete in a BST are standard questions. Delete has three cases, and people often forget one.
+~detail
+It is binary search in the form of a tree. Each comparison goes one level down.
+**Insert:** walk like a search until you find an empty place, and put the node there. New nodes are always leaves.
+**Delete:** no child → remove it. One child → put the child in its place. Two children → copy the **inorder successor** (the smallest on the right side), then delete that one.
+Balanced tree: O(log n). If sorted data is inserted, the tree becomes a line: O(n).
+~how
+Insert 50, 30, 70, 20, 40, 60 :: 50 is the root.
+30 < 50 :: Left. 70 > 50 :: Right.
+40: 40 < 50, 40 > 30 :: Right child of 30.
+Delete 50 (two children) :: The smallest on the right is 60.
+60 takes its place :: The rule is still true everywhere.
+~fig tree
+~world A phone book that splits at every page: names before go left, names after go right.
+~code python
+class Node:
+    def __init__(self, val):
+        self.val, self.left, self.right = val, None, None
+
+def insert(node, val):
+    if node is None:                         ## An empty place. The new value belongs here.
+        return Node(val)                     ## Give the new node to the parent.
+    if val < node.val:                       ## Smaller values go left.
+        node.left = insert(node.left, val)   ## Insert there, and connect the result.
+    elif val > node.val:                     ## Bigger values go right.
+        node.right = insert(node.right, val) ## Same on the right side.
+    return node                              ## Equal values are ignored. The node itself stays.
+
+def search(node, val):
+    while node and node.val != val:          ## Walk until we find it or fall off the tree.
+        node = node.left if val < node.val else node.right   ## One comparison, one level down.
+    return node is not None                  ## Did we stop on a real node?
+
+root = None
+for v in [50, 30, 70, 20, 40, 60]:
+    root = insert(root, v)
+print(search(root, 40), search(root, 45))
+~out
+True False
+~table Every insert
+Value | Path | Result
+50 | Tree is empty | 50 is the root
+30 | 30 < 50: go left | Left child of 50
+70 | 70 > 50: go right | Right child of 50
+20 | 20 < 50: go left, then 20 < 30: go left | Left child of 30
+40 | 40 < 50: go left, then 40 > 30: go right | Right child of 30
+60 | 60 > 50: go right, then 60 < 70: go left | Left child of 70
+~prob Delete a node from a BST
+Delete a value and keep the BST rule. All three cases must work.
+---
+For two children: find the smallest node on the right side, copy its value, then delete that value from the right side.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def delete(node, val):
+    if node is None:
+        return None
+    if val < node.val:
+        node.left = delete(node.left, val)
+    elif val > node.val:
+        node.right = delete(node.right, val)
+    else:
+        if node.left is None:
+            return node.right
+        if node.right is None:
+            return node.left
+        nxt = node.right
+        while nxt.left:
+            nxt = nxt.left
+        node.val = nxt.val
+        node.right = delete(node.right, nxt.val)
+    return node
+def show(n):
+    return show(n.left) + [n.val] + show(n.right) if n else []
+root = Node(50, Node(30, Node(20), Node(40)), Node(70, Node(60)))
+root = delete(root, 50)
+print(root.val, show(root))
+~prob Is it a valid BST?
+Return True if the BST rule is true for the whole tree.
+---
+Each node has a lowest and highest allowed value. Going left changes the high limit. Going right changes the low limit.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def valid(node, low=float("-inf"), high=float("inf")):
+    if node is None:
+        return True
+    if not low < node.val < high:
+        return False
+    return valid(node.left, low, node.val) and valid(node.right, node.val, high)
+print(valid(Node(5, Node(3), Node(8))), valid(Node(5, Node(3, None, Node(6)), Node(8))))
+~prob K-th smallest in a BST
+Example: tree with 1, 2, 3, 4 and k = 3 → 3
+---
+Inorder visits a BST in sorted order. Stop at the k-th node.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def kth(node, k):
+    stack = []
+    while node or stack:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        k -= 1
+        if k == 0:
+            return node.val
+        node = node.right
+print(kth(Node(3, Node(1, None, Node(2)), Node(4)), 3))
+~prob Lowest common ancestor in a BST
+Find the lowest node that has both values below it, or is one of them.
+---
+If both are smaller, go left. If both are bigger, go right. Otherwise the paths split here.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def lca(node, p, q):
+    while node:
+        if p < node.val and q < node.val:
+            node = node.left
+        elif p > node.val and q > node.val:
+            node = node.right
+        else:
+            return node.val
+root = Node(50, Node(30, Node(20), Node(40)), Node(70))
+print(lca(root, 20, 40), lca(root, 20, 70))
+~prob Balanced BST from a sorted list
+Example: [1, 2, 3, 4, 5, 6, 7] → root 4, height 3
+---
+Take the middle as root. Do the same for the left and right half.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def build(a):
+    if not a:
+        return None
+    m = len(a) // 2
+    return Node(a[m], build(a[:m]), build(a[m + 1:]))
+def height(n):
+    return 1 + max(height(n.left), height(n.right)) if n else 0
+root = build([1, 2, 3, 4, 5, 6, 7])
+print(root.val, height(root))
+~iq
+What are the three cases when you delete from a BST? :: No child: remove it. One child: the child takes its place. Two children: copy the smallest value of the right side, then delete that node.
+Why does the inorder successor work? :: It is the next bigger value, so everything on the left is smaller and everything else on the right is bigger.
+BST or hash table? :: A hash table is faster for exact lookups, O(1) on average. A balanced BST keeps order, so it can do ranges, minimum, maximum and next bigger.
+What happens if you insert 1, 2, 3, 4, 5? :: You get a line to the right. Search becomes O(n). Self-balancing trees fix this.
+~mis
+Checking the BST rule only with direct children
+Forgetting to write node.left = insert(…), so the new node isn't connected
+~rev
+Left smaller, right bigger, everywhere
+Delete: 0, 1 or 2 children
+Balanced O(log n), line O(n)
+~quiz
+Insert 45 into the tree 50, 30, 70, 20, 40. It becomes :: Right child of 40 :: Left child of 50 :: Right child of 30 :: Left child of 70 :: 45 < 50, > 30, > 40.
+Deleting a node with two children needs the :: Inorder successor :: Root :: Preorder list :: Height :: The smallest on the right side.
+
+=== Tree Problems | A | 15 | Trees
+~def Most tree problems have the same shape: **ask the left child, ask the right child, combine the two answers**.
+~why Height, diameter, balance and common ancestor are among the most asked tree questions. One pattern solves all.
+~detail
+Before writing code, answer three questions. 1. What do I return for an **empty** tree? 2. What do I need from **each child**? 3. How do I **combine** them?
+**Height:** empty → 0. Combine: 1 + the bigger one.
+**Diameter:** the longest path between two nodes. At each node it is left height + right height. So we compute heights and keep the best on the way.
+Trust the recursive call. Don't follow it in your head to the last leaf.
+~how
+Empty tree :: Return 0.
+Ask left :: Height of the left side.
+Ask right :: Height of the right side.
+Combine :: 1 + max(left, right).
+Give it to the parent :: It does the same.
+~world A manager asks two team leads for a number, combines them, and reports to the boss.
+~code python
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+best = 0
+def height(node):
+    global best                     ## We keep the longest path here.
+    if node is None:                ## Empty tree: height 0.
+        return 0                    ## The parent can count with this.
+    left = height(node.left)        ## Ask the left child.
+    right = height(node.right)      ## Ask the right child.
+    best = max(best, left + right)  ## The path through this node uses both sides.
+    return 1 + max(left, right)     ## Tell the parent only the longer side.
+
+root = Node(1, Node(2, Node(4), Node(5)), Node(3))
+print("height", height(root), "diameter", best)
+~out
+height 3 diameter 3
+~table The same pattern, different combine step
+Problem | Empty tree | Combine
+Count nodes | 0 | 1 + left + right
+Sum of values | 0 | node.val + left + right
+Height | 0 | 1 + max(left, right)
+Same tree | both empty → True | values equal and left and right equal
+Mirror | None | swap left and right
+Balanced | height 0 | difference of heights at most 1
+~prob Mirror a tree
+Swap left and right everywhere. Example: 1 with 2 and 3 → 1 with 3 and 2
+---
+Swap the two children, then do the same in each child.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def mirror(node):
+    if node:
+        node.left, node.right = mirror(node.right), mirror(node.left)
+    return node
+def show(n):
+    return [n.val] + show(n.left) + show(n.right) if n else []
+print(show(mirror(Node(1, Node(2, Node(4)), Node(3)))))
+~prob Is the tree balanced?
+At every node, the heights of both sides may differ by at most 1.
+---
+Return the height, or −1 as a signal for “not balanced”.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def check(node):
+    if node is None:
+        return 0
+    l, r = check(node.left), check(node.right)
+    if l == -1 or r == -1 or abs(l - r) > 1:
+        return -1
+    return 1 + max(l, r)
+print(check(Node(1, Node(2), Node(3))) != -1, check(Node(1, Node(2, Node(3)))) != -1)
+~prob Is the tree symmetric?
+Return True if the left side is a mirror of the right side.
+---
+Compare two nodes: outer with outer, inner with inner.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def same(a, b):
+    if a is None or b is None:
+        return a is b
+    return a.val == b.val and same(a.left, b.right) and same(a.right, b.left)
+t = Node(1, Node(2, Node(3), Node(4)), Node(2, Node(4), Node(3)))
+print(same(t.left, t.right))
+~prob Path with a given sum
+Is there a path from the root to a leaf with sum s? Example: 5 → 4 → 11, s = 20 → True
+---
+Subtract the value on the way down. At a leaf, check whether the rest is 0.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def has_path(node, s):
+    if node is None:
+        return False
+    s -= node.val
+    if node.left is None and node.right is None:
+        return s == 0
+    return has_path(node.left, s) or has_path(node.right, s)
+print(has_path(Node(5, Node(4, Node(11)), Node(8)), 20))
+~prob Lowest common ancestor in any binary tree
+Find the lowest node that has both p and q below it. The tree isn't a BST.
+---
+If the left and the right side each find one, this node is the answer. Otherwise pass up the side that found something.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def lca(node, p, q):
+    if node is None or node.val in (p, q):
+        return node
+    l, r = lca(node.left, p, q), lca(node.right, p, q)
+    if l and r:
+        return node
+    return l or r
+t = Node(3, Node(5, Node(6), Node(2)), Node(1))
+print(lca(t, 6, 2).val, lca(t, 6, 1).val)
+~prob Right side view
+Return the last node of each level, as seen from the right.
+---
+Go right first, and take the first node you meet at each new depth.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def right_view(node, depth, out):
+    if node:
+        if depth == len(out):
+            out.append(node.val)
+        right_view(node.right, depth + 1, out)
+        right_view(node.left, depth + 1, out)
+    return out
+print(right_view(Node(1, Node(2, None, Node(5)), Node(3)), 0, []))
+~iq
+How do you start any tree problem? :: Decide the answer for an empty tree, what I need from each child, and how to combine them.
+Why is the diameter not always through the root? :: The longest path can lie completely inside one side. So we check left + right at every node.
+What is the time complexity of these solutions? :: O(n), because each node is visited once. Space is O(h) for the call stack.
+~mis
+Returning the diameter to the parent and not the height
+~rev
+Empty, left, right, combine
+Trust the recursive call
+~quiz
+Height of a tree with only a root, counted in nodes? :: 1 :: 0 :: 2 :: −1 :: 1 + max(0, 0).
+To count nodes, combine with :: 1 + left + right :: max(left, right) :: left × right :: left − right :: This node plus both sides.
+
+=== Balanced Trees | A | 9 | Trees
+~def A balanced tree keeps its height small **by itself**, so search stays O(log n), even if you insert sorted data.
+~why “How do you stop a BST from becoming a line?” is the usual follow-up question.
+~detail
+**AVL tree:** at every node, the heights of left and right differ by at most 1. **Balance factor** = left height − right height.
+When it becomes 2 or −2, the tree does a **rotation**. A rotation moves one child up and the parent down, and the BST order stays the same.
+**Four cases:** LL → rotate right. RR → rotate left. LR → rotate left, then right. RL → rotate right, then left.
+**Red-black tree:** less strict, with fewer rotations. Java's TreeMap uses it.
+**B+ tree:** many keys in one node. Database indexes use it, because it needs few disk reads.
+~how
+Insert 10, 20 :: Balance factor of 10 is −1. Fine.
+Insert 30 :: Balance factor of 10 is −2. RR case.
+Rotate left :: 20 goes up, 10 goes down to the left.
+Result :: 20 at the top, 10 and 30 below.
+~world A shelf that tilts to one side. You move one box from the heavy side to the middle.
+~code python
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def rotate_left(x):
+    y = x.right           ## y will become the new top.
+    x.right = y.left      ## y's left part is between x and y, so it goes to x's right.
+    y.left = x            ## x goes down to the left of y.
+    return y              ## The parent must now point to y.
+
+line = Node(10, None, Node(20, None, Node(30)))
+top = rotate_left(line)
+print(top.left.val, top.val, top.right.val)
+~out
+10 20 30
+~table Compare
+Tree | Balance | Known use
+AVL | Very strict, quick search | Many reads
+Red-black | Less strict, quick insert | TreeMap in Java
+B+ tree | Many keys per node | Database indexes
+~prob Balance factor
+Return left height − right height for a node.
+---
+Use the height function.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def height(n):
+    return 1 + max(height(n.left), height(n.right)) if n else 0
+def factor(n):
+    return height(n.left) - height(n.right)
+print(factor(Node(10, None, Node(20, None, Node(30)))))
+~prob Rotate right
+Write the mirror of rotate_left.
+---
+Swap the words left and right.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def rotate_right(y):
+    x = y.left
+    y.left = x.right
+    x.right = y
+    return x
+t = rotate_right(Node(30, Node(20, Node(10))))
+print(t.left.val, t.val, t.right.val)
+~iq
+What is a balance factor? :: Height of the left side minus height of the right side. An AVL tree allows only −1, 0 and 1.
+Does a rotation break the BST order? :: No. The inorder order stays the same before and after.
+AVL or red-black? :: AVL is more strictly balanced, so search is a little faster. Red-black needs fewer rotations when data changes often.
+~mis
+Forgetting to move y's left part in a left rotation
+~rev
+Factor −1, 0, 1
+LL → right, RR → left
+~quiz
+Insert 1, 2, 3 into an AVL tree. The root is :: 2 :: 1 :: 3 :: Empty :: One left rotation.
+
+=== Heaps and Priority Queue | I | 11 | Trees
+~def A heap is a tree in a list where the **smallest (or biggest) is always on top**. A priority queue uses it to give you the most important item first.
+~why “Top K”, “k-th largest” and “merge K lists” are heap questions, and they are very common.
+~detail
+**Push:** add at the end, then **sift up** while it is smaller than its parent. **Pop:** take the top, put the last item there, then **sift down**. Both are O(log n). Looking at the top is O(1).
+Python's `heapq` is a **min heap**. For a max heap, push the negative number.
+A heap isn't fully sorted. Only the top is sure.
+**Top K rule:** for the K **largest**, keep a **min** heap of size K.
+~how
+Heap [1, 5, 3], push 0 :: [1, 5, 3, 0].
+Parent of index 3 is index 1 (value 5) :: 0 is smaller. Swap.
+[1, 0, 3, 5], parent is index 0 :: Smaller again. Swap.
+[0, 1, 3, 5] :: 0 is on top.
+~world The emergency room: the most serious patient goes first, not the first one who came.
+~code python
+def push(heap, x):
+    heap.append(x)                       ## Put it in the next free place.
+    i = len(heap) - 1                    ## Its index.
+    while i > 0:                         ## Until it reaches the top.
+        p = (i - 1) // 2                 ## Index of the parent.
+        if heap[p] <= heap[i]:           ## Parent is smaller or equal? The rule holds.
+            break                        ## Stop.
+        heap[p], heap[i] = heap[i], heap[p]   ## Otherwise swap with the parent.
+        i = p                            ## And continue from there.
+
+heap = []
+for x in [5, 3, 8, 1]:
+    push(heap, x)
+print(heap, "smallest:", heap[0])
+~out
+[1, 3, 8, 5] smallest: 1
+~table Which structure for “give me the smallest”?
+Structure | Insert | Get the smallest | Remove the smallest
+Unsorted list | O(1) | O(n) | O(n)
+Sorted list | O(n) | O(1) | O(1) from the end, if stored in descending order
+Heap | O(log n) | O(1) | O(log n)
+~prob K-th largest in a stream
+Numbers come one by one. After each, give the k-th largest. Example: k = 2, numbers 4, 5, 8, 2 → None, 4, 5, 5
+---
+Keep a min heap with the k largest. Its top is the k-th largest.
+---
+import heapq
+def stream(nums, k):
+    heap, out = [], []
+    for x in nums:
+        heapq.heappush(heap, x)
+        if len(heap) > k:
+            heapq.heappop(heap)
+        out.append(heap[0] if len(heap) == k else None)
+    return out
+print(stream([4, 5, 8, 2], 2))
+~prob Merge K sorted lists
+Example: [[1, 4], [2, 6], [3]] → [1, 2, 3, 4, 6]
+---
+Put the first item of each list in the heap, with its list number. Pop the smallest, then push the next item from the same list.
+---
+import heapq
+def merge_k(lists):
+    heap = [(l[0], k, 0) for k, l in enumerate(lists) if l]
+    heapq.heapify(heap)
+    out = []
+    while heap:
+        val, k, i = heapq.heappop(heap)
+        out.append(val)
+        if i + 1 < len(lists[k]):
+            heapq.heappush(heap, (lists[k][i + 1], k, i + 1))
+    return out
+print(merge_k([[1, 4], [2, 6], [3]]))
+~prob Join ropes at the lowest cost
+Joining two ropes costs the sum of their lengths. Find the lowest total. Example: [4, 3, 2, 6] → 29
+---
+Always join the two shortest. A heap gives them quickly.
+---
+import heapq
+def rope_cost(a):
+    heapq.heapify(a)
+    cost = 0
+    while len(a) > 1:
+        s = heapq.heappop(a) + heapq.heappop(a)
+        cost += s
+        heapq.heappush(a, s)
+    return cost
+print(rope_cost([4, 3, 2, 6]))
+~iq
+Why a min heap for the K largest? :: The smallest of my best K is on top. If a new number is bigger, that one leaves. Time is O(n log k).
+How do you make a max heap in Python? :: Push −x and change the sign again when popping.
+Is a heap a sorted list? :: No. Only the parent and child rule holds. The second place can be any of the two children.
+Heap or BST? :: Heap for the smallest or biggest only. BST if you also need search and sorted order.
+~mis
+Reading heap[1] as the second smallest. It may be heap[2]
+~rev
+Push: sift up. Pop: sift down
+K largest → min heap of size K
+~quiz
+Pop from a heap with n items costs :: O(log n) :: O(1) :: O(n) :: O(n log n) :: One path down the tree.
+heapq in Python is a :: Min heap :: Max heap :: Sorted list :: Queue :: The smallest is at index 0.
+
+=== Tries | A | 8 | Trees
+~def A trie is a tree of **letters**. Words with the same beginning share the same path.
+~why It is the classic answer to “How would you build **autocomplete**?”
+~detail
+Each node holds a dictionary: letter → next node, and a mark that says “a word ends here”.
+Search takes O(L), where L is the length of the word. It doesn't depend on how many words are stored.
+It needs more memory than a list or a set.
+For a few hundred words a simple loop is enough. A trie is worth it with very many words.
+~how
+Insert “cat” :: c → a → t, mark the end.
+Insert “car” :: c → a exist already. Add r.
+Search “ca” :: The path exists, but there is no end mark. Not a word.
+Prefix “ca” :: Yes, two words start with it.
+~world The keyboard on your phone: after “goo” it knows only a few ways to continue.
+~code python
+def insert(root, word):
+    node = root                          ## Start at the top.
+    for ch in word:                      ## One letter, one step down.
+        node = node.setdefault(ch, {})   ## Go to that letter. Create it if it is new.
+    node["end"] = True                   ## A full word ends here.
+
+def search(root, word):
+    node = root                          ## Start at the top again.
+    for ch in word:                      ## Follow the letters.
+        if ch not in node:               ## No such path?
+            return False                 ## Then the word was never inserted.
+        node = node[ch]                  ## One step down.
+    return "end" in node                 ## The path exists. But is it a full word?
+
+trie = {}
+insert(trie, "cat")
+insert(trie, "car")
+print(search(trie, "car"), search(trie, "ca"))
+~out
+True False
+~table Trie or set
+Question | Set | Trie
+Is “cat” a word? | O(L) average | O(L)
+All words that start with “ca” | Check every word | Go to “ca”, then collect
+Memory | Less | More
+~prob Autocomplete
+Return all words with a given start, in alphabetical order.
+---
+Walk to the end of the prefix. Then collect every word below it with recursion.
+---
+def build(words):
+    root = {}
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node["end"] = True
+    return root
+def collect(node, path, out):
+    if "end" in node:
+        out.append(path)
+    for ch in sorted(k for k in node if k != "end"):
+        collect(node[ch], path + ch, out)
+    return out
+def suggest(root, prefix):
+    node = root
+    for ch in prefix:
+        if ch not in node:
+            return []
+        node = node[ch]
+    return collect(node, prefix, [])
+print(suggest(build(["serum", "sunscreen", "set", "toner"]), "se"))
+~prob Longest common prefix
+Example: ["flower", "flow", "flight"] → "fl"
+---
+Compare letter by letter with zip. Stop at the first difference.
+---
+def common_prefix(words):
+    out = ""
+    for letters in zip(*words):
+        if len(set(letters)) > 1:
+            break
+        out += letters[0]
+    return out
+print(common_prefix(["flower", "flow", "flight"]))
+~iq
+Why is an end mark needed? :: Without it, every beginning such as “ca” would count as a word.
+How would you build autocomplete for a big product list? :: A trie or a database index for the start of the text, the popular words first, and a cache for frequent beginnings.
+~mis
+Forgetting the end mark
+~rev
+Tree of letters, shared beginnings
+O(length of the word)
+~quiz
+Search time in a trie depends on :: The length of the word :: The number of words :: The height of a BST :: The alphabet only :: One step per letter.
+
+=== Big O Notation | B | 8 | Complexity
+~def Big O describes how the work **grows** as the input grows, normally in the worst case.
+~fig bigo
+~detail
+Drop constants: O(3n) is O(n). Keep the biggest term: O(n² + n) is O(n²).
+From fast to slow: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ), O(n!).
+Big O is an upper bound, Ω (omega) is a lower bound and Θ (theta) is a tight bound.
+~how
+Find the loops :: How many times does each run?
+Nested → multiply :: Loop in a loop is n × n.
+One after another → add :: n + n is still O(n).
+Halving → log n :: Like binary search.
+~world Finding a page: O(1) if you have the number, O(log n) by opening in the middle, O(n) by turning each page.
+~code python
+def f(a):            # O(n^2)
+    for x in a:      # n times
+        for y in a:  # n times each
+            print(x, y)
+~table
+n | log n | n | n log n | n²
+10 | 3 | 10 | 33 | 100
+1,000 | 10 | 1,000 | 10,000 | 1,000,000
+1,000,000 | 20 | 1,000,000 | 20,000,000 | 10¹²
+~iq
+What is Big O? :: A way to describe how time or space grows with input size, ignoring constants.
+Is O(n) always faster than O(n²)? :: For large input, yes. For very small input, constants can make the O(n²) code faster.
+~mis
+Giving Big O in seconds
+~rev
+Drop constants, keep the biggest term
+~quiz
+O(n² + 5n + 100) is :: O(n²) :: O(5n) :: O(n³) :: O(100) :: The biggest term wins.
+
+=== Time Complexity | B | 6 | Complexity
+~def Time complexity counts **how many steps** an algorithm takes as input grows.
+~detail
+A rough guide for coding rounds, assuming about 10⁸ simple steps in a second in C++ (much fewer in Python): n up to 500 allows O(n³), up to 5,000 allows O(n²), and up to 10⁵ or 10⁶ needs O(n log n) or O(n).
+So the limits in the question tell you which solution is expected.
+~how
+Read the limit :: n ≤ 100,000.
+O(n²) = 10¹⁰ steps :: Too slow.
+O(n log n) ≈ 1.7 million :: Fine.
+Choose the idea :: Sort, hash map or two pointers.
+~world Choosing a bus or a flight depends on how far you must go.
+~code python
+# i doubles each time, so this is O(log n)
+i, steps = 1, 0
+while i < 1000:
+    i *= 2
+    steps += 1
+print(steps)
+~out
+10
+~iq
+What are best, average and worst case? :: For linear search: best O(1) if it is first, worst O(n) if it is last or missing, average about n/2, which is still O(n).
+~mis
+Ignoring the limits in the question
+~rev
+Limits hint at the solution
+Doubling or halving → log n
+~quiz
+for i in range(n): for j in range(10) is :: O(n) :: O(n²) :: O(10ⁿ) :: O(log n) :: 10 is a constant.
+
+=== Space Complexity | B | 5 | Complexity
+~def Space complexity is the **extra memory** an algorithm needs as input grows.
+~detail
+We usually count extra space, not the input itself.
+A few variables: O(1). A copy, a set or a dictionary: O(n). Recursion of depth d: O(d) on the stack.
+An **in-place** algorithm uses O(1) extra space.
+~how
+Count new lists and dicts :: How big can they grow?
+Count recursion depth :: Each call uses stack space.
+Take the biggest :: That is the answer.
+~world Cooking on one stove (in place), or using every pot in the kitchen.
+~code python
+def reverse_copy(a): return a[::-1]     # O(n) extra
+def reverse_in_place(a): a.reverse()    # O(1) extra
+~iq
+Give an example of a time-space trade-off. :: Two Sum: two loops need O(1) space and O(n²) time. A dictionary needs O(n) space and O(n) time.
+~mis
+Forgetting the recursion stack
+~rev
+Extra memory only
+Hash map: O(n) space for O(n) time
+~quiz
+Merge sort's usual extra space is :: O(n) :: O(1) :: O(n²) :: O(log n) only :: It needs a temporary list for merging.
+

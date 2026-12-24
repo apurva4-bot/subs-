@@ -1,0 +1,15 @@
+import { Link } from 'react-router-dom'
+import { useStore, streak, keys, daysAgo } from '../lib/store.js'
+import { CHAPTERS, SUBJECTS, doneCount, pct, pageById, subject } from '../lib/data.js'
+import { Bar, Empty, Head, SubjectBar } from '../components/ui.jsx'
+import { Week } from './Dashboard.jsx'
+
+export default function Progress() {
+  const s = useStore(), done = doneCount(s, CHAPTERS), quizzes = keys(s, 'quiz:').map(k => ({ k, v: s['quiz:' + k].v, name: pageById(k)?.title || (subject(k.split('/')[1])?.name + ' subject quiz'), page: pageById(k) }))
+  const cells = Array.from({ length: 84 }, (_, i) => daysAgo(83 - i)), active = keys(s, 'day:').length
+  return <><Head title="Progress Tracker">{done} of {CHAPTERS.length} chapters, quizzes taken: {quizzes.length}, practice problems solved: {keys(s, 'solved:').length}.</Head>
+    <section className="mb-5 rounded-[24px] bg-tint p-6"><div className="mb-3 flex items-end justify-between"><strong className="font-display text-[56px] font-bold leading-none">{done && !pct(done, CHAPTERS.length) ? 'Under 1' : pct(done, CHAPTERS.length)}%</strong><span className="text-right">Current streak: <strong>{streak(s)} day{streak(s) === 1 ? '' : 's'}</strong><br />Days studied: <strong>{active}</strong></span></div><div className="rounded-full bg-card p-1"><Bar value={pct(done, CHAPTERS.length)} label="Overall" h={16} /></div></section>
+    <div className="grid gap-5 lg:grid-cols-2"><section className="card p-5"><h2 className="mb-4 text-[22px] font-bold">Chapters by subject</h2><div className="space-y-4">{SUBJECTS.map(b => <SubjectBar key={b.id} subject={b} s={s} />)}</div></section>
+      <div className="space-y-5"><section className="card p-5"><h2 className="mb-4 text-[22px] font-bold">Last 14 days</h2><Week s={s} /></section><section className="card p-5"><h2 className="mb-3 text-[22px] font-bold">Last 12 weeks</h2><div className="grid grid-flow-col grid-rows-7 gap-1" role="img" aria-label={`${active} active days`}>{cells.map(d => { const v = s['day:' + d]?.v || 0; return <span key={d} title={`${d}: ${v}`} className={'aspect-square rounded ' + (v ? 'bg-deep' : 'bg-tint/60')} style={{ opacity: v ? Math.min(1, .4 + v * .12) : 1 }} /> })}</div><p className="mt-2 text-sm text-soft">Darker means more study that day.</p></section></div></div>
+    <section className="card mt-5 p-5"><h2 className="mb-3 text-[22px] font-bold">Quiz scores</h2>{quizzes.length ? <ul className="grid gap-x-8 md:grid-cols-2">{quizzes.map(({ k, v, name, page }) => <li key={k} className={`a-${page?.accent || k.split('/')[1]} border-b border-line py-3`}><div className="mb-1 flex justify-between gap-3"><Link className="font-semibold hover:text-deep" to={page ? '/' + k : '/learn/' + k.split('/')[1]}>{name}</Link><span className="flex-none text-soft">Best {v.best}/{v.total}, tried {v.tries}×</span></div><Bar value={pct(v.best, v.total)} label={name} h={8} /></li>)}</ul> : <Empty>Take the mini quiz at the end of any chapter and the score will show here.</Empty>}</section></>
+}

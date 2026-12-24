@@ -1,0 +1,656 @@
+=== Can you explain Natural Language Processing (NLP) and where it is used? | B | 0 | nlp
+~say “NLP helps computers work with human language, in text or speech. It is used in translation, chatbots, spam filters, search and sentiment analysis. In a project, it can clean product text or search documents.”
+~dia chain What happens to a sentence
+“This serum is great!” :: Raw text.
+Clean :: this serum is great
+Tokens :: this, serum, is, great
+Numbers :: TF-IDF or embeddings.
+Model :: Learns the pattern.
+Result :: Positive review
+~easy
+A computer understands only numbers. So every NLP task has this step: **text → numbers**.
+~eg Gmail reads “You won a lottery, click here” and puts it in spam.
+~iq
+What makes language hard for computers? :: Same word with two meanings (“bank”), sarcasm, spelling mistakes, and mixed languages like Hinglish.
+
+=== How would you build a text classification model? | I | 0 | nlp
+~say “First I collect text with labels. I clean it, split it into train and test, and convert it into numbers with TF-IDF. Then I train a simple model such as logistic regression and check precision, recall and F1. If that isn't enough, I try a transformer such as BERT.”
+~dia chain The whole recipe
+Labelled text :: “Late delivery” → complaint
+Clean :: Lower case, remove noise.
+Split :: Train and test.
+TF-IDF :: Fit on train only.
+Train :: Logistic regression.
+Check :: F1 and confusion matrix.
+Use it :: Behind an API.
+~easy
+Start simple. A simple model is your **baseline**. A bigger model must beat it.
+Fit TF-IDF **only on the training data**. Otherwise the test data leaks into training.
+~eg 1,000 support mails with the labels refund, delivery and product.
+~iq
+What if 95% of mails are “delivery”? :: Accuracy will look high for nothing. I would use F1 per class, class weights, and collect more mails for the small classes.
+
+=== What is the difference between stemming and lemmatization? | B | 0 | nlp
+~say “Both bring a word to its base form. Stemming simply cuts the ending, so the result may not be a real word. Lemmatization uses a dictionary, so it gives a real word, but it is slower.”
+~dia versus The word “studies”
+Stemming | Lemmatization
+studies → studi | studies → study
+better → better | better → good
+Fast, rough cut | Slower, uses a dictionary
+Search engines | Chatbots, text analysis
+~easy
+Stemming uses **scissors**. Lemmatization uses a **dictionary**.
+~iq
+Do transformers need them? :: No. They use subword tokens and learn word forms by themselves.
+
+=== What is the difference between TF-IDF and Bag of Words? | B | 0 | nlp
+~say “Bag of Words only counts words. TF-IDF also asks how rare the word is. So a common word gets a low value and a special word gets a high value.”
+~dia versus The word “water” is in almost every product
+Bag of Words | TF-IDF
+Counts only | Count × rarity
+water = high | water = low
+retinol = same as water | retinol = high
+~easy
+**TF:** how often is it in this text? **IDF:** how rare is it in all texts?
+Both forget the order of words.
+~eg “Dog bites man” and “man bites dog” look the same to both.
+~iq
+How do you keep some word order? :: Use n-grams, for example pairs such as “not good”.
+
+=== What are word embeddings? | B | 0 | nlp
+~say “An embedding is a list of numbers that keeps the meaning of a word or sentence. Texts with a similar meaning have vectors that are close to each other.”
+~dia versus Close or far?
+Close together | Far apart
+serum and essence | serum and laptop
+leave policy and holidays | leave policy and invoice
+~easy
+Think of a **map**. Pune and Mumbai are close. Pune and London are far. Embeddings make such a map for words.
+~eg all-MiniLM-L6-v2 changes one sentence into 384 numbers.
+~iq
+Word2Vec or BERT? :: Word2Vec gives one vector per word. BERT gives a different vector for each sentence, so “river bank” and “bank account” differ.
+
+=== What is Named Entity Recognition (NER)? | B | 0 | nlp
+~say “NER finds names in text and gives each one a type, such as person, company, place, date or money.”
+~dia split “Asha paid ₹500 to Neem Foods in Pune on Monday”
+Sentence
+Asha :: Person
+₹500 :: Money
+Neem Foods :: Company
+Pune :: Place
+Monday :: Date
+~easy
+It is like using different highlighter colours on one sentence.
+~eg A sales tool can read a mail and fill in the company, contact and date by itself.
+~iq
+Which tools can do it? :: spaCy for a quick start, or a BERT model trained for this task.
+
+=== What is the difference between AI, Machine Learning and Deep Learning? | B | 0 | ml
+~say “AI is the big idea: machines that do smart tasks. Machine learning is a part of AI that learns from data. Deep learning is a part of ML that uses neural networks with many layers.”
+~dia nest One inside the other
+Artificial Intelligence :: Any smart machine, also with fixed rules
+Machine Learning :: Learns from data
+Deep Learning :: Many-layer neural networks
+Generative AI :: Creates text and images
+~easy
+Chess with fixed rules is AI, but not ML. A spam filter is ML. Face unlock is deep learning.
+~iq
+When is ML better than deep learning? :: With small tables of data. It is faster, cheaper and easier to explain.
+
+=== What are supervised, unsupervised and reinforcement learning? | B | 0 | ml
+~say “Supervised learning uses data with answers. Unsupervised learning finds groups in data without answers. Reinforcement learning learns from rewards by trying.”
+~dia split Three ways to learn
+Machine learning
+Supervised :: Questions with answers. Example: house price.
+Unsupervised :: No answers. Example: customer groups.
+Reinforcement :: Reward or penalty. Example: a game player.
+~easy
+**Supervised:** a teacher shows the answer. **Unsupervised:** you sort clothes without any labels. **Reinforcement:** you train a dog with treats.
+~eg K-Means is unsupervised, because no one gives it the group names.
+~iq
+Regression or classification? :: Both are supervised. Regression predicts a number, classification predicts a category.
+
+=== What is overfitting, and how do you prevent it? | B | 0 | ml
+~say “Overfitting means the model learned the training data by heart, including its noise. It does well on training data and badly on new data. I prevent it with more data, a simpler model, regularization, cross-validation or early stopping.”
+~dia fit
+~easy
+A student who memorises last year's paper gets 100% on that paper, but fails the new one.
+**How to see it:** training score 99%, test score 70%. The big gap is the sign.
+~eg A decision tree without a depth limit makes one leaf for each row.
+~iq
+What is underfitting? :: The model is too simple, so it is bad on both training and test data.
+What does regularization do? :: It adds a penalty for large weights, so the model stays simple. L1 can make weights exactly 0, L2 only makes them small.
+
+=== Explain the bias–variance trade-off | I | 0 | ml
+~say “Bias is the error of a model that is too simple. Variance is the error of a model that changes too much with the training data. If you lower one, the other often grows. We want the point where the total error is lowest.”
+~dia versus Two kinds of mistakes
+High bias | High variance
+Too simple | Too complex
+Bad on train and test | Good on train, bad on test
+Underfitting | Overfitting
+Fix: better features, stronger model | Fix: more data, regularization
+~easy
+Darts: high bias means all darts land together, but far from the centre. High variance means they land everywhere.
+~iq
+How does random forest help? :: It averages many trees, so the variance goes down.
+
+=== What are precision, recall and F1 score? When does each one matter? | B | 0 | ml
+~say “Precision: of all the items I marked positive, how many are right? Recall: of all the real positives, how many did I find? F1 joins both in one number.”
+~dia fig confusion
+~easy
+**False alarm is costly → precision.** A good mail in the spam folder is bad.
+**Missing one is costly → recall.** Missing a sick patient is worse than one more test.
+~eg 8 mails marked as spam, 6 really spam: precision = 6/8 = 75%. There were 10 spam mails: recall = 6/10 = 60%.
+~iq
+Why not only accuracy? :: If 99 of 100 people are healthy, a model that always says “healthy” has 99% accuracy and finds nobody.
+
+=== How does gradient descent work? | I | 0 | ml
+~say “It finds the lowest error step by step. It checks the slope, takes a small step down, and repeats. The learning rate decides how big the step is.”
+~dia loop Repeat until the error stops falling
+Predict :: With the current weights.
+Measure the error :: Loss.
+Find the slope :: Gradient.
+Take a small step :: New weight = old weight − rate × slope.
+~easy
+You are on a hill in fog. You feel the slope with your foot and take one step down each time.
+Too big a step: you jump over the valley. Too small: it takes forever.
+~eg Weight 5, slope 2, rate 0.1 → new weight = 5 − 0.2 = 4.8.
+~iq
+What is the difference between batch, mini-batch and stochastic? :: The slope is calculated from all rows, a small group, or one row. Mini-batch is the usual choice.
+
+=== What is a decision tree, and why is a random forest better? | B | 0 | ml
+~say “A decision tree asks yes-or-no questions until it reaches an answer. One tree overfits easily. A random forest builds many different trees and takes a vote, so it is more stable.”
+~dia split Many trees, one vote
+Random forest
+Tree 1 :: Says: will buy
+Tree 2 :: Says: won't buy
+Tree 3 :: Says: will buy
+Vote :: Will buy, 2 against 1
+~easy
+Ask one friend about a movie, or ask 100 friends? The group is usually more reliable.
+Each tree sees **random rows** and **random columns**, so the trees make different mistakes.
+~iq
+Random forest or XGBoost? :: A forest builds trees side by side. XGBoost builds them one after another, and each one corrects the mistakes before it.
+
+=== How does K-Means clustering work? | B | 0 | ml
+~say “I choose K, the number of groups. K centres are placed. Each point joins its nearest centre, then each centre moves to the middle of its points. This repeats until nothing changes.”
+~dia fig kmeans
+~easy
+Choose K with the **elbow method**: plot the error for each K and look for the bend. The **silhouette score** shows how well groups are separated.
+Scale your data first, or the biggest numbers will decide everything.
+~iq
+What are the weak points? :: You must choose K, it is sensitive to outliers and start points, and it likes round groups.
+
+=== What is cross-validation, and why do you use it? | B | 0 | ml
+~say “I split the data into, for example, 5 parts. The model trains on 4 parts and is tested on 1. This is done 5 times, so each part is the test once. The average score is more reliable than one lucky split.”
+~dia chain 5 rounds, each part is tested once
+Round 1 :: Test on part 1, train on 2, 3, 4, 5.
+Round 2 :: Test on part 2.
+Round 3 :: Test on part 3.
+Round 4 :: Test on part 4.
+Round 5 :: Test on part 5.
+Average :: Final score.
+~easy
+One exam can be lucky. Five exams show your real level.
+~eg Scores 0.80, 0.84, 0.82, 0.86, 0.78 → average 0.82.
+~iq
+Is it fine for time data? :: Not with a random split. The past must train and the future must test.
+
+=== How do you handle missing data and imbalanced data? | I | 0 | ml
+~say “For missing values I first ask why they are missing. Then I remove the rows, or fill them with the median or the most common value. For imbalanced classes I use F1 instead of accuracy, class weights, or oversampling such as SMOTE on the training data only.”
+~dia split Two problems, two toolboxes
+Messy data
+Missing values :: Drop, fill with the median, or add a “was missing” column.
+Imbalance :: Class weights, SMOTE, change the threshold.
+~easy
+Use the **median** and not the mean if there are extreme values. One very rich person changes the average, but not the median.
+~eg Ages 20, 21, 22, 90: mean 38.25, median 21.5.
+~iq
+Why SMOTE only on training data? :: The test set must look like real life. Otherwise the score is false.
+
+=== What is a neural network, and how does it learn? | B | 0 | dl
+~say “It has layers of small units called neurons. Each neuron multiplies its inputs by weights, adds a bias, and uses an activation function. It learns by comparing its answer with the right one and correcting the weights backwards. That is backpropagation.”
+~dia loop One round of training
+Forward :: Input goes through the layers.
+Loss :: How wrong is the answer?
+Backward :: Which weight caused how much error?
+Update :: Change the weights a little.
+~easy
+It is like learning to throw a ball into a basket: throw, see the mistake, correct your hand, throw again.
+One full round over all data is an **epoch**.
+~eg Inputs 2 and 3, weights 0.5 and 1, bias −1: 1 + 3 − 1 = 3. ReLU keeps 3.
+~iq
+What is a vanishing gradient? :: In deep networks the correction gets smaller in each layer, so the early layers don't learn. ReLU and skip connections help.
+
+=== Why do we need activation functions? | B | 0 | dl
+~say “Without them, many layers together are still only one straight line. Activation functions add curves, so the network can learn complex patterns.”
+~dia fig activation
+~easy
+**ReLU:** negative becomes 0, positive stays. For hidden layers.
+**Sigmoid:** between 0 and 1. For a yes/no output.
+**Softmax:** probabilities that add up to 1. For many classes.
+~eg ReLU(−4) = 0, ReLU(3) = 3, sigmoid(0) = 0.5.
+~iq
+Which one for 10 digits? :: Softmax with 10 outputs.
+
+=== What is the difference between CNN and RNN? | B | 0 | dl
+~say “A CNN is for images. It uses small filters to find edges and shapes. An RNN is for sequences such as text or sensor data. It reads step by step and remembers what came before.”
+~dia versus Space or time
+CNN | RNN
+Images | Text, speech, time data
+Small filters slide | Reads one step after another
+Finds shapes | Keeps a memory
+Runs in parallel | Slower, one after another
+~easy
+A CNN looks at a photo with a **magnifying glass**. An RNN reads a **story** word by word.
+~iq
+Why were RNNs replaced by transformers for text? :: Transformers see all words together, so they train faster and keep long connections better.
+
+=== What does the attention mechanism do in a transformer? | A | 0 | dl
+~say “For each word, attention decides which other words are important to understand it. All words are looked at together, so it is fast and keeps connections over long distances.”
+~dia split “The bag didn't fit because it was too big”. What is “it”?
+Word: it
+bag :: Strong attention
+big :: Medium attention
+because :: Weak attention
+~easy
+**Query:** what am I looking for? **Key:** what do I offer? **Value:** what information do I give?
+You search a library (query), compare with book titles (key), and read the book (value).
+~iq
+Why several attention heads? :: Each head can look for a different relation, such as grammar in one and meaning in another.
+
+=== What is transfer learning? | B | 0 | dl
+~say “I take a model that was already trained on a large dataset and use it for my smaller task. I keep the early layers and train only the last part. It needs less data and less time.”
+~dia chain Reuse what is already learned
+Big model :: Trained on millions of photos.
+Freeze the base :: Edges and shapes stay.
+New last layer :: For your classes.
+Train a little :: Small data is enough.
+~easy
+If you can ride a bicycle, you learn a scooter faster.
+~eg MobileNet with 3 new classes: heels, wedges, flats.
+~iq
+What is fine-tuning? :: After the new layer works, unfreeze some upper layers and train them with a very small learning rate.
+
+=== What is RAG, and why is it better than asking an LLM directly? | B | 0 | genai
+~say “RAG means retrieval-augmented generation. First we search our own documents for the right text. Then the LLM answers from that text. So the answer can use private and new information, and we can show the source.”
+~dia versus Exam with or without a book
+LLM alone | LLM with RAG
+Closed-book exam | Open-book exam
+Knows only its training data | Reads your documents
+May invent an answer | Has the text in front of it
+No source | Can show the page
+~easy
+**R**etrieve the text, **A**dd it to the prompt, **G**enerate the answer.
+~iq
+RAG or fine-tuning? :: RAG for facts that change. Fine-tuning for style or a special task. New document? RAG only needs to index it.
+
+=== What is an LLM hallucination, and how do you reduce it? | B | 0 | genai
+~say “It is an answer that sounds right but is false. An LLM predicts the next word. It doesn't check facts. I reduce it with RAG, clear prompts, permission to say ‘I don't know’, and tests.”
+~dia split Four ways to reduce it
+Hallucination
+RAG :: Give real text.
+Prompt :: “Use only this text.”
+Low temperature :: Less random.
+Check :: Show the source and test it.
+~easy
+It is like a student who doesn't know the answer, but writes one page anyway.
+~eg You ask for a research paper, and the model invents a title and an author.
+~iq
+Can you remove it fully? :: No. You can only make it less common and easier to notice.
+
+=== What are tokens, context window and temperature? | B | 0 | genai
+~say “A token is a small piece of text. The context window is how many tokens the model can read at once. Temperature controls how random the answer is.”
+~dia split Three words to know
+LLM settings
+Token :: “unbelievable” may become un + believ + able
+Context window :: Size of the desk: how many pages fit
+Temperature :: 0 = steady, 1 = more creative
+~easy
+Cost and limits are counted in tokens, not in words. A long chat fills the desk, and old pages fall off.
+~eg Use low temperature for a support answer and higher for slogans.
+~iq
+What do you do with a 500-page document? :: Split it into chunks and give only the important ones to the model. That is RAG.
+
+=== What is a vector database, and why not use MySQL? | I | 0 | genai
+~say “A vector database stores embeddings and finds the closest ones quickly. A normal SQL index is good for exact values and ranges, but not for ‘find similar meaning’.”
+~dia versus Two kinds of search
+SQL database | Vector database
+WHERE name = 'Asha' | Find text similar to this question
+Exact match | Closest match
+B-tree index | HNSW index
+MySQL, PostgreSQL | ChromaDB, FAISS, Pinecone
+~easy
+SQL search: “Give me the book with this title.” Vector search: “Give me books like this one.”
+~iq
+Do you always need a separate one? :: No. PostgreSQL has the pgvector extension, and for a few thousand vectors NumPy is enough.
+
+=== What is an AI agent? How is it different from a chatbot? | I | 0 | genai
+~say “A chatbot answers. An agent can also act: it plans steps, calls tools such as a search or a database, looks at the result, and continues until the goal is reached.”
+~dia loop The agent's loop
+Think :: What is the next step?
+Use a tool :: Search, database, calculator.
+Look at the result :: Is it enough?
+Decide :: Continue or give the answer.
+~easy
+A chatbot tells you the train times. An agent finds the train and prepares the booking for your approval.
+~iq
+What can go wrong? :: Wrong tool calls, endless loops and unsafe actions. So set step limits and ask a human before important actions.
+
+=== What is the difference between a list and a tuple in Python? | B | 0 | python
+~say “A list can be changed after it is made. A tuple can't. So I use a list for data that grows, and a tuple for fixed data or as a dictionary key.”
+~dia versus Pencil or pen
+List | Tuple
+[1, 2, 3] | (1, 2, 3)
+Can change | Can't change
+Not a dictionary key | Can be a key, if its items are hashable
+Shopping list | Date of birth
+~easy
+A list is written in **pencil**. A tuple is written in **pen**.
+~eg `(21.14, 79.08)` for a location is a good tuple.
+~iq
+Can a tuple contain a list? :: Yes, and that inner list can still change. Then the tuple can't be a dictionary key.
+
+=== What are decorators in Python? | I | 0 | python
+~say “A decorator is a function that wraps another function and adds something before or after it, without changing its code. Examples are logging, timing and login checks.”
+~dia chain What happens when you call it
+You call hello() :: It is already wrapped.
+Before part :: For example, start a timer.
+Real hello() :: Does its own work.
+After part :: Stop the timer.
+Result :: Comes back to you.
+~easy
+A gift is the same inside. The wrapping paper adds something outside.
+~eg In FastAPI, `@app.get("/search")` registers your function as an API route.
+~iq
+Why use functools.wraps? :: It keeps the original function's name and help text.
+
+=== What is the difference between a shallow copy and a deep copy? | I | 0 | python
+~say “A shallow copy makes a new outer list, but the inner lists are shared. A deep copy makes everything new.”
+~dia fig copies
+~easy
+**Shallow:** you copy the folder, but it has shortcuts to the same files. **Deep:** you copy the files too.
+~eg `b = a[:]` is shallow. `copy.deepcopy(a)` is deep.
+~iq
+When does the difference matter? :: Only when there are changeable objects inside, such as a list in a list.
+
+=== What is the GIL in Python? | A | 0 | python
+~say “The Global Interpreter Lock lets only one thread run Python code at a time in the standard CPython. Threads still help when the program waits, for example for the network. For heavy calculations, I use multiprocessing.”
+~dia versus Which one should I use?
+Waiting work | Calculating work
+Downloads, API calls | Big loops, image work
+Threads or async | Multiprocessing
+The lock is free while waiting | Each process has its own lock
+~easy
+One kitchen with one knife: many cooks can wait for water, but only one can cut.
+~iq
+Does every Python have a GIL? :: The normal build does. Since version 3.13, there is also a free-threaded build without it.
+
+=== What is the difference between WHERE and HAVING? | B | 0 | sql
+~say “WHERE filters rows before grouping. HAVING filters groups after grouping. So COUNT or SUM conditions go into HAVING.”
+~dia chain The order inside the database
+FROM :: All rows.
+WHERE :: Remove rows.
+GROUP BY :: Make groups.
+HAVING :: Remove groups.
+SELECT :: Choose columns.
+ORDER BY :: Sort.
+~easy
+WHERE checks each **student**. HAVING checks each **class**.
+~eg Brands with more than 5 products under ₹500: `WHERE price < 500 GROUP BY brand HAVING COUNT(*) > 5`.
+~iq
+Can you use both in one query? :: Yes, as in the example. WHERE first makes the work smaller.
+
+=== Explain the types of SQL joins | B | 0 | sql
+~say “INNER JOIN gives only matching rows. LEFT JOIN gives all rows from the left table, with NULL if nothing matches. RIGHT JOIN is the opposite. FULL JOIN gives everything from both.”
+~dia fig joins
+~easy
+Always ask: “Do I want rows **without** a partner too?” If yes, use LEFT JOIN.
+~eg Customers without an order: LEFT JOIN orders, then `WHERE orders.id IS NULL`.
+~iq
+Does MySQL have FULL JOIN? :: No. Use LEFT JOIN and RIGHT JOIN with UNION.
+
+=== What is normalization? | B | 0 | sql
+~say “Normalization splits data into tables, so each fact is stored only once. It avoids wrong updates and repeated data.”
+~dia chain One rule at a time
+1NF :: One value in each cell.
+2NF :: Every column depends on the whole key.
+3NF :: No column depends on another non-key column.
+~easy
+If a phone number is stored in 50 rows, you must change it 50 times. Store it once.
+~eg Instead of the customer's address in every order, keep a customers table and save only customer_id in orders.
+~iq
+Is it always good? :: Not always. For reports, some repeated data makes reading faster. That is denormalization.
+
+=== What are ACID properties? | B | 0 | sql
+~say “They are four promises of a database transaction: atomicity, consistency, isolation and durability.”
+~dia split Sending ₹500 to a friend
+ACID
+Atomicity :: Both steps happen, or none.
+Consistency :: The rules stay true.
+Isolation :: Two transfers don't disturb each other.
+Durability :: After success, it is saved, even in a power cut.
+~easy
+Without atomicity, ₹500 could leave your account and never reach your friend.
+~iq
+Which commands do you use? :: BEGIN, COMMIT to save, and ROLLBACK to cancel.
+
+=== How does an index make a query faster? | I | 0 | sql
+~say “An index is a sorted structure, usually a B+ tree, that points to the rows. The database jumps to the right place and doesn't read the whole table. But inserts and updates get a bit slower, because the index changes too.”
+~dia versus Finding one name in a book
+Without index | With index
+Read every page | Go to the index, then the page
+O(n) | O(log n)
+Fast insert | Slower insert
+~easy
+It is the index at the back of your textbook.
+~eg `CREATE INDEX idx_brand ON products(brand);`
+~iq
+When is an index not used? :: On very small tables, with `LIKE '%serum'`, or when a function is applied to the column.
+
+=== What is the difference between an array and a linked list? | B | 0 | dsa
+~say “An array keeps items side by side, so I can reach any index in O(1). A linked list keeps nodes with links, so inserting is quick if I am already at the place, but reaching an item takes O(n).”
+~dia versus Seats or a treasure hunt
+Array | Linked list
+Side by side in memory | Spread out, joined by links
+Index: O(1) | Index: O(n)
+Insert in the middle: O(n) | Insert at a known node: O(1)
+~easy
+**Array:** seats in a cinema, go straight to seat 12. **Linked list:** each clue tells you where the next clue is.
+~iq
+Which one is a Python list? :: An array of references that grows by itself.
+
+=== How does binary search work, and when can you use it? | B | 0 | dsa
+~say “It works on sorted data. I look at the middle. If the target is smaller, I continue on the left, otherwise on the right. Each step removes half, so it is O(log n).”
+~dia fig binary
+~easy
+Three lines to remember: `while lo <= hi`, `lo = mid + 1`, `hi = mid - 1`.
+~eg A million items need at most 20 looks.
+~iq
+What if the data isn't sorted? :: For one search, use a linear search. For many searches, sort first or use a hash set.
+
+=== What is the difference between a stack and a queue? | B | 0 | dsa
+~say “In a stack, the last item in comes out first. In a queue, the first item in comes out first.”
+~dia versus Plates or a ticket line
+Stack (LIFO) | Queue (FIFO)
+Pile of plates | Line at a counter
+push, pop | enqueue, dequeue
+Undo, function calls | Printer jobs, BFS
+~easy
+In Python: a list for a stack, `collections.deque` for a queue.
+~iq
+Why not a list for a queue? :: `list.pop(0)` moves all other items, so it is O(n). `deque.popleft()` is O(1).
+
+=== How does a hash table work, and what is a collision? | I | 0 | dsa
+~say “A hash function turns the key into a place number. So saving and finding take O(1) on average. A collision is when two keys get the same place. It is solved with a small list at that place, or by using the next free place.”
+~dia chain Finding a price
+Key: serum :: What you search.
+Hash function :: Makes a number.
+Number % size :: Gives the place, for example 3.
+Place 3 :: Read the value.
+~easy
+A coat check: your ticket number tells exactly where your coat hangs.
+~eg A Python `dict` is a hash table.
+~iq
+What is the worst case? :: O(n), if all keys land in one place. A good hash function and resizing prevent it.
+
+=== What are the four pillars of OOP? | B | 0 | dsa
+~say “Encapsulation, abstraction, inheritance and polymorphism.”
+~dia split One example: payment
+OOP
+Encapsulation :: The balance is changed only by methods.
+Abstraction :: You press Pay. You don't see the details.
+Inheritance :: UPI and Card are both payments.
+Polymorphism :: Each one does pay() in its own way.
+~easy
+Give one real class from your own code, and say what it keeps and what it does.
+~iq
+Abstraction or encapsulation? :: Abstraction hides **complexity**: what you see. Encapsulation protects **data**: who can change it.
+
+=== What is a REST API? | B | 0 | web
+~say “A REST API lets two programs talk over HTTP. The URL says which thing, the method says what to do, and the reply is usually JSON with a status code.”
+~dia chain A product search
+React :: User types “serum”.
+GET /api/search?q=serum :: The request.
+FastAPI :: Finds the products.
+200 + JSON :: The reply.
+React :: Shows cards.
+~easy
+A waiter takes your order to the kitchen and brings the food. You never enter the kitchen.
+~eg GET read, POST create, PUT replace, PATCH change a part, DELETE remove.
+~iq
+What is the difference between 401 and 403? :: 401: I don't know who you are. 403: I know you, but you aren't allowed.
+
+=== How does Node.js handle many users with one thread? | I | 0 | web
+~say “Node doesn't wait. It starts slow work, such as a database call, and serves the next user. When the result is ready, the event loop runs the callback.”
+~dia loop The event loop
+Take a request :: Run its JavaScript.
+Give away slow work :: Database, file, network.
+Serve others :: Nobody waits.
+Result is ready :: Run the callback and reply.
+~easy
+One waiter serves ten tables, because he doesn't stand in the kitchen while the food cooks.
+~mis
+Doing a heavy calculation in a route. Then the only waiter is busy, and all tables wait
+~iq
+What do you do with heavy calculations? :: Use worker threads or a separate service, like a Python API.
+
+=== What is middleware in Express? | B | 0 | web
+~say “Middleware is a function that runs between the request and the final route. It can read or change the request, stop it, or pass it on with next().”
+~dia chain A shop backend
+Request :: DELETE /api/products/5
+express.json() :: Reads the body.
+cors() :: Is this website allowed?
+requireAuth :: Is the token right?
+Route :: Is the role admin? Then delete.
+~easy
+Security gates at an airport: each one checks you, then lets you go on.
+~iq
+What happens if you forget next()? :: The request hangs, because nobody answers it.
+
+=== What is the difference between props and state in React? | B | 0 | web
+~say “Props come from the parent and can't be changed by the child. State belongs to the component itself. When state changes, React renders the component again.”
+~dia versus Given or owned
+Props | State
+Come from the parent | Lives inside
+Read-only | Changed with a setter
+Like function inputs | Like a memory
+~easy
+Your name was given by your parents (props). Your mood changes during the day (state).
+~eg `<ProductCard price={750} />` is a prop. `const [cart, setCart] = useState([])` is state.
+~iq
+How do two components share state? :: Move it to their common parent, or use Context.
+
+=== What is the difference between a process and a thread? | B | 0 | core
+~say “A process is a running program with its own memory. A thread is a smaller unit inside a process. Threads of one process share memory.”
+~dia nest One inside the other
+Computer :: Runs many programs
+Process: Chrome :: Its own memory
+Thread :: One piece of work, shares the memory
+~easy
+A process is a **house**. Threads are the **people** living in it. They share the kitchen.
+~iq
+What is a race condition? :: Two threads change the same data at the same time, and the result depends on luck. A lock prevents it.
+
+=== What is a deadlock? | B | 0 | core
+~say “Two processes wait for each other forever. A holds lock 1 and wants lock 2. B holds lock 2 and wants lock 1.”
+~dia fig deadlock
+~easy
+Two people meet on a narrow bridge, and nobody goes back.
+All four conditions are needed: mutual exclusion, hold and wait, no preemption, circular wait. Break one, and it can't happen.
+~iq
+What is the easiest prevention in code? :: Always take the locks in the same order.
+
+=== What is the difference between Docker and Kubernetes? | B | 0 | core
+~say “Docker packs an app with everything it needs into a container. Kubernetes manages many containers on many machines: it starts them, replaces broken ones and shares the traffic.”
+~dia chain From code to many copies
+Your code :: And its libraries.
+Docker image :: The packed box.
+Container :: The running box.
+Kubernetes :: Keeps 3 boxes running.
+Users :: Reach any healthy box.
+~easy
+Docker is the **shipping box**. Kubernetes is the **port manager**.
+~iq
+Does a small project need Kubernetes? :: No. A simple host is enough.
+
+=== What is a p-value? Explain it simply | I | 0 | core
+~say “It tells how surprising my result would be if there were no real effect. A small p-value, often below 0.05, means it would be surprising, so I doubt the ‘no effect’ idea.”
+~dia chain Is this coin fair?
+Idea: it is fair :: Null hypothesis.
+Throw 10 times :: 9 heads.
+How rare is that? :: 9 or more heads: about 1%.
+Below 5% :: I doubt that it is fair.
+~easy
+It is **not** the chance that the idea is true. It is the chance of such a result **if** the idea is true.
+~eg (10 + 1) / 1024 = 0.0107 for 9 or more heads, one side only.
+~iq
+What is an A/B test? :: Show version A to one group and B to another, then test if the difference is real or just luck.
+
+=== Tell me about yourself | B | 0 | hr
+~say “I'm Asha, a final-year computer science student from Pune. I enjoy building complete projects. The one I know best is a library app that I built with React and FastAPI. I also practise SQL every day. Now I'm looking for a role where I can work with Python and data.”
+~dia chain Four parts, 60 seconds
+Present :: Who I am.
+Past :: What I built and learned.
+Proof :: One project.
+Future :: Why this role.
+~easy
+Don't repeat your whole resume. Give one interesting thing, so they ask about it.
+Change the words until they sound like you.
+~iq
+Why should we hire you? :: Match two of their needs with two of your proofs. Then say what you want to learn.
+
+=== What are your strengths and weaknesses? | B | 0 | hr
+~say “My strength is ___, for example when I ___. My weakness is ___. I noticed it when ___, so now I ___.”
+~dia versus Each needs a proof
+Strength | Weakness
+One word | One real, small thing
+One story | How I noticed it
+A result | What I do about it
+~easy
+Choose a real weakness that isn't the main skill of the job.
+“I work too hard” sounds like a memorised answer.
+~iq
+Give an example of the weakness. :: A short, true story, and what changed after it.
+
+=== Where do you see yourself in five years? | B | 0 | hr
+~say “First I want to become a strong developer: write clean code and learn how real systems work. After some years, I would like to own a part of a product and guide new joiners.”
+~dia chain Small, believable steps
+Year 1 :: Learn and deliver.
+Year 2 to 3 :: Work on my own.
+Year 4 to 5 :: Own a module, help others.
+~easy
+They want to know two things: will you **stay**, and do you want to **grow**?
+~iq
+Do you plan higher studies? :: Answer honestly. If yes, say when and how it fits with the job.
+
+=== You don't know the answer to a question. What do you say? | B | 0 | hr
+~say “I haven't worked with that yet. I think it is related to ___, and I would find out by ___.”
+~dia chain Stay calm
+Pause :: Take two seconds.
+Say it honestly :: “I'm not sure.”
+Say what you know :: The nearest topic.
+Say how you'd find it :: Docs or a small test.
+~easy
+A wrong answer with confidence is worse than an honest “I'm not sure”.
+~iq
+Is asking for a hint fine? :: Yes. It shows that you can work with others.
