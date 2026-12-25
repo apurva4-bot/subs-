@@ -1,0 +1,953 @@
+=== What is Information Retrieval? | B | 9 | Start from zero
+~def Information retrieval (IR) means finding the **right documents** for a question in a **large collection**, and putting the best ones on top.
+~why Search is everywhere: Google, shopping sites, your mailbox, and the R in RAG. If you know IR, you can explain all of them.
+~detail
+**Words to know.** **Document:** one thing you can find (a web page, a product, a mail). **Corpus:** all documents. **Query:** what the user types. **Relevance:** does the document really help this user?
+Two jobs: **find** the documents that may fit, then **rank** them.
+IR is different from a database. A database gives exact answers to an exact question. IR gives the **probably best** answers to an unclear question.
+**Offline part:** read all documents and build an index. **Online part:** answer queries in milliseconds.
+~how
+You type “cheap red shoes” :: Query.
+Clean it :: cheap, red, shoe
+Look in the index :: Which products have these words?
+Give each a score :: Rare words count more.
+Sort :: Best 10 first.
+You click :: The system learns what was useful.
+~dia map A search engine has two halves
+# Offline: before anyone searches
+Collect :: Crawler or upload.
+Clean the text :: Small letters, tokens, word stems.
+Build the index :: Word → list of documents.
+# Online: for each query
+Clean the query :: In the same way!
+Find candidates :: With the index.
+Rank :: TF-IDF, BM25 or a model.
+Show :: Title, short text, link.
+~world A librarian. You say “something about old kings”. She knows the shelves (index), thinks about what you mean (query), and gives you three good books, not three hundred.
+~code python
+docs = {1: "red shoes for summer", 2: "blue shoes", 3: "red summer dress"}
+def search(query):
+    words = query.lower().split()                          ## Clean the query.
+    scores = {}
+    for i, text in docs.items():                           ## Look at every document.
+        hits = sum(w in text.split() for w in words)       ## How many query words does it have?
+        if hits:
+            scores[i] = hits                               ## Remember only possible answers.
+    return sorted(scores.items(), key=lambda x: -x[1])     ## Best score first.
+print(search("Red Shoes"))
+~out
+[(1, 2), (2, 1), (3, 1)]
+~table Database query or information retrieval?
+Point | Database | IR
+Question | Exact: price < 500 | Vague: “good shoes for rain”
+Data | Tables | Text, pages, pictures
+Answer | Right or wrong | More or less useful
+Order | As you say | By relevance
+Mistake | One wrong row is a bug | Some weak results are normal
+~iq
+What is information retrieval? :: Finding documents in a large collection that satisfy a user's information need, and ranking them by relevance.
+What is the difference between information retrieval and data retrieval? :: Data retrieval gives exact matches for an exact query. IR handles unclear queries and gives a ranked list.
+What does relevance mean? :: The document helps this user with this need. It isn't the same as “contains the word”.
+Where is IR used? :: Web search, shopping search, mail search, legal and medical search, and as the first step of RAG.
+~mis
+Thinking search only means `LIKE '%word%'`
+~try
+You search “apple”. Which two needs can you have? :: The fruit or the company. So the system needs context, or it shows a mix.
+~rev
+Query → find → rank
+Offline index, online answer
+~quiz
+The whole collection of documents is the :: Corpus :: Query :: Index :: Token :: One text is a document.
+IR results are sorted by :: Relevance :: Alphabet :: File size :: Date only :: The most useful first.
+
+=== IR, Data Mining, NLP and RAG Compared | B | 7 | Start from zero
+~def IR **finds**, data mining **discovers patterns**, NLP **understands language**, and RAG **finds and then writes an answer**.
+~detail
+**IR:** you know what you need, and the system finds it.
+**Information extraction:** takes facts out of a text: “Asha, Pune, ₹500”.
+**Data mining:** finds patterns nobody asked for: “people who buy heels also buy bags”.
+**Question answering:** gives the answer itself, not a list of pages.
+**Recommender:** no query at all. It guesses what you like.
+**RAG:** IR + LLM. If the retrieval is bad, the answer is bad.
+~how
+Collection: 5,000 reviews :: The same data, different jobs.
+IR :: Show reviews about “delivery”.
+Extraction :: Take out every city name.
+Mining :: Complaints grow on Mondays.
+Question answering :: “Average delivery time?” → “4 days”.
+RAG :: Finds 3 reviews and writes a summary with sources.
+~dia versus With or without a query
+Search (IR) | Recommendation
+The user asks | The user only looks
+Query → results | History → results
+“red heels” | “You may like…”
+Relevance to the query | Similar to your taste
+~world A library: IR is the librarian, extraction is copying all dates from a book, mining is noticing that students read more before exams, RAG is a friend who reads the three pages and explains them.
+~table One line each
+Field | Input | Output
+IR | Query + documents | Ranked documents
+Information extraction | Text | Facts in a table
+Data mining | Large data | Patterns
+Question answering | Question | One answer
+Recommender | Your history | Items for you
+RAG | Question + documents | Written answer with source
+~iq
+What is the role of IR in RAG? :: It finds the chunks that the LLM reads. The LLM can't repair a wrong retrieval.
+What is the difference between search and recommendation? :: In search the user says the need with a query. In recommendation the system guesses it from the behaviour.
+Is IR a part of NLP? :: They are two fields that overlap. IR uses NLP to clean and understand text, but it also has indexing, ranking and evaluation.
+~mis
+Calling every chatbot a search engine
+~rev
+IR finds, mining discovers, RAG finds + writes
+~quiz
+“Customers who bought this also bought” is :: Recommendation :: IR with a query :: Extraction :: Indexing :: No query is needed.
+Taking all phone numbers out of mails is :: Information extraction :: Ranking :: Crawling :: Clustering :: Facts from text.
+
+=== Boolean Retrieval | B | 9 | Finding documents
+~def The oldest search model: a document **has** the words or it **doesn't**. You join words with **AND, OR and NOT**.
+~detail
+**AND:** both words → fewer results. **OR:** one is enough → more results. **NOT:** without this word.
+In code these are set operations: AND = intersection, OR = union, NOT = difference.
+**Good:** exact, easy to explain. Lawyers and librarians still use it.
+**Weak:** no ranking. All results look equal. AND may give 0 results, OR may give 10,000.
+~how
+shoes :: {1, 2, 5}
+red :: {1, 3, 5}
+red AND shoes :: {1, 5}
+red OR shoes :: {1, 2, 3, 5}
+shoes AND NOT red :: {2}
+~dia split Three operators
+Boolean search
+AND :: Both. The list gets shorter.
+OR :: At least one. The list gets longer.
+NOT :: Remove these.
+~world Filters on a shopping site: brand Aldo AND size 7 AND NOT leather.
+~code python
+docs = {1: "red shoes", 2: "blue shoes", 3: "red dress", 4: "green bag"}
+index = {}
+for i, text in docs.items():
+    for w in text.split():
+        index.setdefault(w, set()).add(i)      ## Word → set of document numbers.
+red, shoes = index["red"], index["shoes"]
+print("AND", red & shoes)                      ## In both sets.
+print("OR", red | shoes)                       ## In one of them.
+print("shoes NOT red", shoes - red)            ## In the first, not in the second.
+~out
+AND {1}
+OR {1, 2, 3}
+shoes NOT red {2}
+~table Boolean and ranked search
+Point | Boolean | Ranked
+Answer | In or out | A score
+Order | None | Best first
+User | Must know AND, OR | Types normal words
+Too many results | Often | You read only the top
+~prob AND of two sorted lists
+Find the common numbers without sets. Example: [1, 3, 5, 9], [3, 4, 9] → [3, 9]
+---
+One finger on each list. Move the finger at the smaller number. This is how search engines do it.
+---
+def intersect(a, b):
+    i = j = 0
+    out = []
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            out.append(a[i])
+            i += 1
+            j += 1
+        elif a[i] < b[j]:
+            i += 1
+        else:
+            j += 1
+    return out
+print(intersect([1, 3, 5, 9], [3, 4, 9]))
+~iq
+What is Boolean retrieval? :: Documents are found with exact conditions using AND, OR and NOT. There is no ranking.
+What is its main weakness? :: No order by usefulness, and a small mistake in the query gives nothing or far too much.
+How fast is the AND of two lists? :: O(m + n) with two pointers, because the lists are sorted.
+With three words, where do you start? :: With the shortest lists, so the result stays small.
+~mis
+Thinking AND gives more results because it has more words
+~rev
+AND shorter, OR longer, NOT removes
+~quiz
+Which one gives the most results? :: red OR shoes :: red AND shoes :: red NOT shoes :: Always the same :: One word is enough.
+In sets, AND is :: Intersection :: Union :: Difference :: Sorting :: The common part.
+
+=== The Inverted Index | B | 12 | Finding documents
+~def An inverted index is a list from **word → documents that contain it**. It is the heart of every search engine.
+~why “How can Google search billions of pages so fast?” The first part of the answer is this index.
+~detail
+A normal list goes **document → words**. We turn it around: **word → documents**. That is why it is called inverted.
+**Dictionary:** all words. **Postings list:** the sorted document numbers of a word. Often also how many times (tf) and where (positions).
+**Build it:** give each document a number → cut into tokens → clean → collect (word, document) → sort → join.
+Without an index, each search reads everything. With it, you read only the lists of your words.
+It costs memory and must be updated when documents change.
+~how
+Doc 1: red shoes :: (red, 1) (shoes, 1)
+Doc 2: blue shoes :: (blue, 2) (shoes, 2)
+Sort by word :: blue, red, shoes, shoes
+Join :: blue → 2, red → 1, shoes → 1, 2
+Query “shoes” :: Read one list. Done.
+~fig inverted
+~dia versus Forward or inverted?
+Forward index | Inverted index
+Document → words | Word → documents
+Doc 1: red, shoes | shoes: 1, 2
+Search reads everything | Search reads one list
+Like a book's pages | Like the index at the back
+~world The index at the end of your textbook: “Deadlock … 41, 87”. You don't read the whole book to find deadlock.
+~code python
+docs = {1: "red shoes", 2: "blue shoes", 3: "red red dress"}
+index = {}
+for doc_id, text in docs.items():                 ## One document after the other.
+    for word in text.lower().split():             ## Cut it into words.
+        posting = index.setdefault(word, {})      ## New word? Start an empty list.
+        posting[doc_id] = posting.get(doc_id, 0) + 1   ## Count the word in this document.
+for word in sorted(index):
+    print(word, "->", index[word])
+print("search red:", list(index["red"]))          ## No document text is read here.
+~out
+blue -> {2: 1}
+dress -> {3: 1}
+red -> {1: 1, 3: 2}
+shoes -> {1: 1, 2: 1}
+search red: [1, 3]
+~table What can a posting keep?
+Saved | Example | Needed for
+Document number | shoes → 1, 2 | Boolean search
++ count (tf) | shoes → 1:3, 2:1 | Ranking
++ positions | shoes → 1:[2, 7] | Phrases “red shoes”
+~prob Add a new document
+Update the index when a document is added, without building it again.
+---
+Go only through the words of the new document.
+---
+def add(index, doc_id, text):
+    for w in text.lower().split():
+        index.setdefault(w, set()).add(doc_id)
+    return index
+idx = add({}, 1, "red shoes")
+add(idx, 2, "Red bag")
+print({w: sorted(d) for w, d in idx.items()})
+~prob Which word is rarest?
+Give the word with the shortest list. A search engine starts there.
+---
+min() with the length as key.
+---
+def rarest(index, query):
+    return min(query.split(), key=lambda w: len(index.get(w, [])))
+print(rarest({"red": [1, 3, 4], "kitten": [4], "shoes": [1, 2, 4]}, "red kitten shoes"))
+~iq
+What is an inverted index? :: A structure that maps each word to the list of documents in which it occurs. So a search reads only the lists of the query words.
+What is a postings list? :: The list of documents for one word, usually sorted, often with counts and positions.
+What is the difference between a forward and an inverted index? :: Forward: document → words. Inverted: word → documents.
+How do you handle new documents? :: Add their words to the lists. Big engines collect them in small new indexes and merge them later.
+Why are postings sorted by document number? :: So AND works with two pointers in one pass, and the list can be compressed.
+~mis
+Cleaning the documents, but not the query, so “Shoes” finds nothing
+~rev
+Word → documents
+Dictionary + postings
+~quiz
+“shoes → 1, 2, 5” is a :: Postings list :: Query :: Forward index :: Corpus :: For the word shoes.
+For phrase search the index needs :: Positions :: Only document numbers :: Colours :: Nothing more :: Words must stand side by side.
+
+=== Text Processing for Search | B | 9 | Finding documents
+~def Documents and queries must be cleaned **in the same way**, so “Running Shoes!” also finds “shoe for runs”.
+~detail
+**Steps:** small letters → tokens → remove signs → stop words (maybe) → stemming or lemmatization → synonyms (maybe).
+**Stop words:** the, is, of. Removing them saves space. But “to be or not to be” would be empty, so modern engines often keep them.
+**Stemming** finds more (higher recall), but sometimes wrongly: “university” and “universe” may get the same stem.
+**Synonyms:** sneaker = sports shoe. Add them to the query or to the index.
+**Hindi, Marathi and mixed text** need their own rules. Languages without spaces need special tools to find words.
+~how
+“The Running SHOES!” :: Raw.
+the running shoes! :: Small letters.
+the, running, shoes :: Tokens.
+running, shoes :: Without stop words.
+run, shoe :: Stems.
+~dia versus More results or more exact?
+Strong cleaning | Light cleaning
+Stemming, synonyms | Only small letters
+Finds more | Finds exactly
+Higher recall | Higher precision
+“run” finds “runner” | “run” finds “run”
+~world Sorting laundry: if you call it “shirts” today and “tops” tomorrow, you never find anything. Use one name each time.
+~code python
+import re
+STOP = {"the", "a", "for", "is", "of", "and"}
+def stem(w):                                       # a very small stemmer, only to show the idea
+    for end in ("ning", "ing", "es", "s"):
+        if w.endswith(end) and len(w) - len(end) >= 3:   ## Keep at least three letters.
+            return w[:-len(end)]
+    return w
+def clean(text):
+    words = re.findall(r"[a-z]+", text.lower())    ## Small letters, only words.
+    return [stem(w) for w in words if w not in STOP]   ## Throw away stop words, cut the endings.
+print(clean("The Running of SHIRTS!"))
+print(clean("shirt for running"))                  ## Now document and query fit together.
+~out
+['run', 'shirt']
+['shirt', 'run']
+~table Which step helps?
+User types | Document has | Helps
+SHOES | shoes | Small letters
+shoe | shoes | Stemming
+sneakers | sports shoes | Synonyms
+shoos | shoes | Spelling correction
+cheap footwear | low-price shoes | Embeddings (meaning)
+~iq
+Why must query and documents be processed in the same way? :: The index has only cleaned words. An uncleaned query wouldn't match them.
+Should you always remove stop words? :: No. They matter in phrases such as “The Who” or “to be or not to be”. Ranking already gives them little weight.
+Does stemming help precision or recall? :: Usually recall, because more forms match. Precision can fall.
+~mis
+Different cleaning for query and index
+~rev
+Same steps on both sides
+More cleaning → more recall
+~quiz
+“shoe” should also find “shoes”. Use :: Stemming :: Stop words :: Crawling :: Sharding :: Same stem.
+Synonyms mostly raise :: Recall :: Precision :: Speed :: Index order :: More relevant documents are found.
+
+=== TF-IDF and the Vector Space Model | I | 12 | Ranking
+~def Every document and every query becomes a **vector** of word weights. The document whose vector **points in the same direction** as the query is on top.
+~detail
+**TF:** the word is often in this document → important here. **IDF:** the word is in few documents → it says a lot.
+**Weight = TF × IDF**, with idf = log(N / df). N = number of documents, df = documents with this word.
+A word that is in **every** document has idf = log(1) = 0. It doesn't help to choose.
+**Cosine similarity** compares directions, so a long document isn't better only because it is long.
+Different books and libraries use slightly different formulas. Say which one you mean.
+~how
+N = 3 documents :: Query: red shoes
+“shoes” is in 3 documents :: idf = log(3/3) = 0
+“red” is in 1 document :: idf = log(3/1) = 1.10
+So “red” decides :: The document with red wins.
+~dia chain From words to a rank
+Count :: TF for each word.
+Rarity :: IDF for each word.
+Multiply :: Weight.
+Vector :: One number for each word.
+Cosine with the query :: Nearness.
+Sort :: Best first.
+~world In a class of 60 students, “wears a uniform” helps nobody. “Wears red glasses” finds the person at once. Rare signs help more.
+~code python
+import math
+docs = {1: "red shoes", 2: "blue shoes", 3: "blue shoes sale"}
+toks = {i: t.split() for i, t in docs.items()}
+N = len(docs)
+def idf(w):
+    df = sum(w in t for t in toks.values())            ## In how many documents is it?
+    return math.log(N / df) if df else 0               ## Rare → big, everywhere → 0.
+def score(query, i):
+    return sum(toks[i].count(w) * idf(w) for w in query.split())   ## TF × IDF for each query word.
+for w in ["red", "blue", "shoes"]:
+    print(w, round(idf(w), 2))
+rank = sorted(docs, key=lambda i: -score("red shoes", i))          ## Best first.
+print([(i, round(score("red shoes", i), 2)) for i in rank])
+~out
+red 1.1
+blue 0.41
+shoes 0.0
+[(1, 1.1), (2, 0.0), (3, 0.0)]
+~table Which word is important? (N = 1,000)
+Word | In documents | idf = log₁₀(N / df)
+the | 1,000 | 0
+shoes | 100 | 1
+kitten | 10 | 2
+bellis | 1 | 3
+~prob Cosine of two word lists
+Compare two texts by word counts. Example: "red shoes", "red bag" → 0.5
+---
+Dot product of the counts, divided by both lengths.
+---
+import math
+from collections import Counter
+def cosine(a, b):
+    x, y = Counter(a.split()), Counter(b.split())
+    dot = sum(x[w] * y[w] for w in x)
+    size = lambda c: math.sqrt(sum(v * v for v in c.values()))
+    return round(dot / (size(x) * size(y)), 2)
+print(cosine("red shoes", "red bag"), cosine("red shoes", "shoes red"))
+~iq
+What is the vector space model? :: Documents and queries are vectors of word weights. Similarity, usually cosine, gives the rank.
+Why do we take the log in IDF? :: Without it, very rare words would get gigantic weights. The log makes the growth gentle.
+A word is in all documents. What is its IDF? :: log(N/N) = 0, so it doesn't change the rank.
+What does TF-IDF not understand? :: Meaning and order. “car” and “automobile” have nothing in common for it.
+~mis
+Mixing up tf (one document) and df (number of documents)
+~rev
+Often here, rare elsewhere
+Same direction → similar
+~quiz
+N = 100, df = 100. IDF is :: 0 :: 1 :: 100 :: 2 :: log(1) = 0.
+Which word gets the highest IDF? :: The rarest :: The longest :: The most common :: The first :: It tells documents apart.
+
+=== BM25 | I | 10 | Ranking
+~def BM25 is an improved TF-IDF. It adds two ideas: **repeating a word helps less and less**, and **long documents get a small penalty**.
+~why It is the standard ranking in Elasticsearch and Lucene. Say “TF-IDF, and in practice BM25” and you sound like someone who has built a search.
+~detail
+**Idea 1, saturation:** the 2nd “shoes” helps, the 50th hardly does. So keyword stuffing doesn't win. The setting **k1** (about 1.2 to 2) controls it.
+**Idea 2, length:** 3 hits in a tweet are stronger than 3 hits in a book. The setting **b** (about 0.75) controls it. b = 0 ignores the length.
+**In words:** score = sum over the query words of IDF × (TF part with a brake).
+It still compares **words**, not meaning. That is why it is often combined with embeddings.
+~how
+Doc A: shoes × 2, short :: Good.
+Doc B: shoes × 50, very long :: Not 25 times better.
+TF part of A :: Already near the maximum.
+Length of B :: A small penalty.
+Result :: A can be above B.
+~dia versus What is new?
+TF-IDF | BM25
+10 times = 10 × the score | 10 times = only a bit more
+Length by cosine | Length with setting b
+No settings | k1 and b
+Easy to learn | Better in practice
+~world Praise: the first “well done” feels great. The tenth in one hour means almost nothing.
+~code python
+import math
+docs = {1: "red shoes", 2: "shoes shoes shoes shoes in a very long text about many other things", 3: "blue bag"}
+toks = {i: t.split() for i, t in docs.items()}
+N, avg = len(docs), sum(map(len, toks.values())) / len(docs)
+def bm25(query, i, k1=1.5, b=0.75):
+    total = 0
+    for w in query.split():
+        df = sum(w in t for t in toks.values())
+        idf = math.log(1 + (N - df + 0.5) / (df + 0.5))              ## Rare words count more.
+        tf, long = toks[i].count(w), len(toks[i]) / avg              ## How often, and how long is the text?
+        total += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * long))   ## The brake for tf and length.
+    return total
+for i in docs:
+    print(i, round(bm25("red shoes", i), 2))
+part = lambda tf: round(tf * 2.5 / (tf + 1.5), 2)                    ## Only the TF part.
+print("tf 1, 2, 5, 50:", [part(x) for x in (1, 2, 5, 50)])           ## It stops near 2.5.
+~out
+1 2.05
+2 0.68
+3 0.0
+tf 1, 2, 5, 50: [1.0, 1.43, 1.92, 2.43]
+~table The settings
+Setting | Small value | Large value
+k1 | One hit is enough | Repeating helps longer
+b | Length doesn't matter (0) | Long texts get a full penalty (1)
+~iq
+Why is BM25 better than plain TF-IDF? :: The TF part has a limit, so repeating a word doesn't win, and it handles the document length better.
+What do k1 and b do? :: k1 controls how fast repeating stops to help. b controls how strong the length penalty is.
+Does BM25 understand synonyms? :: No. It needs the same words. For meaning, use embeddings or both together.
+Which engine uses it? :: Lucene, and so Elasticsearch, OpenSearch and Solr, as the default.
+~mis
+Saying BM25 is a neural model
+~rev
+TF with a brake + length penalty + IDF
+~quiz
+Writing “shoes” 100 times in BM25 :: Helps only a little :: Wins always :: Gives 0 :: Breaks the index :: The TF part has a limit.
+b = 0 means :: Length is ignored :: TF is ignored :: IDF is 0 :: No ranking :: b is for the length.
+
+=== Measuring Search Quality | I | 14 | Ranking
+~def You need numbers to say that search got better. **Precision** and **recall** look at the set, **MRR, MAP and nDCG** also look at the **order**.
+~why “How do you evaluate your search or your RAG?” is asked very often, and many candidates have no answer.
+~detail
+**Test collection:** documents, queries, and for each query a list of right documents (**relevance judgements**).
+**Precision:** of what I showed, how much was right? **Recall:** of everything right, how much did I show?
+**Precision@k:** only the first k results. Nobody reads page 5.
+**MRR:** 1 ÷ position of the **first** right result. Good if one answer is enough.
+**MAP:** the average precision over all right results. Good if there are many.
+**nDCG:** for grades (very good, okay, bad). Good results far down count less. 1 is perfect.
+Later with real users: clicks, time, “search again” rate and A/B tests.
+~how
+Shown: right, wrong, right, wrong, wrong :: 5 results
+All right documents :: 4
+Precision@5 :: 2 / 5 = 0.40
+Recall@5 :: 2 / 4 = 0.50
+First right one is at place 1 :: Reciprocal rank = 1
+~dia split Which measure?
+Search quality
+Only the first page counts :: Precision@k
+Nothing may be missed (law, medicine) :: Recall
+One right answer :: MRR
+Many right answers :: MAP
+Very good, good, okay :: nDCG
+~world Fishing with a net. Precision: how many things in the net are fish? Recall: how many fish of the lake are in the net? A bigger net gives more recall, but also more old shoes.
+~code python
+import math
+shown, right = ["a", "x", "b", "y", "c"], {"a", "b", "c", "d"}       # results in order, and all right ones
+def precision_at(k):
+    return sum(d in right for d in shown[:k]) / k                    ## Right ones among the first k.
+def recall_at(k):
+    return sum(d in right for d in shown[:k]) / len(right)           ## Right ones out of all right ones.
+print("P@3", round(precision_at(3), 2), "R@3", recall_at(3))
+rr = next(1 / (i + 1) for i, d in enumerate(shown) if d in right)    ## 1 ÷ place of the first right one.
+ap = sum(precision_at(i + 1) for i, d in enumerate(shown) if d in right) / len(right)   ## Precision at each hit.
+print("RR", rr, "AP", round(ap, 2))
+grades = {"a": 3, "b": 2, "c": 1, "d": 3}
+dcg = sum(grades.get(d, 0) / math.log2(i + 2) for i, d in enumerate(shown))   ## Lower places count less.
+best = sorted(grades.values(), reverse=True)                         ## The perfect order.
+print("nDCG", round(dcg / sum(g / math.log2(i + 2) for i, g in enumerate(best)), 2))
+~out
+P@3 0.67 R@3 0.5
+RR 1.0 AP 0.57
+nDCG 0.69
+~table All measures
+Measure | Question | Looks at the order?
+Precision@k | How clean are the first k? | Only the cut at k
+Recall@k | Did I find everything? | Only the cut at k
+F1 | Both in one number | No
+MRR | How early is the first hit? | Yes
+MAP | Are all hits early? | Yes
+nDCG | Are the best ones on top? | Yes, with grades
+~prob Mean reciprocal rank
+Input: the place of the first right result for each query, or None. Example: [1, 2, None] → 0.5
+---
+1 / place for each query, 0 for None, then the mean.
+---
+def mrr(places):
+    return round(sum(1 / p if p else 0 for p in places) / len(places), 2)
+print(mrr([1, 2, None]))
+~prob Hit rate for RAG
+For each question: was the right chunk in the top k? Example → 0.67
+---
+Count the questions with a hit and divide by all.
+---
+def hit_rate(results, right, k):
+    hits = sum(right[q] in found[:k] for q, found in results.items())
+    return round(hits / len(results), 2)
+r = {"q1": ["c1", "c4"], "q2": ["c9", "c2"], "q3": ["c5", "c6"]}
+print(hit_rate(r, {"q1": "c1", "q2": "c2", "q3": "c8"}, k=2))
+~iq
+What is the difference between precision and recall? :: Precision: how much of my result is right. Recall: how much of everything right I found.
+Why do they work against each other? :: If I show more results, I find more right ones (recall up), but also more wrong ones (precision down).
+When is recall more important? :: When missing something is costly: medicine, law, patents.
+How would you evaluate the retrieval of a RAG system? :: 30 to 50 questions with the right chunk. Then hit rate or recall@k and MRR, before I look at the LLM's answers.
+What does nDCG add? :: It uses grades and gives less value to results further down.
+~mis
+Measuring only the answer of the LLM and never the retrieval
+~rev
+P: clean. R: complete
+MRR first hit, MAP all hits, nDCG grades
+~quiz
+10 shown, 4 right, 8 right ones exist. Recall is :: 0.5 :: 0.4 :: 0.8 :: 0.2 :: 4 of 8.
+The first right result is at place 4. Reciprocal rank? :: 0.25 :: 4 :: 0.4 :: 1 :: 1 / 4.
+
+=== Phrases, Typos and Autocomplete | I | 11 | Better search
+~def Users type phrases, make mistakes and stop in the middle of a word. A good search handles all three.
+~detail
+**Phrase search:** “red shoes” side by side. It needs **positions** in the index.
+**Typos:** compare words with the **edit distance** (Levenshtein): how many letters must be inserted, deleted or changed? “shos” → “shoes” = 1.
+To be fast, first take candidates with **n-grams**: small pieces such as sho, hoe, oes. Then calculate the distance only for them.
+**Autocomplete:** a trie or an index of word beginnings, sorted by popularity.
+**“Did you mean”:** suggest a correction, but let the user decide.
+~how
+Query: shos :: Not in the dictionary.
+Similar pieces :: shoes, shop, shot
+Edit distance :: shoes 1, shop 1, shot 1
+Who is more popular? :: shoes
+Show :: “Did you mean shoes?”
+~dia split Three helpers
+Better input
+Phrase :: Positions: red at 3, shoes at 4.
+Typo :: Edit distance + popularity.
+Half word :: Trie: “sho” → shoes, shop.
+~world A good shopkeeper. You say “shampoo for dandrf”, and he brings the right bottle without laughing.
+~code python
+def edit_distance(a, b):
+    row = list(range(len(b) + 1))                 ## From an empty word: insert every letter.
+    for i, x in enumerate(a, 1):
+        new = [i]                                 ## To an empty word: delete every letter.
+        for j, y in enumerate(b, 1):
+            new.append(min(row[j] + 1,            ## Delete a letter.
+                           new[j - 1] + 1,        ## Insert a letter.
+                           row[j - 1] + (x != y)))   ## Same letter: free. Other letter: change it.
+        row = new
+    return row[-1]                                ## The last cell is the answer.
+print(edit_distance("shos", "shoes"))
+words = {"shoes": 900, "shop": 300, "shirt": 500}
+print(min(words, key=lambda w: (edit_distance("shos", w), -words[w])))   ## Nearest first, then the most popular.
+~out
+1
+shoes
+~table Problem and tool
+User types | Tool
+"red shoes" | Positions in the index
+shos | Edit distance
+sho… | Trie, word beginnings
+shoes or sandals | Boolean OR
+footwear | Synonyms, embeddings
+~prob Phrase search
+Return the documents where the words stand side by side. Example: "red shoes" → [1]
+---
+Compare each place of the text with the list of query words.
+---
+def phrase(docs, query):
+    q = query.split()
+    out = []
+    for i, text in docs.items():
+        t = text.split()
+        if any(t[k:k + len(q)] == q for k in range(len(t) - len(q) + 1)):
+            out.append(i)
+    return out
+print(phrase({1: "buy red shoes now", 2: "red bag and shoes"}, "red shoes"))
+~prob n-grams of a word
+Example: "shoe", 3 → ['sho', 'hoe']
+---
+Slide a window of n letters.
+---
+def ngrams(w, n):
+    return [w[i:i + n] for i in range(len(w) - n + 1)]
+print(ngrams("shoe", 3))
+~iq
+What is the edit distance? :: The smallest number of inserts, deletes and changes to turn one word into the other.
+What is the time complexity? :: O(m × n), for the lengths of the two words.
+How do you find a typo quickly in a million words? :: First candidates with shared n-grams, then the edit distance only for those, then popularity.
+What is a positional index? :: It saves where each word stands in the document, so phrases can be checked.
+~mis
+Comparing the wrong word with the whole dictionary
+~rev
+Phrase → positions, typo → edit distance, half word → trie
+~quiz
+Edit distance of “cat” and “cart”? :: 1 :: 2 :: 0 :: 3 :: Insert one r.
+Phrase search needs :: Positions :: IDF only :: PageRank :: A cache :: Side by side.
+
+=== Web Search, Crawling and PageRank | I | 12 | Better search
+~def A web search engine **crawls** pages, **indexes** them, and ranks them by the words **and by how trusted the page is**. PageRank measures trust with links.
+~detail
+**Crawler:** starts with some pages, follows links, saves new pages. It respects **robots.txt** and doesn't ask one server too often.
+**Problems on the web:** the same page many times, spam, pages that change, billions of pages.
+**PageRank idea:** a link is a **vote**. A vote from an important page counts more. A page gives its value away in equal parts to all pages it links to.
+**Damping factor 0.85:** with 85% the visitor follows a link, with 15% he jumps to a random page. This solves dead ends.
+It is calculated again and again until the numbers don't change.
+Today, search engines use hundreds of signals: words, meaning, links, freshness, place, speed and clicks. PageRank is only one idea among them.
+~how
+Start :: Every page has the same value.
+A links to B and C :: B and C get half of A each.
+Add up what arrives :: New value.
+Repeat :: After some rounds it is stable.
+Most links from good pages :: On top.
+~fig pagerank
+~dia loop The crawler
+Take an address from the list :: The frontier.
+Allowed? :: robots.txt.
+Download the page :: Politely, not too fast.
+Save text and links :: For the index.
+Add new links to the list :: Only unknown ones.
+~world In college: if many people recommend a teacher, she must be good. If the principal recommends her, that counts even more.
+~code python
+links = {"A": ["B", "C"], "B": ["C"], "C": ["A"], "D": ["C"]}
+rank = {p: 1 / len(links) for p in links}              ## Everyone starts with the same value.
+d = 0.85                                               ## 85%: follow a link. 15%: jump anywhere.
+for step in range(30):
+    new = {p: (1 - d) / len(links) for p in links}     ## The small part from random jumps.
+    for page, outs in links.items():
+        for target in outs:
+            new[target] += d * rank[page] / len(outs)  ## Give your value away in equal parts.
+    rank = new
+print({p: round(r, 2) for p, r in sorted(rank.items(), key=lambda x: -x[1])})
+~out
+{'C': 0.39, 'A': 0.37, 'B': 0.2, 'D': 0.04}
+~table What decides the rank?
+Kind | Example
+Fits the query | Words, meaning, title
+Trust of the page | Links from good pages
+User | Place, language
+Page | Fresh, fast, works on phones
+~prob A small crawler
+Visit all pages that can be reached from a start page, each one once.
+---
+Breadth-first search with a queue and a set of seen pages.
+---
+from collections import deque
+def crawl(web, start):
+    queue, seen, order = deque([start]), {start}, []
+    while queue:
+        page = queue.popleft()
+        order.append(page)
+        for link in web.get(page, []):
+            if link not in seen:
+                seen.add(link)
+                queue.append(link)
+    return order
+print(crawl({"home": ["shoes", "about"], "shoes": ["heel", "home"], "about": []}, "home"))
+~iq
+How does a search engine work? :: Crawl pages, clean the text, build an inverted index, find candidates for a query, rank with many signals, show results.
+What is PageRank? :: A value for each page from its incoming links. Links from important pages count more.
+What is the damping factor? :: The chance, usually 0.85, that a visitor follows a link and doesn't jump. It stops the value from getting stuck.
+What is robots.txt? :: A file in which a website says which parts a crawler should not visit.
+How do you avoid crawling the same page twice? :: A set of seen addresses, and a hash of the content for copies.
+~mis
+“Google is only PageRank”
+~rev
+Crawl, index, rank
+A link is a vote
+~quiz
+Page A has 4 outgoing links. Each target gets :: A quarter of A's value :: All of it :: Nothing :: Four times :: Equal parts.
+The file for crawler rules is :: robots.txt :: index.html :: crawl.json :: sitemap.css :: At the top level of a website.
+
+=== Semantic and Hybrid Search | I | 12 | Better search
+~def **Keyword search** looks for the same words. **Semantic search** looks for the same **meaning** with embeddings. **Hybrid search** uses both.
+~why It is the modern part of IR and the base of RAG. A good answer shows when each one fails.
+~detail
+**Keyword (sparse):** exact names, codes, rare words. Fails with synonyms.
+**Semantic (dense):** “holiday rules” finds “leave policy”. Can fail with product codes such as “SKU-8841”.
+**Hybrid:** run both, then join the two lists. **Reciprocal rank fusion (RRF):** each list gives 1 / (60 + place). Add them up. You don't need to compare different kinds of scores.
+**Reranking:** a slower, better model (**cross-encoder**) reads query and document together and sorts the top 20 again.
+**ANN index** (HNSW): finds the nearest vectors quickly without comparing all.
+~how
+Query: holiday rules :: The user's words.
+BM25 :: Finds “Holiday list 2026”.
+Embeddings :: Find “Leave policy”.
+RRF :: Joins both lists.
+Reranker :: The best 3 on top.
+~dia chain The modern pipeline
+Query :: “How many days off?”
+BM25 + vectors :: 50 candidates each.
+RRF :: One list.
+Reranker :: Reads the top 20 carefully.
+Top 3 :: For the user or the LLM.
+~dia versus When does each one win?
+Keyword (BM25) | Semantic (embeddings)
+“SKU-8841” | “shoes for rain”
+Names, numbers | Synonyms, questions
+Easy to explain | Hard to explain
+Cheap | Needs a model
+~world Keyword: you search a contact by the exact name. Semantic: “the plumber who came last summer”. You need both.
+~code python
+keyword = ["d1", "d2", "d3"]                      # result of BM25, best first
+meaning = ["d4", "d1", "d5"]                      # result of embeddings, best first
+def rrf(lists, k=60):
+    score = {}
+    for ranking in lists:                         ## Each search gives its points.
+        for place, doc in enumerate(ranking, 1):
+            score[doc] = score.get(doc, 0) + 1 / (k + place)   ## High place → more points.
+    return sorted(score, key=score.get, reverse=True)
+print(rrf([keyword, meaning]))                    ## d1 is in both lists, so it wins.
+~out
+['d1', 'd4', 'd2', 'd3', 'd5']
+~table Three ways
+Point | Keyword | Semantic | Hybrid
+Matches | Same words | Same meaning | Both
+Index | Inverted index | Vector index | Two indexes
+“holiday” finds “leave” | No | Yes | Yes
+“SKU-8841” | Yes | Unsure | Yes
+Cost | Low | Medium | Higher
+~iq
+What is the difference between sparse and dense retrieval? :: Sparse: one place for each word, mostly zeros, exact words. Dense: a short vector full of numbers, meaning.
+Why is hybrid search often better? :: The two make different mistakes. Together they find exact names and synonyms.
+What is reranking? :: A second step. A stronger model sorts the first 20 to 50 results again.
+What is the difference between a bi-encoder and a cross-encoder? :: A bi-encoder makes one vector for each text, so it is fast. A cross-encoder reads both texts together, so it is better but slow.
+What is RRF? :: Reciprocal rank fusion. It joins several result lists by their places, not by their scores.
+~mis
+“Embeddings replace keyword search completely”
+~rev
+Words + meaning → RRF → rerank
+~quiz
+Search for “invoice 77-1294”. Best is :: Keyword search :: Only semantic :: PageRank :: Clustering :: An exact number.
+A cross-encoder is used for :: Reranking a few results :: Searching millions directly :: Crawling :: Stemming :: It is slow, but good.
+
+=== Relevance Feedback and Personal Search | A | 8 | Better search
+~def Search gets better when it **learns from the user**: from clicks, from “more like this”, and from adding useful words to the query.
+~detail
+**Relevance feedback:** the user marks good results. The query moves nearer to them. The classic method is **Rocchio**: new query = old query + good documents − bad documents.
+**Pseudo feedback:** nobody marks anything. We simply assume that the top 3 are good and take words from them. It can go wrong if they are bad.
+**Query expansion:** add synonyms: “cheap” + “low price”.
+**Clicks** are useful, but biased: the first result gets clicks because it is first (**position bias**).
+**Learning to rank:** a model learns the best order from many signals: BM25, clicks, freshness.
+**Personal search** uses place and history. Be careful with privacy, and with **filter bubbles**: you only see what you already like.
+~how
+Query: jaguar :: Car or animal?
+You click a page about the animal :: Feedback.
+Words from it :: cat, forest
+New query :: jaguar + cat + forest
+Result :: Only animals.
+~dia loop Search learns
+Show results :: The first list.
+User clicks or marks :: “This one is good.”
+Change the query or the model :: More of the good words.
+Show better results :: Again.
+~world Buying clothes with a friend. You say “not this, more like that one”, and after three tries he knows your taste.
+~code python
+def rocchio(query, good, bad, a=1.0, b=0.75, c=0.15):
+    words = set(query) | {w for d in good + bad for w in d}
+    new = {}
+    for w in words:
+        v = a * query.get(w, 0)                                 ## Keep the old query.
+        v += b * sum(d.get(w, 0) for d in good) / len(good)     ## Move to the good documents.
+        v -= c * sum(d.get(w, 0) for d in bad) / len(bad)       ## Move away from the bad ones.
+        if v > 0:
+            new[w] = round(v, 2)                                ## Negative weights are thrown away.
+    return dict(sorted(new.items(), key=lambda x: (-x[1], x[0])))
+print(rocchio({"jaguar": 1}, [{"jaguar": 1, "cat": 1}], [{"jaguar": 1, "car": 1}]))
+~out
+{'jaguar': 1.6, 'cat': 0.75}
+~table Ways to learn
+Way | Who works | Danger
+Relevance feedback | The user marks | Users are lazy
+Pseudo feedback | Nobody | Wrong top results make it worse
+Clicks | The user, without noticing | Position bias
+Learning to rank | A model | Needs many examples
+~iq
+What is relevance feedback? :: The user says which results are good, and the system improves the query with their words.
+What is query expansion? :: Adding synonyms or related words, so more relevant documents are found.
+Why are clicks not a perfect signal? :: People click the top result more often only because it is on top.
+What is learning to rank? :: Machine learning that sorts results by combining many signals.
+~mis
+Believing that no click means a bad result
+~rev
+Good words in, bad words out
+Clicks are biased
+~quiz
+Using the top 3 as “good” without asking is :: Pseudo relevance feedback :: Crawling :: Stemming :: Boolean search :: Nobody marked them.
+People click the first result because it is first. This is :: Position bias :: IDF :: Damping :: Recall :: The place influences the click.
+
+=== Build a Mini Search Engine | I | 15 | Practice
+~def All parts in one small program: **clean → index → rank → show**. If you can explain it, you can explain Elasticsearch in simple words.
+~detail
+It has a class with two public methods: `add(id, text)` and `search(query)`.
+`add` cleans the text and fills the inverted index with counts. `search` cleans the query in the same way, scores only documents from the lists, and sorts.
+**Next steps for a real one:** BM25, positions, typo help, saving to disk, a REST API, and a test list with P@3.
+~how
+add(1, "Red shoes") :: Index: red → 1, shoe → 1
+search("shoes") :: Clean: shoe
+Look up the list :: {1: 1, 2: 1}
+Score :: tf × idf
+Sort and cut :: Top 3
+~dia chain Inside the class
+add(text) :: From the user or a file.
+clean() :: The same for both sides.
+index :: word → {document: count}
+search(query) :: Only the needed lists.
+score :: tf × idf, divided by the length.
+Top k :: The answer.
+~world A small village library that you build yourself: labels on the books, one card box, and a friendly question at the door.
+~code python
+import math
+class MiniSearch:
+    def __init__(self):
+        self.index, self.length = {}, {}                 ## word → {doc: count}, doc → number of words
+    def clean(self, text):
+        return [w.strip(".,!?").rstrip("s") for w in text.lower().split()]   ## The same for text and query.
+    def add(self, doc, text):
+        words = self.clean(text)
+        self.length[doc] = len(words)
+        for w in words:
+            row = self.index.setdefault(w, {})
+            row[doc] = row.get(doc, 0) + 1               ## Count the word in this document.
+    def search(self, query, k=3):
+        scores = {}
+        for w in self.clean(query):
+            row = self.index.get(w, {})                  ## Only the lists of the query words.
+            idf = math.log(1 + len(self.length) / (len(row) or 1))
+            for doc, tf in row.items():
+                scores[doc] = scores.get(doc, 0) + tf / self.length[doc] * idf   ## Often, rare, short text.
+        return sorted(scores, key=lambda d: -scores[d])[:k]
+s = MiniSearch()
+s.add("heel", "Red kitten heels for parties")
+s.add("flat", "Comfortable flats, red")
+s.add("bag", "Blue leather bag")
+print(s.search("red heel"), s.search("Bags!"), s.search("laptop"))
+~out
+['heel', 'flat'] ['bag'] []
+~table Mini and real
+Part | Here | Elasticsearch
+Index | A dictionary | Files in segments
+Rank | tf × idf | BM25
+Size | Memory of one program | Many servers (shards)
+Typos | No | Fuzzy search
+Access | Python | REST API
+~prob Show a short preview
+Return the text around the first hit. Example: "… nice red shoes for …"
+---
+Find the place of the word, and take two words before and after.
+---
+def snippet(text, word, around=2):
+    t = text.split()
+    for i, w in enumerate(t):
+        if w.lower() == word:
+            return " ".join(t[max(0, i - around):i + around + 1])
+    return ""
+print(snippet("We sell very nice red shoes for every party", "red"))
+~prob Remove a document
+Delete a document from the index, and also words that have no documents left.
+---
+Go through all words. Delete the document, then empty lists.
+---
+def remove(index, doc):
+    for w in list(index):
+        index[w].pop(doc, None)
+        if not index[w]:
+            del index[w]
+    return index
+print(remove({"red": {1: 1, 2: 1}, "heel": {1: 2}}, 1))
+~iq
+Explain your search engine in one minute. :: Documents are cleaned and put into an inverted index. The query is cleaned in the same way. I read only the lists of the query words, score with tf × idf, and return the best k.
+How would you make it ready for a million documents? :: Save the index to disk, compress the lists, split it into shards, BM25, a cache for common queries. Or use Elasticsearch.
+How do you test it? :: 20 queries with the right documents, then precision@3 and MRR after every change.
+Why divide by the length? :: Otherwise long texts win only because they have more words.
+~mis
+Reading all documents for each query. Then the index is useless
+~rev
+clean, index, score, top k
+~quiz
+clean() is used for :: Text and query :: Only text :: Only the query :: The result list :: Both sides must match.
+A document without any query word gets :: No score, it isn't touched :: The highest score :: A score of 1 :: An error :: It isn't in the lists.
+
+=== IR Interview Round | I | 16 | Practice
+~def Short answers for a search or RAG interview. **Answer aloud first**, then compare.
+~detail
+Usual order: what is IR → inverted index → TF-IDF and BM25 → precision and recall → semantic search → “Design a search for our shop”.
+~dia chain Design: search for an online shop
+Ask :: How many products? Which languages?
+Index :: Name, brand, category. The name counts more.
+Query :: Clean, correct typos, synonyms.
+Find :: BM25 + embeddings.
+Rank :: Also stock, popularity, price.
+Measure :: Clicks, sales, “no result” rate.
+~how
+Ask first :: Size, users, speed.
+Simple version :: Inverted index + BM25.
+Better :: Typos, synonyms, hybrid.
+Measure :: A list of test queries.
+Limits :: What fails?
+~world You explain a machine to a friend: first what it does, then the parts, then what can break.
+~table Quick comparisons
+Pair | One line
+Precision, recall | Clean, complete
+TF, IDF | Often here, rare elsewhere
+TF-IDF, BM25 | Simple, with a brake and length
+Forward, inverted index | Document → words, word → documents
+Boolean, ranked | In or out, best first
+Sparse, dense | Words, meaning
+Bi-encoder, cross-encoder | Fast, exact
+MRR, nDCG | First hit, grades and order
+Search, recommendation | With a query, without
+IR, RAG | Finds, finds and writes
+~prob Top k without full sorting
+Return the k best documents from a dictionary of scores. Example → ['b', 'c']
+---
+A heap keeps only the best k. heapq.nlargest does this.
+---
+import heapq
+def top_k(scores, k):
+    return heapq.nlargest(k, scores, key=scores.get)
+print(top_k({"a": 0.2, "b": 0.9, "c": 0.5}, 2))
+~prob Precision and recall together
+Example: shown {1, 2, 3, 4}, right {2, 4, 6} → (0.5, 0.67)
+---
+The common part is the number of hits.
+---
+def pr(shown, right):
+    hit = len(shown & right)
+    return round(hit / len(shown), 2), round(hit / len(right), 2)
+print(pr({1, 2, 3, 4}, {2, 4, 6}))
+~iq
+Why not simply use LIKE '%word%' in SQL? :: It reads every row, can't use a normal index, has no ranking and doesn't know word forms.
+Users find nothing. What do you check? :: The list of queries without results: typos, synonyms, missing products, different cleaning of text and query.
+How do you search in Hindi and English together? :: Know the language, use the right tokenizer, and use multilingual embeddings for meaning.
+What is Elasticsearch? :: A search engine on top of Lucene, with inverted indexes, BM25, shards and a REST API.
+How can you make search faster? :: Cache common queries, start with the rarest word, use fewer fields, more shards, an ANN index for vectors.
+Your RAG gives wrong answers. Where do you look first? :: At the retrieval. Is the right chunk in the top 3? If not, the LLM had no chance.
+~mis
+Starting with embeddings before the simple version works
+~rev
+Index, rank, measure, improve
+~quiz
+Which one has a ranking? :: BM25 :: Boolean AND :: SQL LIKE :: robots.txt :: It gives a score.
+Right chunk isn't in the top 3. The problem is :: Retrieval :: The LLM :: The font :: The frontend :: The model never saw it.

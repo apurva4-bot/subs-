@@ -1,0 +1,964 @@
+=== What is NoSQL? | B | 9 | Start from zero
+~def NoSQL means “**not only SQL**”. It is a family of databases that store data in other ways than fixed tables.
+~why Interviewers ask “Why NoSQL?” after you name MongoDB. Give the problem first: which work is hard for a table?
+~detail
+**Start with tables.** An SQL database keeps rows and columns, with a fixed plan (schema). That is great for money and orders.
+Around 2005 to 2010, big websites had new problems: **huge data, very many users, and data without a fixed form**. One strong server wasn't enough.
+NoSQL databases were made for that. They are easy to spread over **many cheap servers**, and each record can have its own fields.
+There are **four types**: document, key-value, wide-column and graph.
+NoSQL isn't better or newer in every way. It is a **different tool**.
+~how
+Shoe product :: name, price, sizes, colours.
+Phone product :: name, price, RAM, camera.
+In one SQL table :: Many empty columns, or many extra tables.
+In a document database :: Each product keeps only its own fields.
+~dia split The NoSQL family
+NoSQL
+Document :: MongoDB. A record looks like JSON.
+Key-value :: Redis. One key, one value.
+Wide-column :: Cassandra. Rows with flexible columns.
+Graph :: Neo4j. Things and their relations.
+~world SQL is an office form: every person fills in the same boxes. NoSQL is a folder: in each folder you put what this person needs.
+~code python
+# The same shop, two ways
+sql_table = [("Heel", 3000, "7,8", None), ("Phone", 15000, None, "8 GB")]   # empty places everywhere
+documents = [
+    {"name": "Heel", "price": 3000, "sizes": [7, 8]},
+    {"name": "Phone", "price": 15000, "ram": "8 GB"},
+]
+empty = sum(v is None for row in sql_table for v in row)
+print("empty cells in the table:", empty)
+for d in documents:                          ## Each document has its own fields.
+    print(d["name"], "-", sorted(d))         ## The list of its field names.
+~out
+empty cells in the table: 2
+Heel - ['name', 'price', 'sizes']
+Phone - ['name', 'price', 'ram']
+~pro
+Flexible fields
+Easy to spread over many servers
+Fast for the one job it was made for
+~con
+Joins are weak or missing
+You must take care of rules yourself
+Each database has its own language
+~iq
+What is NoSQL? :: A group of databases that don't use only fixed tables: document, key-value, wide-column and graph. They are made for flexible data and easy scaling.
+Does NoSQL mean “no SQL at all”? :: No. It is read as “not only SQL”. Some have a language that looks like SQL, for example Cassandra's CQL.
+Why did NoSQL become popular? :: Large websites had huge data, many users and changing data forms. Adding more cheap servers was easier than one giant server.
+Is NoSQL schemaless? :: The database doesn't force a schema by default. But your code still expects certain fields, so you must plan them.
+~mis
+“NoSQL is always faster”. It depends on the question you ask
+“NoSQL has no structure”
+~try
+Name one app for each of the four types. :: Product catalogue: document. Login session: key-value. Sensor data: wide-column. Friends of friends: graph.
+~rev
+Not only SQL
+Document, key-value, wide-column, graph
+~quiz
+NoSQL stands for :: Not only SQL :: No queries at all :: New SQL :: Number of SQL :: SQL can live next to it.
+Which one is a graph database? :: Neo4j :: Redis :: MongoDB :: Cassandra :: It stores nodes and relations.
+
+=== SQL vs NoSQL | B | 11 | Start from zero
+~def SQL stores **connected tables with strict rules**. NoSQL stores **flexible data that is easy to spread**. The choice depends on your data and your questions.
+~why This is the most asked question of this subject. Don't say which is better. Say **when** each one is better.
+~detail
+**Schema:** SQL has a fixed plan before you save. NoSQL can change with each record.
+**Relations:** SQL joins tables. In NoSQL you often store together what you read together.
+**Scaling:** **vertical** = a stronger server. **Horizontal** = more servers. NoSQL is built for horizontal. Modern SQL can do it too, but with more work.
+**Safety:** SQL has strong transactions (**ACID**). Many NoSQL systems choose **BASE**: always available, and correct after a short time. MongoDB has transactions as well.
+**Many companies use both.** Orders in PostgreSQL, sessions in Redis, search in Elasticsearch. That is called **polyglot persistence**.
+~how
+Money moves? :: Yes → SQL.
+Fixed columns, many joins? :: Yes → SQL.
+Each record looks different? :: Yes → document database.
+Only “give me the value of this key”, very fast? :: Key-value.
+Millions of writes every second? :: Wide-column.
+Friends of friends? :: Graph.
+~dia versus Side by side
+SQL | NoSQL
+Tables, rows | Documents, keys, graphs
+Fixed schema | Flexible schema
+Joins | Store together
+ACID first | Often availability first
+Stronger server | More servers
+Bank, orders | Catalogue, chat, logs
+~world SQL is a train: fixed rails, safe, on time. NoSQL is a car: you choose the road, but you are the driver and must take care.
+~code python
+# SQL idea: three small tables and a join
+customers = {1: "Asha"}
+orders = [(10, 1)]
+lines = [(10, "Heel"), (10, "Flat")]
+for oid, cid in orders:
+    items = [p for o, p in lines if o == oid]       ## Join: search the matching rows.
+    print("SQL:", customers[cid], items)
+
+# NoSQL idea: one document has everything
+order = {"_id": 10, "customer": "Asha", "items": ["Heel", "Flat"]}
+print("NoSQL:", order["customer"], order["items"])  ## One read, no join.
+
+customers[1] = "Asha K"                             ## The name changes in SQL: one place.
+print(customers[1], "|", order["customer"])         ## The copy in the document is old now.
+~out
+SQL: Asha ['Heel', 'Flat']
+NoSQL: Asha ['Heel', 'Flat']
+Asha K | Asha
+~table The full comparison
+Point | SQL | NoSQL
+Data model | Tables | Four different models
+Schema | Fixed, planned first | Flexible
+Language | SQL everywhere | Different for each one
+Joins | Strong | Weak, avoid them
+Transactions | Strong, over many tables | Often for one record; some offer more
+Scaling | Mostly vertical | Horizontal
+Repeated data | Avoided (normalised) | Accepted for fast reading
+Examples | MySQL, PostgreSQL, SQLite | MongoDB, Redis, Cassandra, Neo4j
+Choose for | Money, reports, strict rules | Changing data, huge size, speed for one job
+~table Which one would you take?
+App | Choice | Reason
+Bank | SQL | Transactions
+Shop catalogue | Document | Different fields
+Shopping cart, session | Key-value | Fast, short life
+Chat messages | Wide-column | Many writes, sorted by time
+Social network friends | Graph | Relations
+College marks | SQL | Fixed form, reports
+~iq
+What is the difference between SQL and NoSQL? :: SQL: tables, fixed schema, joins, ACID. NoSQL: flexible models, stores together what is read together, easy to spread over servers. Then one example for each.
+When would you NOT use NoSQL? :: If the data is strongly connected, the rules are strict, or I need many different reports with joins.
+What is vertical and horizontal scaling? :: Vertical: more CPU and memory in one server. Horizontal: more servers that share the work.
+Can MongoDB do transactions? :: Yes. One document is always atomic. Transactions over many documents exist since version 4.0, but good design needs them rarely.
+What is polyglot persistence? :: Using different databases in one system, each for the job it does best.
+~mis
+Saying “MongoDB, because it is modern”
+Forgetting that copies can become old
+~rev
+Strict and connected → SQL
+Flexible and huge → NoSQL
+~quiz
+A money transfer needs :: SQL with transactions :: A graph database :: A cache :: A data lake :: Both steps or none.
+Adding more servers is :: Horizontal scaling :: Vertical scaling :: Normalisation :: Indexing :: Side by side.
+Data is stored twice in NoSQL mainly for :: Fast reading :: Saving space :: Security :: Better joins :: No join is needed then.
+
+=== The Four Types in Detail | B | 11 | Start from zero
+~def Each NoSQL type answers **one kind of question** very well. Learn the shape of the data, and the choice becomes easy.
+~detail
+**Key-value:** a giant dictionary. You must know the key. Super fast. Redis, DynamoDB.
+**Document:** like key-value, but the database can look **inside** the value and search there. MongoDB, Firestore.
+**Wide-column:** a row has a key, and its columns are grouped. Great for writing a lot and reading by key and time. Cassandra, HBase.
+**Graph:** nodes (people) and edges (knows). Great for “who is connected with whom?”. Neo4j.
+There are also **search engines** (Elasticsearch) and **vector databases** (ChromaDB). They are often counted as NoSQL too.
+~how
+“Give me session abc123” :: Key-value.
+“All shoes under ₹2,000 with size 7” :: Document.
+“Last 100 temperatures of sensor 9” :: Wide-column.
+“Friends of my friends” :: Graph.
+“Pages about leave rules” :: Search engine or vector database.
+~dia versus Two that are easy to mix up
+Key-value | Document
+The value is a closed box | The value is open
+Search only by key | Search by any field
+Fastest | Fast with an index
+Session, cache, counter | Product, profile, article
+~dia versus And these two
+Wide-column | Graph
+Rows by key and time | Nodes and relations
+Millions of writes | Many steps from node to node
+Sensors, messages, logs | Friends, routes, fraud
+~world Key-value: a cloakroom ticket. Document: a folder with a content page. Wide-column: a diary for each person, sorted by date. Graph: a family tree.
+~code python
+kv = {"session:abc": "user 7"}                                     # key-value
+docs = [{"name": "Heel", "price": 1800, "sizes": [7, 8]},          # document
+        {"name": "Boot", "price": 4000, "sizes": [7]}]
+rows = {"sensor9": [("10:00", 31), ("10:05", 32), ("10:10", 32)]}  # wide-column: sorted by time
+friends = {"Asha": ["Ravi"], "Ravi": ["Meena", "Asha"], "Meena": ["Ravi"]}   # graph
+
+print(kv["session:abc"])                                           ## One step, you know the key.
+print([d["name"] for d in docs if d["price"] < 2000 and 7 in d["sizes"]])   ## Search inside the value.
+print(rows["sensor9"][-2:])                                        ## Key first, then the newest entries.
+print({f2 for f in friends["Asha"] for f2 in friends[f]} - {"Asha"})        ## Two steps along the edges.
+~out
+user 7
+['Heel']
+[('10:05', 32), ('10:10', 32)]
+{'Meena'}
+~table All four
+Type | Shape | Best question | Weak at | Example
+Key-value | key → value | Value of this key? | Search by content | Redis
+Document | JSON | Records with these fields? | Many joins | MongoDB
+Wide-column | key + time → columns | Newest entries of this key? | Free questions | Cassandra
+Graph | nodes + edges | How are they connected? | Big sums over everything | Neo4j
+~iq
+Name the types of NoSQL databases with an example. :: Key-value (Redis), document (MongoDB), wide-column (Cassandra), graph (Neo4j).
+What is the difference between key-value and document stores? :: In a document store the database understands the value, so I can search and index fields inside it.
+Which type for a recommendation “people you may know”? :: Graph, because it follows relations over several steps.
+Is a vector database NoSQL? :: It is usually counted as NoSQL, because it stores vectors and searches by nearness, not with tables.
+~mis
+Calling Cassandra a “column store for analytics”. Wide-column isn't the same as columnar warehouses
+~rev
+Key, fields, key + time, relations
+~quiz
+“All products with colour red” fits :: Document :: Key-value :: Graph :: None :: Search inside the record.
+Ticket number → coat is like :: Key-value :: Graph :: Wide-column :: Document :: You need the exact key.
+
+=== MongoDB from Scratch | B | 12 | Document databases
+~def MongoDB stores **documents** (like JSON) in **collections**. It is the most used document database.
+~detail
+**Words:** database → collection → document → field. In SQL: database → table → row → column.
+Every document has an **_id**. If you don't give one, MongoDB makes an **ObjectId**.
+Inside it is saved as **BSON** (binary JSON), which also knows dates and decimals.
+**CRUD:** insertOne / insertMany, find / findOne, updateOne / updateMany, deleteOne / deleteMany.
+**updateOne needs an operator** such as `$set`. **Upsert:** update it, or insert it if it doesn't exist.
+~how
+Connect :: mongodb://localhost:27017 or an Atlas address.
+Choose a database :: use shop
+insertOne :: The collection is created by itself.
+find :: Gives a cursor with the results.
+updateOne + $set :: Changes only these fields.
+~dia chain From SQL words to MongoDB words
+Database :: Database
+Table :: Collection
+Row :: Document
+Column :: Field
+Primary key :: _id
+JOIN :: Embed it, or $lookup
+~world A collection is a box, a document is a sheet in it. Sheets in one box can have different lines.
+~code js
+// insert
+db.products.insertOne({ name: "Kitten Heel", price: 3000, sizes: [6, 7], brand: { name: "Aldo", city: "Pune" } });
+db.products.insertMany([{ name: "Flat", price: 1200, sizes: [7] }, { name: "Boot", price: 4500, sizes: [8] }]);
+
+// read: filter first, then which fields
+db.products.find({ price: { $lt: 3500 } }, { name: 1, price: 1, _id: 0 }).sort({ price: 1 }).limit(10);
+db.products.findOne({ "brand.name": "Aldo" });        // a field inside a field: use a dot
+
+// update
+db.products.updateOne({ name: "Flat" }, { $set: { price: 1100 } });
+db.products.updateOne({ name: "Flat" }, { $push: { sizes: 8 }, $inc: { views: 1 } });
+db.products.updateOne({ name: "Sandal" }, { $set: { price: 900 } }, { upsert: true });
+
+// delete
+db.products.deleteOne({ name: "Boot" });
+~code python
+# A tiny MongoDB in Python, to understand find() and $set
+col = [{"_id": 1, "name": "Heel", "price": 3000}, {"_id": 2, "name": "Flat", "price": 1200}]
+def find(col, query):
+    out = []
+    for doc in col:                                                ## Without an index: look at every document.
+        if all(doc.get(k) == v for k, v in query.items()):         ## All conditions must fit.
+            out.append(doc)
+    return out
+def update_one(col, query, change):
+    for doc in find(col, query)[:1]:                               ## Only the first match.
+        doc.update(change["$set"])                                 ## Change these fields, keep the rest.
+update_one(col, {"name": "Flat"}, {"$set": {"price": 1100}})
+print(find(col, {"name": "Flat"}))
+~out
+[{'_id': 2, 'name': 'Flat', 'price': 1100}]
+~table SQL and MongoDB
+SQL | MongoDB
+INSERT INTO products … | insertOne({ … })
+SELECT * FROM products WHERE price < 2000 | find({ price: { $lt: 2000 } })
+SELECT name FROM products | find({}, { name: 1 })
+ORDER BY price DESC LIMIT 5 | sort({ price: -1 }).limit(5)
+UPDATE … SET price = 1100 | updateOne(…, { $set: { price: 1100 } })
+DELETE FROM … | deleteOne({ … })
+COUNT(*) | countDocuments({ … })
+~iq
+What is a document in MongoDB? :: A record with fields and values, like a JSON object. It can contain arrays and other documents.
+What is the _id field? :: The primary key. It is unique in the collection. By default it is an ObjectId.
+What is BSON? :: Binary JSON. It is the format on disk and has more types, for example dates.
+What is the difference between find and findOne? :: find gives a cursor with all matches. findOne gives one document or null.
+What is an upsert? :: Update the document if it exists, otherwise insert it.
+~mis
+updateOne without $set. MongoDB gives an error, and replaceOne would replace the whole document
+Forgetting that find({}) reads everything
+~rev
+Database, collection, document, field
+$set, $push, $inc
+~quiz
+A row in SQL is in MongoDB a :: Document :: Collection :: Field :: Cursor :: A table is a collection.
+Add 1 to a counter :: $inc :: $push :: $set only :: $lookup :: Increment.
+
+=== Queries and Aggregation | I | 13 | Document databases
+~def **Operators** make flexible filters. The **aggregation pipeline** sends documents through steps, one after another, to count, group and calculate.
+~detail
+**Compare:** $eq, $ne, $gt, $gte, $lt, $lte, $in. **Logic:** $and, $or, $not. **Arrays:** $all, $size, $elemMatch. **Other:** $exists, $regex.
+Two conditions in one object mean **AND**. For OR use `$or: [ … ]`.
+**Pipeline stages:** $match (WHERE), $group (GROUP BY), $sort, $limit, $project (choose fields), $unwind (one document for each array item), $lookup (join).
+Put **$match first**. Fewer documents mean less work, and it can use an index.
+~how
+All orders :: 6 documents
+$match status paid :: 4 stay
+$group by city :: 2 groups with sums
+$sort by total :: Biggest first
+$limit 1 :: The best city
+~dia chain The pipeline
+orders :: Everything
+$match :: Throw away what you don't need.
+$unwind :: One document for each item.
+$group :: Collect and calculate.
+$sort :: Put in order.
+$project :: Choose the fields.
+~world A factory line. At each station one job is done, and the result moves on to the next station.
+~code js
+db.orders.find({ total: { $gte: 1000, $lte: 5000 }, city: { $in: ["Pune", "Nagpur"] } });
+db.orders.find({ $or: [{ status: "paid" }, { gift: true }] });
+db.products.find({ name: { $regex: "^kit", $options: "i" } });
+
+// Total for each city, only paid orders, biggest first
+db.orders.aggregate([
+  { $match: { status: "paid" } },
+  { $group: { _id: "$city", total: { $sum: "$amount" }, orders: { $sum: 1 }, average: { $avg: "$amount" } } },
+  { $sort: { total: -1 } },
+  { $limit: 3 }
+]);
+
+// Join: put the customer into each order
+db.orders.aggregate([
+  { $lookup: { from: "customers", localField: "customerId", foreignField: "_id", as: "customer" } },
+  { $unwind: "$customer" },
+  { $project: { _id: 0, amount: 1, "customer.name": 1 } }
+]);
+~code python
+orders = [{"city": "Pune", "amount": 500, "paid": True}, {"city": "Nagpur", "amount": 300, "paid": True},
+          {"city": "Pune", "amount": 900, "paid": False}, {"city": "Pune", "amount": 200, "paid": True}]
+step = [o for o in orders if o["paid"]]                       ## $match: only paid orders.
+print("after $match:", len(step))
+groups = {}
+for o in step:                                                ## $group by city.
+    g = groups.setdefault(o["city"], {"total": 0, "orders": 0})
+    g["total"] += o["amount"]                                 ## { $sum: "$amount" }
+    g["orders"] += 1                                          ## { $sum: 1 } counts.
+result = sorted(groups.items(), key=lambda x: -x[1]["total"]) ## $sort: -1 means big to small.
+print(result)
+~out
+after $match: 3
+[('Pune', {'total': 700, 'orders': 2}), ('Nagpur', {'total': 300, 'orders': 1})]
+~table SQL and pipeline
+SQL | Stage
+WHERE | $match (before $group)
+GROUP BY | $group
+HAVING | $match (after $group)
+SELECT columns | $project
+ORDER BY | $sort
+LIMIT | $limit
+JOIN | $lookup
+~prob Your own $unwind
+One document for each item of the array. Example: {"name": "Heel", "sizes": [6, 7]} → two documents
+---
+Copy the document for each item and replace the array with the item.
+---
+def unwind(docs, field):
+    out = []
+    for d in docs:
+        for item in d.get(field, []):
+            out.append({**d, field: item})
+    return out
+print(unwind([{"name": "Heel", "sizes": [6, 7]}], "sizes"))
+~prob Most used tag
+Find the tag that occurs most often in all documents. Example → python
+---
+$unwind the tags, $group and count, $sort, $limit 1.
+---
+def top_tag(posts):
+    count = {}
+    for p in posts:
+        for t in p["tags"]:
+            count[t] = count.get(t, 0) + 1
+    return max(count, key=count.get)
+print(top_tag([{"tags": ["python", "sql"]}, {"tags": ["python"]}, {"tags": ["ml"]}]))
+~iq
+What is the aggregation pipeline? :: A list of stages. The output of one stage is the input of the next one.
+Why should $match come early? :: It makes the data smaller, and at the start it can use an index.
+What does $unwind do? :: It makes one document for each item of an array.
+What is $lookup? :: A left outer join with another collection. Good sometimes, but if I need it all the time, my data model may be wrong.
+How do you write HAVING? :: A second $match after $group.
+~mis
+Writing "city" and not "$city" in $group. With $ it means the value of the field
+~rev
+$match, $group, $sort, $project
+$ in front of field names
+~quiz
+Count documents in a group :: { $sum: 1 } :: { $count: "all" } in $group :: { $size: 1 } :: { $add: 1 } :: Add 1 for each document.
+$match after $group is like :: HAVING :: WHERE :: JOIN :: LIMIT :: It filters groups.
+
+=== Data Modelling: Embed or Reference | I | 11 | Document databases
+~def The most important decision in a document database: put related data **inside** the document (embed), or save only its **id** (reference).
+~why In SQL you design from the data. In NoSQL you design from the **questions your app asks**. Say this sentence in the interview.
+~detail
+**Embed** if the data belongs together, is read together and stays small. Example: the address in a customer.
+**Reference** if the data is big, grows without limit, or is used in many places. Example: orders of a customer over years.
+A MongoDB document can be at most **16 MB**. A list that grows forever is a danger.
+**Copies on purpose:** save the product name and price **in the order**. The price may change later, but the bill must stay the same.
+**One-to-few** → embed. **One-to-many** → reference, or a list of ids. **Many-to-many** → ids on one or both sides.
+~how
+Blog post + 5 tags :: Embed.
+Blog post + thousands of comments :: Own collection with postId.
+Order + product price :: Copy the price into the order.
+Student + courses :: Ids on both sides, if you read from both.
+~dia versus Two ways
+Embed | Reference
+Everything in one document | Only the id
+One read | Two reads or $lookup
+Copies must be updated | Change in one place
+Limit 16 MB | Can grow
+Address, order lines | Comments, orders, authors
+~world Embed: you write your friend's phone number into your diary. Quick, but old if he changes it. Reference: you write “see contacts, page 7”.
+~code python
+users = {7: {"name": "Asha"}}
+post_ref = {"title": "NoSQL", "author_id": 7}                     # reference
+post_emb = {"title": "NoSQL", "author": {"id": 7, "name": "Asha"}}  # embedded copy
+reads = 0
+def read_user(i):
+    global reads
+    reads += 1                                          ## Count each extra trip to the database.
+    return users[i]
+print(read_user(post_ref["author_id"])["name"], "| extra reads:", reads)   ## The reference needs a second read.
+print(post_emb["author"]["name"], "| extra reads: 0")   ## The copy is already there.
+users[7]["name"] = "Asha K"                             ## Now the name changes.
+print(read_user(7)["name"], "|", post_emb["author"]["name"])   ## The copy is old.
+~out
+Asha | extra reads: 1
+Asha | extra reads: 0
+Asha K | Asha
+~table Decide with five questions
+Question | Embed | Reference
+Is it always read together? | Yes | No
+Does it grow without end? | No | Yes
+Is it used in many places? | No | Yes
+Does it change often? | No | Yes
+Does it make sense alone? | No | Yes
+~iq
+When do you embed and when do you reference? :: Embed: small, read together, belongs to one parent. Reference: large, growing, shared or often changed.
+Why do you save the price in the order? :: It is the price at that time. The product may get a new price, but the old bill mustn't change.
+What is an unbounded array? :: A list in a document that grows forever, such as all comments. It makes the document slow and can reach the 16 MB limit.
+Isn't repeated data bad? :: In SQL we avoid it. In NoSQL it is a choice: faster reading, but every copy must be updated.
+~mis
+Copying an SQL design with ten collections and $lookup everywhere
+~rev
+Design from the questions
+Few → embed, many → reference
+~quiz
+Millions of comments for a video :: Reference :: Embed :: One field :: A cache only :: They grow without end.
+Delivery address of one order :: Embed :: Reference :: Graph :: Own database :: It belongs to this order.
+
+=== Key-Value Stores and Redis | I | 11 | Other types
+~def A key-value store is a **giant, very fast dictionary**. Redis keeps it in memory, so an answer often takes less than a millisecond.
+~why “How do you make a slow API faster?” The usual answer is a cache, and the usual tool is Redis.
+~detail
+**Cache-aside:** look in the cache first. Not there (**miss**)? Read the database, save the result in the cache, return it. Next time it is a **hit**.
+**TTL** (time to live): the entry disappears after some seconds, so old data doesn't stay forever.
+**Eviction:** when memory is full, something must go. **LRU** removes what wasn't used for the longest time.
+Redis also has lists, sets, hashes and sorted sets. A **sorted set** is perfect for a leaderboard.
+Redis can save to disk, but its main job is speed.
+~how
+Request: product 5 :: Ask Redis.
+Miss :: Ask the database (50 ms).
+SET product:5 … EX 60 :: Keep it for 60 seconds.
+Next request :: Hit (1 ms).
+Price changes :: Delete the key, so nobody sees the old price.
+~dia chain Cache-aside
+Request :: Product 5?
+Redis :: Is it there?
+Hit :: Return at once.
+Miss → database :: The slow way, once.
+Save with TTL :: For the next users.
+~world Your desk and the library. The books you use every day are on the desk. The desk is small, so an old book goes back.
+~code python
+from collections import OrderedDict
+class LRUCache:
+    def __init__(self, size):
+        self.size, self.data = size, OrderedDict()   ## Remembers the order of use.
+    def get(self, key):
+        if key not in self.data:
+            return None                              ## A miss.
+        self.data.move_to_end(key)                   ## Used now, so it is the newest.
+        return self.data[key]
+    def set(self, key, value):
+        self.data[key] = value
+        self.data.move_to_end(key)                   ## New or changed: the newest.
+        if len(self.data) > self.size:               ## No more place?
+            self.data.popitem(last=False)            ## Remove the oldest one.
+
+c = LRUCache(2)
+c.set("a", 1)
+c.set("b", 2)
+c.get("a")                                           ## Now b is the oldest.
+c.set("c", 3)                                        ## b must go.
+print(list(c.data), c.get("b"))
+~out
+['a', 'c'] None
+~code bash
+SET session:abc "user 7" EX 1800      # disappears after 30 minutes
+GET session:abc
+INCR page:views                       # a safe counter
+ZADD scores 90 "Asha" 75 "Ravi"       # sorted set
+ZREVRANGE scores 0 2 WITHSCORES       # top 3
+~table Which structure in Redis?
+Need | Structure
+One value, counter | String
+Small object | Hash
+Queue, last messages | List
+Unique items, tags | Set
+Leaderboard | Sorted set
+~prob A cache with time limit
+get(key, now) returns the value only if it isn't too old.
+---
+Save the end time with the value and compare.
+---
+class TTLCache:
+    def __init__(self):
+        self.data = {}
+    def set(self, key, value, now, ttl):
+        self.data[key] = (value, now + ttl)
+    def get(self, key, now):
+        value, end = self.data.get(key, (None, 0))
+        return value if now < end else None
+c = TTLCache()
+c.set("otp", 4321, now=0, ttl=60)
+print(c.get("otp", 30), c.get("otp", 61))
+~iq
+What is a cache hit and a miss? :: Hit: the data is in the cache. Miss: it isn't, so we ask the database.
+What is LRU? :: Least recently used. When the cache is full, the item that wasn't used for the longest time is removed.
+What is the hardest part of caching? :: Invalidation: removing old data at the right time. Use a TTL and delete the key on every change.
+Is Redis a database or a cache? :: Both are possible. It can save to disk, but most teams use it as a cache next to a main database.
+How would you store login sessions? :: Key session:id, value user data, with a TTL. It is fast and disappears by itself.
+~mis
+Caching without a TTL
+Caching private data under a shared key
+~rev
+Hit, miss, TTL, LRU
+Change data → delete the key
+~quiz
+The item isn't in the cache. This is a :: Miss :: Hit :: TTL :: Shard :: Then the database is asked.
+Best Redis structure for a top-10 list? :: Sorted set :: String :: List :: Hash :: It is sorted by score.
+
+=== Wide-Column Stores and Cassandra | A | 9 | Other types
+~def A wide-column store saves rows by a **partition key** and sorts them inside by a **clustering key**. Cassandra does this over many equal servers.
+~detail
+**Partition key:** decides on **which server** the data lives. **Clustering key:** decides the **order** inside.
+Example: partition = sensor, clustering = time. “Last 10 values of sensor 9” is one quick read.
+All servers are equal (**no master**). If one fails, others answer. Writing is very fast.
+You design **one table for each question**. The same data may be in two tables.
+You can't filter freely by any column. Without the partition key, it would ask all servers.
+**Tunable consistency:** you choose how many copies must answer: ONE, QUORUM (more than half) or ALL.
+~how
+Question :: Newest messages of chat 5?
+PRIMARY KEY ((chat_id), sent_at) :: Chat decides the server, time the order.
+Hash of 5 :: Server B.
+Read the start of the partition :: Newest first. Done.
+~dia split How a key works
+PRIMARY KEY ((chat_id), sent_at)
+chat_id :: Partition key: which server?
+sent_at :: Clustering key: which order?
+text, sender :: Normal columns.
+~world A post office. The PIN code decides the office (partition). Inside, letters are sorted by house number (clustering).
+~code sql
+CREATE TABLE messages (
+  chat_id  int,
+  sent_at  timestamp,
+  sender   text,
+  body     text,
+  PRIMARY KEY ((chat_id), sent_at)
+) WITH CLUSTERING ORDER BY (sent_at DESC);
+
+SELECT * FROM messages WHERE chat_id = 5 LIMIT 20;      -- fast: the partition key is there
+-- SELECT * FROM messages WHERE sender = 'Asha';         -- refused: it would ask every server
+~code python
+servers = {0: {}, 1: {}, 2: {}}
+def write(chat, time, text):
+    s = chat % 3                                     ## Partition key → which server.
+    rows = servers[s].setdefault(chat, [])
+    rows.append((time, text))
+    rows.sort(reverse=True)                          ## Clustering key: newest first.
+def newest(chat, n):
+    return servers[chat % 3][chat][:n]               ## Ask one server, read the start.
+for t, m in [(1, "hi"), (3, "ok"), (2, "how are you")]:
+    write(5, t, m)
+print("chat 5 lives on server", 5 % 3, "->", newest(5, 2))
+~out
+chat 5 lives on server 2 -> [(3, 'ok'), (2, 'how are you')]
+~table Cassandra and MongoDB
+Point | Cassandra | MongoDB
+Model | Rows by key and time | Documents
+Servers | All equal | One primary, others copy
+Strong at | Very many writes | Flexible questions
+Queries | Only as planned | By any field
+Use | Messages, sensors, logs | Catalogue, profiles
+~iq
+What is a partition key? :: It decides on which server a row is stored. All rows with the same key are together.
+What is a clustering key? :: It sorts the rows inside a partition.
+Why one table for each query? :: There are no joins and no free filters, so the table must already have the right order for the question.
+What is a hot partition? :: One key gets far too much data or traffic, for example the partition “today”. Choose a key that spreads well.
+What is QUORUM? :: More than half of the copies must answer. With 3 copies it is 2.
+~mis
+Using the date alone as partition key: every write of today goes to one server
+~rev
+Partition = where, clustering = order
+Question first, table second
+~quiz
+QUORUM with 5 copies needs :: 3 :: 2 :: 5 :: 1 :: More than half.
+Newest messages of one chat. Clustering key is :: The time :: The chat :: The sender :: The text :: It gives the order.
+
+=== Graph Databases and Neo4j | I | 9 | Other types
+~def A graph database stores **nodes** (things) and **relationships** (how they are connected). It follows connections very quickly.
+~detail
+**Node:** a person, with a **label** (:Person) and properties (name). **Relationship:** has a type and a direction: (Asha)-[:FOLLOWS]->(Ravi).
+In SQL, “friends of friends of friends” needs a join for each step, and it gets slow. A graph simply walks from node to node.
+**Cypher** is Neo4j's language. You draw the pattern: `(a)-[:KNOWS]->(b)`.
+**Good for:** social networks, recommendations, routes, fraud rings, knowledge graphs.
+Not good for simple lists or sums over all data.
+~how
+Start at Asha :: One node.
+Follow FRIEND :: Ravi, Meena.
+Follow FRIEND again :: Their friends.
+Remove Asha and her friends :: Who is left?
+Suggest :: “People you may know”.
+~dia chain Two steps from Asha
+Asha :: Start.
+FRIEND :: Relationship.
+Ravi :: Step 1.
+FRIEND :: Relationship.
+Sameer :: Step 2: a suggestion.
+~world A metro map. To get from one station to another, you follow the lines. You don't read a table of all stations.
+~code bash
+CREATE (a:Person {name: "Asha"})-[:FRIEND]->(b:Person {name: "Ravi"})
+MATCH (a:Person {name: "Asha"})-[:FRIEND]->()-[:FRIEND]->(x)
+WHERE NOT (a)-[:FRIEND]->(x) AND x <> a
+RETURN x.name, count(*) AS common ORDER BY common DESC
+~code python
+friends = {"Asha": ["Ravi", "Meena"], "Ravi": ["Asha", "Sameer"],
+           "Meena": ["Asha", "Sameer", "Tara"], "Sameer": ["Ravi", "Meena"], "Tara": ["Meena"]}
+def suggest(me):
+    count = {}
+    for f in friends[me]:                          ## Step 1: my friends.
+        for x in friends[f]:                       ## Step 2: their friends.
+            if x != me and x not in friends[me]:   ## Not me, and not a friend already.
+                count[x] = count.get(x, 0) + 1     ## How many friends do we share?
+    return sorted(count.items(), key=lambda t: -t[1])
+print(suggest("Asha"))
+~out
+[('Sameer', 2), ('Tara', 1)]
+~table SQL and graph
+Point | SQL | Graph
+Relation | Foreign key and join | A stored edge
+3 steps deep | 3 joins, slow | 3 steps, fast
+Best for | Tables, sums | Connections
+Language | SQL | Cypher
+~prob How many steps between two people?
+Return the shortest number of steps, or -1. Example: Asha to Sameer → 2
+---
+Breadth-first search with a queue. The first time you reach the person is the shortest way.
+---
+from collections import deque
+def steps(g, a, b):
+    queue, seen = deque([(a, 0)]), {a}
+    while queue:
+        x, d = queue.popleft()
+        if x == b:
+            return d
+        for y in g.get(x, []):
+            if y not in seen:
+                seen.add(y)
+                queue.append((y, d + 1))
+    return -1
+g = {"Asha": ["Ravi"], "Ravi": ["Sameer"], "Sameer": []}
+print(steps(g, "Asha", "Sameer"), steps(g, "Sameer", "Asha"))
+~iq
+When do you use a graph database? :: When the connections are the main thing: social networks, recommendations, fraud, routes.
+Why is it faster than joins? :: Each node knows its neighbours directly. A join must search matching rows for every step.
+What are nodes, edges and properties? :: Nodes are things, edges are relations with a type and direction, and properties are key-value details on both.
+How does a graph find fraud? :: Many accounts share the same phone or address. In a graph this looks like a ring.
+~mis
+Using a graph database because you have “some relations”. SQL has relations too
+~rev
+Nodes, relationships, properties
+Many steps → graph
+~quiz
+“People you may know” follows :: Friends of friends :: The newest users :: A partition key :: A TTL :: Two steps in the graph.
+Neo4j's language is :: Cypher :: CQL :: SQL :: GraphQL :: CQL is Cassandra's.
+
+=== CAP Theorem, ACID and BASE | I | 11 | How NoSQL works inside
+~def If the network between servers breaks, a distributed database must choose: **give the right answer or an error (consistency)**, or **always answer, maybe with old data (availability)**.
+~why CAP is the most asked theory question of NoSQL. Many people say “choose two of three”. The better explanation is below.
+~detail
+**C – Consistency:** everybody reads the newest value. **A – Availability:** every request gets an answer. **P – Partition tolerance:** the system works even if the network between servers is cut.
+Networks do break, so P isn't really a choice. The question is: **during a break, C or A?**
+**CP:** rather no answer than a wrong one. Bank balance. MongoDB with its normal settings is usually put here.
+**AP:** rather an old answer than none. Likes on a photo. Cassandra is usually put here, but you can adjust it.
+**ACID:** strict safety. **BASE:** basically available, soft state, eventually consistent.
+**Eventual consistency:** if nobody writes any more, all copies are the same after a short time.
+~how
+Two servers, stock = 1 :: Both know it.
+The cable breaks :: They can't talk.
+Someone buys at server A :: Stock = 0 there.
+Another person asks server B :: “1” (AP) or “please wait” (CP)?
+Cable is back :: B learns: 0.
+~dia versus The cable is cut. What now?
+CP | AP
+Right or an error | Always an answer
+Wait until it is safe | Maybe old data
+Bank, seat booking | Likes, view counter
+MongoDB, HBase | Cassandra, DynamoDB by default
+~dia split ACID and BASE
+Two styles
+ACID :: Atomic, consistent, isolated, durable. Money.
+BASE :: Basically available, soft state, eventually consistent. Feeds.
+~world Two shops of one owner, and the phone line is dead. One seller says “I can't sell without checking” (CP). The other one sells and corrects it later (AP).
+~code python
+a, b, cable = {"likes": 10}, {"likes": 10}, False      # two copies, and the cable is cut
+waiting = []
+def write(value):
+    a["likes"] = value                                 ## Server A takes the new value.
+    if cable:
+        b["likes"] = value                             ## Normally, B gets it at once.
+    else:
+        waiting.append(value)                          ## Remember it for later.
+def read_b(mode):
+    if mode == "CP" and waiting:                       ## B can't be sure it is up to date.
+        return "error, try again"
+    return b["likes"]                                  ## AP: answer with what B has.
+write(11)
+print("CP:", read_b("CP"), "| AP:", read_b("AP"))
+cable = True
+b["likes"] = waiting.pop()                             ## The cable is back: the copies meet.
+print("later:", read_b("AP"))
+~out
+CP: error, try again | AP: 10
+later: 11
+~table ACID and BASE
+Point | ACID | BASE
+First goal | Correct | Available
+After a write | Everyone sees it | After a short time
+Typical | SQL databases | Many NoSQL systems
+Use | Payments, tickets | Likes, feeds, logs
+~iq
+Explain the CAP theorem. :: In a distributed system, when the network is cut, you can keep consistency or availability, not both. Since cuts happen, we really choose between CP and AP.
+Can a system be CA? :: Only if there is no network cut, for example on one server. A real distributed system can't promise it.
+Is the C in CAP the same as the C in ACID? :: No. In CAP: all copies show the newest value. In ACID: the rules of the database stay true.
+What is eventual consistency? :: The copies may differ for a short time, but become equal if there are no new writes.
+Give an example where old data is fine. :: The number of likes. If you see 10 and not 11 for two seconds, nobody is hurt.
+~mis
+“Choose any two of three” without saying that P is needed
+Saying BASE is unsafe. It is a choice for the right case
+~rev
+Cable cut: C or A?
+CP bank, AP likes
+~quiz
+Seat booking should be :: CP :: AP :: Neither :: Only BASE :: Two people mustn't get one seat.
+“Correct after a short time” is :: Eventual consistency :: Atomicity :: Isolation :: Partitioning :: The E in BASE.
+
+=== Replication and Sharding | I | 12 | How NoSQL works inside
+~def **Replication** keeps the **same** data on several servers. **Sharding** puts **different parts** of the data on different servers.
+~detail
+**Why replicate?** If one server dies, another has a copy. Reads can be shared too.
+**MongoDB replica set:** one **primary** takes the writes, **secondaries** copy it. If the primary fails, the others **elect** a new one. Use an odd number of voters, for example 3.
+**Why shard?** The data or the traffic is too big for one server.
+**Shard key:** the field that decides the server. **Range:** A to F, G to M. Good for ranges, but it can become uneven. **Hash:** spreads evenly, but ranges are spread too.
+**Consistent hashing:** servers and keys sit on a ring. If one server is added, only **some** keys move, not almost all.
+In real life both are used: each shard is itself a replica set.
+~how
+100 GB on one server :: Too much.
+Shard key: user id :: Hash of the id.
+4 shards :: About 25 GB each.
+Each shard has 3 copies :: One may fail.
+Query with user id :: Goes to one shard. Without it :: Asks all shards.
+~dia versus Don't mix them up
+Replication | Sharding
+Same data, many copies | Different parts
+For safety | For size
+One dies → others have all | One dies → its part is missing
+More servers = more copies | More servers = more place
+~dia map Together in one cluster
+# Router
+mongos :: Knows which shard has which data.
+# Shard 1: users A
+Primary 1 :: Takes the writes.
+Copy 1a, copy 1b :: Ready to take over.
+# Shard 2: users B
+Primary 2 :: Takes the writes.
+Copy 2a, copy 2b :: Ready to take over.
+~world Replication: three copies of your notes with three friends. Sharding: a 12-volume encyclopedia, and each friend keeps four volumes.
+~code python
+import hashlib
+def h(text):
+    return int(hashlib.md5(text.encode()).hexdigest(), 16) % 1000   ## A number from 0 to 999.
+keys = ["user" + str(i) for i in range(1000)]
+# 1. The simple way: hash % number of servers
+moved = sum(h(k) % 4 != h(k) % 5 for k in keys)                     ## Compare 4 and 5 servers.
+print("simple hash, keys that move:", moved)
+# 2. Consistent hashing: a ring
+def owner(key, ring):
+    p = h(key)
+    for place, server in ring:                                      ## Walk clockwise.
+        if p <= place:                                              ## The first server after the key.
+            return server
+    return ring[0][1]                                               ## After the end, start again.
+def ring(servers):
+    return sorted((h(s + "#" + str(v)), s) for s in servers for v in range(50))   ## 50 places for each server.
+old, new = ring("ABCD"), ring("ABCDE")
+print("ring, keys that move:", sum(owner(k, old) != owner(k, new) for k in keys))
+~out
+simple hash, keys that move: 795
+ring, keys that move: 170
+~table Which shard key?
+Key | Good? | Why
+user_id | Yes | Many values, most questions use it
+country | No | Few values, one is huge
+date | No | Today's shard gets all writes
+hash of order id | Yes, for even writes | But ranges ask all shards
+~iq
+What is the difference between replication and sharding? :: Replication copies the same data for safety. Sharding splits the data for size.
+What is a replica set? :: A group of MongoDB servers with the same data: one primary and several secondaries.
+What happens if the primary fails? :: The others elect a new primary. For some seconds, writes aren't possible.
+What makes a good shard key? :: Many different values, even spread, and it is used in most queries.
+Why consistent hashing? :: When a server is added or removed, only a small part of the keys moves.
+Is replication a backup? :: No. If you delete data by mistake, the copies delete it too.
+~mis
+Thinking that copies replace backups
+Choosing the date as shard key
+~rev
+Copy = replication, cut = sharding
+Good key: many values, even, in the query
+~quiz
+A server dies and no data is lost, thanks to :: Replication :: Sharding :: Indexing :: TTL :: Others have the copy.
+4 shards, a query without the shard key asks :: All shards :: One shard :: None :: The primary only :: Nobody knows where it is.
+
+=== Indexes, Speed and Transactions | I | 10 | How NoSQL works inside
+~def Without an index, MongoDB reads **every document** (COLLSCAN). With an index it goes **directly** to the right ones (IXSCAN).
+~detail
+**Single:** { price: 1 }. **Compound:** { city: 1, price: -1 }. **Unique**, **text**, **TTL** (deletes old documents), **multikey** (for arrays).
+**Prefix rule:** an index on (city, price) helps for city, and for city + price. It doesn't help for price alone.
+**ESR rule** for the order: **E**quality, **S**ort, **R**ange.
+Check with `.explain("executionStats")`: how many documents were examined and how many returned?
+Each index makes writes slower and needs memory. So create only the ones you need.
+**Transactions:** changing one document is always atomic. For several documents use a session. But first ask: could it be one document?
+~how
+find({ city: "Pune" }) on 1 million :: COLLSCAN: 1,000,000 looked at.
+createIndex({ city: 1 }) :: A sorted structure.
+Same query :: IXSCAN: only 40,000 looked at.
+Add price to the index :: Even fewer.
+~dia versus Before and after
+COLLSCAN | IXSCAN
+Reads every document | Goes to the right place
+1,000,000 examined | 40,000 examined
+Slow | Fast
+No extra memory | Index needs memory
+~world A compound index is a phone book: sorted by surname, then by first name. You can find “Sharma” or “Sharma, Asha”, but not all people called “Asha”.
+~code js
+db.orders.createIndex({ city: 1, date: -1 });
+db.users.createIndex({ email: 1 }, { unique: true });
+db.sessions.createIndex({ createdAt: 1 }, { expireAfterSeconds: 1800 });   // TTL: gone after 30 minutes
+db.orders.find({ city: "Pune" }).sort({ date: -1 }).explain("executionStats");
+
+// Several documents, all or nothing
+const session = client.startSession();
+await session.withTransaction(async () => {
+  await accounts.updateOne({ _id: 1 }, { $inc: { balance: -500 } }, { session });
+  await accounts.updateOne({ _id: 2 }, { $inc: { balance: 500 } }, { session });
+});
+~code python
+import bisect
+cities = ["Pune", "Goa", "Nagpur", "Pune", "Delhi", "Pune", "Goa", "Agra"]
+looked = 0
+for c in cities:                                      ## COLLSCAN: look at every document.
+    looked += 1
+print("without index:", looked, "looked at")
+index = sorted((c, i) for i, c in enumerate(cities))  ## The index: sorted city → position.
+lo = bisect.bisect_left(index, ("Pune", -1))          ## Binary search for the first Pune.
+found = []
+while lo < len(index) and index[lo][0] == "Pune":     ## All the others stand next to it.
+    found.append(index[lo][1])
+    lo += 1
+print("with index:", len(found), "looked at, positions", found)
+~out
+without index: 8 looked at
+with index: 3 looked at, positions [0, 3, 5]
+~table Does { city: 1, price: 1 } help?
+Query | Helps?
+city = Pune | Yes
+city = Pune and price < 2000 | Yes, very well
+price < 2000 | No
+city = Pune, sort by price | Yes
+~iq
+How do you find out why a query is slow? :: explain("executionStats"). If it says COLLSCAN, or examined is much bigger than returned, an index is missing.
+What is a compound index? :: An index on several fields. The order of the fields is important.
+Why not index every field? :: Every insert must update all indexes, and they need memory.
+What is a covered query? :: All needed fields are in the index, so MongoDB doesn't read the documents.
+Is MongoDB ACID? :: For one document always. For several documents with a transaction, since version 4.0 on replica sets.
+~mis
+Index on (city, price), but only searching by price
+~rev
+COLLSCAN bad, IXSCAN good
+Prefix rule, ESR
+~quiz
+Delete sessions by themselves after 30 minutes :: TTL index :: Unique index :: Text index :: Shard key :: Time to live.
+Index { a: 1, b: 1 } doesn't help for :: b alone :: a alone :: a and b :: a, sorted by b :: The prefix is missing.
+
+=== NoSQL Interview Round | I | 18 | How NoSQL works inside
+~def Everything in short answers, plus one design question. **Say it aloud first**, then open it.
+~detail
+Usual order: SQL vs NoSQL → types → MongoDB queries → embed or reference → CAP → sharding → “Design a …”.
+~dia chain Design question: a chat app
+Ask :: How many users? How long are messages kept?
+Questions of the app :: Newest messages of one chat.
+Choose :: Wide-column or document, key = chat, sorted by time.
+Speed :: Redis for who is online.
+Safety :: 3 copies. Eventual consistency is fine.
+Limit :: Search in messages needs a search engine.
+~how
+Question of the app :: First.
+Data model :: Second.
+Database :: Third.
+Copies and shards :: Fourth.
+What can go wrong? :: Last.
+~world Choosing a vehicle: first ask where you go and with how many people. Then choose.
+~table Quick comparisons
+Pair | One line
+SQL, NoSQL | Strict tables, flexible models
+Embed, reference | Inside, only the id
+Replication, sharding | Copies, parts
+CP, AP | Right or error, always an answer
+ACID, BASE | Correct now, correct soon
+Hit, miss | In the cache, not in it
+Partition key, clustering key | Where, in which order
+COLLSCAN, IXSCAN | Read all, use the index
+MongoDB, Redis | Search in documents, fast by key
+~prob Group by a field
+Write $group with a sum. Example → {'Pune': 700, 'Goa': 100}
+---
+A dictionary from the group to the sum.
+---
+def group_sum(docs, by, field):
+    out = {}
+    for d in docs:
+        out[d[by]] = out.get(d[by], 0) + d[field]
+    return out
+print(group_sum([{"c": "Pune", "n": 500}, {"c": "Goa", "n": 100}, {"c": "Pune", "n": 200}], "c", "n"))
+~prob Read a nested field
+get(doc, "brand.city") must work like MongoDB's dot. Give None if something is missing.
+---
+Split at the dot and go one step deeper each time.
+---
+def get(doc, path):
+    for part in path.split("."):
+        if not isinstance(doc, dict) or part not in doc:
+            return None
+        doc = doc[part]
+    return doc
+d = {"name": "Heel", "brand": {"name": "Aldo", "city": "Pune"}}
+print(get(d, "brand.city"), get(d, "brand.phone"))
+~iq
+Which database would you choose for an online shop? :: SQL for orders and payments, a document database for a flexible catalogue, Redis for carts and sessions. For a small shop, one SQL database is enough.
+Design a URL shortener. :: Key-value: short code → long address. Many reads, so a cache. Hash of the code as shard key. Eventual consistency is fine.
+Design a like counter. :: INCR in Redis, saved to the main database every few seconds. Small delays are fine.
+How do you move from SQL to MongoDB? :: Don't copy the tables. List the questions of the app, design documents for them, move the data, compare both for some time.
+What are the disadvantages of MongoDB? :: Joins are weak, repeated data must be kept up to date, and without a plan the documents become messy.
+How do you check the data without a fixed schema? :: JSON Schema validation in MongoDB, or Mongoose in Node, or Pydantic in Python.
+~mis
+Naming a database before asking about the app
+~rev
+Questions first, then the model, then the database
+~quiz
+Short code → long URL fits :: Key-value :: Graph :: Star schema :: Wide join :: One key, one value.
+Copies of deleted data exist in replicas? :: No, they are deleted too :: Yes, always :: Only in shards :: Only with TTL :: So you need real backups.

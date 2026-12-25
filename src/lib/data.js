@@ -13,6 +13,9 @@ import stats from '../content/stats.txt?raw'
 import dl from '../content/dl.txt?raw'
 import cv from '../content/cv.txt?raw'
 import cloud from '../content/cloud.txt?raw'
+import ds from '../content/ds.txt?raw'
+import nosql from '../content/nosql.txt?raw'
+import ir from '../content/ir.txt?raw'
 import oop from '../content/oop.txt?raw'
 import glossary from '../content/glossary.txt?raw'
 import interview from '../content/interview.txt?raw'
@@ -29,6 +32,9 @@ export const SUBJECTS = [
   { id: 'nlp', name: 'NLP & RAG', view: 'path', raw: nlp, intro: 'From cleaning text to building a document assistant.', goals: ['Turn text into numbers with TF-IDF and embeddings', 'Explain every RAG stage in order', 'Talk honestly about hallucinations and limits'] },
   { id: 'dsa', name: 'Data Structures & Algorithms', view: 'groups', raw: dsa, intro: 'The coding round. Learn the pattern first, then the code.', goals: ['Choose the right data structure', 'Trace every sort, binary search and tree by hand', 'State time and space complexity with a reason'] },
   { id: 'oop', name: 'OOP (Python & Java)', view: 'groups', raw: oop, intro: 'From “what is a class” to SOLID, design patterns and a parking lot. Every idea in Python, most of them also in Java.', goals: ['Explain the four pillars with one example', 'Say which method runs, and why', 'Design a small system with classes'] },
+  { id: 'nosql', name: 'NoSQL Databases', view: 'groups', raw: nosql, intro: 'From “why not only SQL?” to MongoDB, Redis, Cassandra, graphs, CAP and sharding.', goals: ['Choose between SQL and NoSQL with a reason', 'Name the four types with one example each', 'Explain CAP, replication and sharding'] },
+  { id: 'ds', name: 'Data Science', view: 'groups', raw: ds, intro: 'The whole way from a question to a decision, in small steps.', goals: ['Tell the life cycle with one example', 'Clean a messy table step by step', 'Answer a case question calmly'] },
+  { id: 'ir', name: 'Information Retrieval', view: 'groups', raw: ir, intro: 'How search works: index, ranking, quality, and a mini search engine that you can build.', goals: ['Build an inverted index by hand', 'Compare TF-IDF, BM25 and semantic search', 'Measure a search with precision, recall and MRR'] },
   { id: 'os', name: 'Operating Systems', view: 'table', raw: os, intro: 'Short subject, common theory questions.', goals: ['Compare a process with a thread', 'Explain scheduling, deadlock and paging with examples', 'Connect OS ideas to code you write'] },
   { id: 'node', name: 'Node.js & Express.js', view: 'groups', raw: node, intro: 'From the event loop to JWT, with small examples.', goals: ['Explain the event loop with a small example', 'Write a protected route from memory', 'Name one security problem and its fix'] },
   { id: 'data', name: 'Data Analytics', view: 'groups', raw: data, intro: 'NumPy, Pandas, charts, Excel and Power BI, in small steps.', goals: ['Clean and summarise a table in Pandas', 'Choose the right chart for a question', 'Explain a Power BI measure and a PivotTable'] },
@@ -59,8 +65,8 @@ export const APTITUDE = pack(aptitude, 'aptitude', 'apt', 'Aptitude & Reasoning'
 export const COMM = pack(hr, 'communication', 'hr', 'Communication & HR')
 
 /** Question Bank topics: [name, accent]. */
-export const QTOPICS = { nlp: ['NLP', 'nlp'], ml: ['Machine learning', 'ai'], dl: ['Deep learning', 'dl'], genai: ['Generative AI', 'web'], python: ['Python', 'python'], sql: ['SQL', 'sql'], dsa: ['DSA and OOP', 'dsa'], web: ['Web and APIs', 'node'], core: ['OS, cloud and statistics', 'cloud'], hr: ['HR', 'hr'] }
-export const QROLES = [['ml', 'Machine Learning Engineer', ['nlp', 'ml', 'dl', 'genai', 'python', 'sql', 'dsa', 'core', 'hr']], ['sde', 'Software Engineer', ['python', 'dsa', 'sql', 'web', 'core', 'genai', 'hr']], ['data', 'Data Analyst', ['sql', 'python', 'ml', 'core', 'hr']], ['all', 'All questions', ['nlp', 'ml', 'dl', 'genai', 'python', 'sql', 'dsa', 'web', 'core', 'hr']]]
+export const QTOPICS = { nlp: ['NLP', 'nlp'], ml: ['Machine learning', 'ai'], dl: ['Deep learning', 'dl'], genai: ['Generative AI', 'web'], python: ['Python', 'python'], sql: ['SQL', 'sql'], nosql: ['NoSQL', 'nosql'], ds: ['Data science', 'ds'], ir: ['Search and retrieval', 'ir'], dsa: ['DSA and OOP', 'dsa'], web: ['Web and APIs', 'node'], core: ['OS, cloud and statistics', 'cloud'], hr: ['HR', 'hr'] }
+export const QROLES = [['ml', 'Machine Learning Engineer', ['nlp', 'ml', 'dl', 'genai', 'ir', 'ds', 'python', 'sql', 'nosql', 'dsa', 'core', 'hr']], ['sde', 'Software Engineer', ['python', 'dsa', 'sql', 'nosql', 'web', 'core', 'ir', 'genai', 'hr']], ['data', 'Data Analyst', ['ds', 'sql', 'nosql', 'python', 'ml', 'core', 'hr']], ['all', 'All questions', ['nlp', 'ml', 'dl', 'genai', 'ir', 'ds', 'python', 'sql', 'nosql', 'dsa', 'web', 'core', 'hr']]]
 export const QUESTIONS = parse(qbank, 'questions').map(p => ({ ...p, accent: QTOPICS[p.group][1], topicName: QTOPICS[p.group][0], subjectName: 'Question Bank' }))
 
 export const CHAPTERS = SUBJECTS.flatMap(s => s.pages)
@@ -105,7 +111,7 @@ export function search(q) {
 }
 
 // Suggested order for "Recommended next": the interview-critical chapters first.
-const PATH = ['python', 'sql', 'node', 'oop', 'dsa', 'web', 'nlp', 'ai', 'data', 'stats', 'dl', 'cv', 'cloud', 'os', 'java']
+const PATH = ['python', 'sql', 'node', 'oop', 'dsa', 'web', 'nlp', 'ai', 'ds', 'nosql', 'ir', 'data', 'stats', 'dl', 'cv', 'cloud', 'os', 'java']
 export function recommend(s) {
   const weak = CHAPTERS.find(p => { const z = s['quiz:' + p.id]?.v; return z && z.last / z.total < 0.6 })
   if (weak) return { page: weak, why: 'Your last quiz score here was under 60%. A quick re-read will fix it.' }

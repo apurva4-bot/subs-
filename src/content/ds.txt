@@ -1,0 +1,856 @@
+=== What is Data Science? | B | 9 | Start from zero
+~def Data science means using **data, maths and code** to answer a real question and help someone decide.
+~why “What is data science?” is the first question in most data interviews. Start with the question it answers, not with the tools.
+~detail
+A shop has a list of 10,000 bills. The list alone says nothing. Data science finds out: **which product sells, to whom, and what to do next week**.
+It joins three skills. **Statistics:** is the pattern real or luck? **Programming:** handle a lot of data. **Domain knowledge:** know the business, so the answer makes sense.
+Not every data science job needs machine learning. Often a clean table and one good chart solve the problem.
+**Four kinds of questions:** descriptive (what happened?), diagnostic (why?), predictive (what will happen?), prescriptive (what should we do?).
+~how
+Question :: Why did sales fall in May?
+Data :: Bills, prices, offers, holidays.
+Clean and look :: Only one city fell.
+Reason :: A popular product was out of stock there.
+Action :: Order earlier for that city.
+~dia split The four questions
+Data science
+Descriptive :: What happened? Sales fell by 12%.
+Diagnostic :: Why? Heels were out of stock.
+Predictive :: What next? June needs 400 pairs.
+Prescriptive :: What to do? Order 450 now.
+~world A doctor. She asks questions, does tests, finds the reason, and only then gives the medicine. She doesn't start with the medicine.
+~code python
+bills = [("Pune", "heel", 3000), ("Pune", "flat", 1200), ("Nagpur", "flat", 1200),
+         ("Pune", "heel", 3000), ("Nagpur", "flat", 1100)]
+total = {}
+for city, item, price in bills:                  ## Look at each bill once.
+    total[city] = total.get(city, 0) + price     ## Add the price to its city.
+print(total)
+heels = {c: 0 for c in total}                    ## Next question: who buys heels?
+for city, item, price in bills:
+    if item == "heel":
+        heels[city] += 1
+print(heels, "-> Nagpur has no heel sales. Why?")   ## A number leads to a new question.
+~out
+{'Pune': 7200, 'Nagpur': 2300}
+{'Pune': 2, 'Nagpur': 0} -> Nagpur has no heel sales. Why?
+~table Who does what?
+Role | Main question | Main tools
+Data analyst | What happened and why? | SQL, Excel, Power BI
+Data scientist | What will happen, and is it real? | Python, statistics, ML
+ML engineer | How do we run the model for many users? | Python, APIs, Docker
+Data engineer | How does clean data arrive every day? | SQL, Spark, pipelines
+~iq
+What is data science? :: Using data, statistics and programming to answer real questions and support decisions.
+What is the difference between data science and machine learning? :: Data science is the whole work, from the question to the decision. Machine learning is one tool in it, used for predictions.
+What is the difference between a data analyst and a data scientist? :: An analyst mostly explains the past with SQL and dashboards. A scientist also builds predictions and experiments. In small companies one person does both.
+Does every project need machine learning? :: No. If a simple count or chart answers the question, use that.
+~mis
+Starting with a model before knowing the question
+Saying data science is only Python
+~try
+A canteen has a daily list of sold plates. Write one question of each kind. :: What sold most? Why less on Friday? How many plates tomorrow? How many should we cook?
+~rev
+Question → data → answer → decision
+Statistics + code + domain
+~quiz
+“How many orders will we get next week?” is :: Predictive :: Descriptive :: Diagnostic :: Prescriptive :: It looks at the future.
+Which role builds the daily data pipeline? :: Data engineer :: Data analyst :: Manager :: Designer :: They bring clean data to everyone.
+
+=== Data Science vs AI vs ML vs Statistics | B | 7 | Start from zero
+~def These words overlap, but each one has a **different main goal**.
+~detail
+**Statistics:** understand data and say how sure we are.
+**Machine learning:** learn a rule from data and predict.
+**AI:** machines that do smart tasks. ML is one way to get there.
+**Data science:** use all of them to solve a real problem.
+**Business intelligence (BI):** dashboards about the past and present.
+**Big data:** data that is too big, too fast or too mixed for one normal computer.
+~how
+Problem: customers leave :: The same problem, seen by each field.
+BI :: “800 left this month.”
+Statistics :: “People with 2 late deliveries leave more often. It isn't luck.”
+ML :: “Asha has a 78% risk.”
+Data science :: “Call customers with high risk, and check if it works.”
+~dia versus Two that people mix up
+Statistics | Machine learning
+Goal: explain | Goal: predict
+Is the effect real? | How good is the prediction?
+Often small data | Often large data
+p-value, confidence | Accuracy, F1, RMSE
+~world Cooking. Statistics is the science of taste, ML is an oven, AI is a robot cook, and data science is running the restaurant.
+~table All on one page
+Field | Question | Result
+Statistics | Is it real? | A test, a range
+Machine learning | What comes next? | A model
+AI | Can a machine do this? | A smart system
+Data science | What should we do? | A decision
+BI | What is going on? | A dashboard
+Big data | How do we store and process it? | Clusters, pipelines
+~iq
+Is data science a part of AI? :: They overlap. Data science uses ML, which is a part of AI. But it also has statistics, cleaning and business questions, which aren't AI.
+What is the difference between BI and data science? :: BI shows what happened with fixed reports. Data science also asks why, predicts and tests ideas.
+What is big data? :: Data with large volume, high velocity or much variety. These are the first three Vs. Veracity (can we trust it?) and value are often added.
+~mis
+Using AI, ML and data science as the same word
+~rev
+Statistics explains, ML predicts, data science decides
+~quiz
+A dashboard with yesterday's sales is :: BI :: Deep learning :: A/B testing :: NLP :: It shows what happened.
+The three Vs of big data are :: Volume, velocity, variety :: Value, vision, view :: Vector, value, volume :: Very, very, very :: Size, speed, kinds.
+
+=== The Data Science Life Cycle | B | 10 | Start from zero
+~def Every data project goes through the **same six steps**, again and again, until the answer is useful.
+~why “Explain the steps of a data science project” is asked in almost every interview. Tell it with one example.
+~detail
+The well-known name is **CRISP-DM**: business understanding, data understanding, data preparation, modelling, evaluation, deployment.
+**Cleaning takes the most time.** Beginners expect the opposite.
+It is a **circle**, not a line. In step 4 you may find that a column is missing, and go back to step 2.
+After deployment the work continues: the world changes, so the model gets worse. That is **drift**. Watch it and train again.
+~how
+1. Question :: Which customers will stop buying?
+2. Collect :: Orders, visits, complaints.
+3. Clean :: Double rows, empty dates.
+4. Explore :: People with late deliveries leave more often.
+5. Model and check :: Recall 74% against a simple baseline of 50%.
+6. Use and watch :: A list for the support team every Monday.
+~dia loop The circle
+Understand the question :: What decision will change?
+Collect data :: From where, and may we use it?
+Clean it :: The longest step.
+Explore :: Charts, groups, surprises.
+Model and check :: Better than a simple rule?
+Use and watch :: Does it still work next month?
+~world Building a house: plan, buy material, clean the ground, build, inspect, live in it, and repair it later.
+~table What comes out of each step
+Step | Result | Typical mistake
+Question | One clear sentence with a number | “Do something with AI”
+Collect | Raw tables | Data without permission
+Clean | One tidy table | Deleting rows without writing down why
+Explore | Charts and ideas | Believing every pattern
+Model | A checked model | No baseline
+Use | A decision or an app | Nobody watches it later
+~iq
+Explain the data science life cycle. :: Question, collect, clean, explore, model and evaluate, deploy and watch. Then one example for each step.
+Which step takes the most time? :: Usually collecting and cleaning, because real data is messy.
+Why do you need a baseline? :: To know if the model is worth it. If “always no” gives 90% accuracy, my 91% isn't impressive.
+What is model drift? :: The model gets worse because the data or the behaviour of people changes over time.
+~mis
+Describing the steps without an example
+Thinking the project ends with a good accuracy
+~rev
+Question, collect, clean, explore, model, use
+A circle, not a line
+~quiz
+What comes before modelling? :: Cleaning and exploring :: Deployment :: Drift :: Dashboards only :: A model on dirty data gives dirty answers.
+A model slowly gets worse after months. This is :: Drift :: Overfitting in training :: Normalisation :: Sampling :: The world changed.
+
+=== Types of Data | B | 8 | Understanding data
+~def Before any calculation, ask: **what kind of data is this?** The type decides which chart, which average and which model you may use.
+~detail
+**Categorical:** words or groups. **Nominal** has no order (city). **Ordinal** has an order (small, medium, large).
+**Numerical:** numbers. **Discrete** is counted (3 orders). **Continuous** is measured (58.4 kg).
+**Structured:** rows and columns. **Semi-structured:** has labels, but no fixed table (JSON, XML). **Unstructured:** text, photos, sound.
+A number isn't always numerical. A PIN code or a roll number is a **name made of digits**. Its average has no meaning.
+~how
+See a column :: “size: S, M, L”
+Is it a number you can add? :: No → categorical.
+Has it an order? :: Yes → ordinal.
+So encode it as :: 0, 1, 2
+And draw it as :: Bar chart, in the right order.
+~dia split One order form, four types
+Data
+Nominal :: City: Pune, Nagpur
+Ordinal :: Rating: bad, okay, good
+Discrete :: Items: 1, 2, 3
+Continuous :: Weight: 2.35 kg
+~world In your kitchen: names on jars (nominal), spice level (ordinal), eggs (discrete), milk (continuous).
+~code python
+values = ["Pune", "L", 3, 58.4, "440001"]
+def kind(v):
+    if isinstance(v, float):              ## Measured with decimals.
+        return "continuous number"
+    if isinstance(v, int):                ## Counted in whole steps.
+        return "discrete number"
+    if v in ("S", "M", "L"):              ## Words with an order.
+        return "ordinal category"
+    if v.isdigit():                       ## Digits, but a name: never calculate with it.
+        return "a code, treat it as category"
+    return "nominal category"             ## Words without an order.
+for v in values:
+    print(v, "->", kind(v))
+~out
+Pune -> nominal category
+L -> ordinal category
+3 -> discrete number
+58.4 -> continuous number
+440001 -> a code, treat it as category
+~table What may I do with it?
+Type | Average? | Good chart | Encoding
+Nominal | Only the mode | Bar | One-hot
+Ordinal | Median | Ordered bar | 0, 1, 2
+Discrete | Mean, median | Bar | As it is
+Continuous | Mean, median | Histogram | Scale it
+~iq
+What is the difference between nominal and ordinal data? :: Both are categories. Ordinal has a natural order, such as low, medium, high. Nominal has none.
+Is JSON structured? :: Semi-structured. It has keys, but each record can have different fields.
+Is a phone number numerical data? :: No. It is an identifier. Adding or averaging phone numbers makes no sense.
+~mis
+Calculating the average of ids or PIN codes
+Giving cities the numbers 1, 2, 3, so the model thinks 3 is bigger
+~rev
+Nominal, ordinal, discrete, continuous
+Digits can be a name
+~quiz
+Shoe rating “bad, okay, good” is :: Ordinal :: Nominal :: Continuous :: Discrete :: It has an order.
+Which chart fits a continuous column? :: Histogram :: Pie chart :: Word cloud :: Table only :: It groups values into ranges.
+
+=== Collecting Data | B | 8 | Understanding data
+~def Data can come from your own database, files, APIs, surveys, sensors or websites. The way you collect it decides **how far you can trust it**.
+~detail
+**Primary data:** you collect it yourself. **Secondary data:** someone else did.
+**Population:** everyone. **Sample:** the part you look at. A sample must look like the population.
+**Sampling:** random, stratified (same share of each group), systematic (every 10th), convenience (whoever is near: easy, but weak).
+**Sampling bias:** you ask only visitors of a gym about sport. The answer is wrong for the city.
+**Survivorship bias:** you see only the ones that are left, for example only successful startups.
+**Rules:** read the website's terms before scraping, collect only what you need, ask for consent.
+~how
+Question :: How long do students study at home?
+Bad way :: Ask in the library at 9 p.m.
+Why bad :: Only hard-working students are there.
+Better :: Random students from every branch.
+Best :: Same share of each year and branch.
+~dia split Where can data come from?
+Sources
+Database :: SQL query
+API :: JSON over HTTP
+Files :: CSV, Excel
+Survey :: Forms, interviews
+Sensors and logs :: Clicks, temperature
+Web pages :: Only if it is allowed
+~world Tasting soup. One spoon is enough, if you stir first. Without stirring, you taste only the top.
+~code python
+import random
+random.seed(1)
+students = [("CSE", i) for i in range(80)] + [("ECE", i) for i in range(20)]   ## 80% and 20%.
+def share(sample):
+    return round(sum(b == "ECE" for b, _ in sample) / len(sample), 2)
+
+simple = [share(random.sample(students, 10)) for _ in range(5)]   ## Pure luck decides the mix. Try it five times.
+strat = random.sample(students[:80], 8) + random.sample(students[80:], 2)   ## Keep 80:20 on purpose.
+print("real 0.2")
+print("simple:", simple)
+print("stratified:", share(strat))
+~out
+real 0.2
+simple: [0.2, 0.2, 0.2, 0.3, 0.2]
+stratified: 0.2
+~table Sampling methods
+Method | How | Good | Weak
+Random | Everyone has the same chance | Fair | Small groups may be missing
+Stratified | Random inside each group | Right shares | You must know the groups
+Systematic | Every 10th | Easy | Bad if there is a hidden rhythm
+Convenience | Whoever is near | Cheap | Often biased
+~iq
+What is the difference between population and sample? :: The population is everyone I want to talk about. The sample is the part I really measure.
+What is stratified sampling? :: I split the population into groups and take a random part from each, so small groups are there too.
+What is selection bias? :: The way of collecting prefers some people, so the sample doesn't look like the population.
+Can you scrape any website? :: No. Check the terms, robots.txt and privacy rules. Prefer an official API.
+~mis
+A huge sample can still be biased. Size doesn't repair a wrong method
+~rev
+Sample must look like the population
+Random or stratified
+~quiz
+Asking only your friends is :: Convenience sampling :: Random sampling :: Stratified sampling :: A census :: Easy, but biased.
+80% boys, 20% girls. You want the same share in the sample :: Stratified :: Systematic :: Convenience :: None :: Sample inside each group.
+
+=== Data Cleaning Step by Step | B | 12 | Understanding data
+~def Cleaning turns messy data into data you can trust: right types, no doubles, no impossible values, and a **plan for empty cells**.
+~why Interviewers often show a messy table and ask: “What would you do first?”
+~detail
+**Order that works:** look → fix types → fix spelling → remove doubles → check impossible values → handle empty cells → write down what you did.
+Fix spelling **before** removing doubles. “Pune” and “pune ” are the same city, but the computer sees two.
+**Outliers:** a value far away. First ask: mistake or real? Age 250 is a mistake. A salary of 1 crore may be real.
+The **IQR rule:** normal values lie between Q1 − 1.5 × IQR and Q3 + 1.5 × IQR.
+Never change the original file. Work on a copy, so you can start again.
+~how
+Raw row :: " pune", "3,000", "24/12/26"
+Trim and lower case :: "pune"
+Text → number :: 3000
+Text → date :: 2026-12-24
+Same row twice? :: Keep one.
+Price −50? :: Impossible. Check the source.
+~dia chain The cleaning line
+Look :: How many rows, types, empty cells?
+Types :: Numbers and dates, not text.
+Spelling :: One name for one thing.
+Doubles :: Remove copies.
+Limits :: Age 0 to 110.
+Empty cells :: Drop, fill or mark.
+Notes :: What did I change?
+~world Washing vegetables. Nobody praises you for it, but everyone notices if you didn't.
+~code python
+raw = [(" Pune", "3,000"), ("pune", "3000"), ("NAGPUR", ""), ("Nagpur ", "1200"), ("Pune", "-50")]
+clean, seen = [], set()
+for city, price in raw:
+    city = city.strip().title()                       ## " pune" and "PUNE" become "Pune".
+    price = price.replace(",", "")                    ## "3,000" becomes "3000".
+    price = int(price) if price else None             ## Empty text becomes None, not 0.
+    if price is not None and price < 0:               ## A price can't be negative.
+        continue
+    if (city, price) in seen:                         ## The same row again?
+        continue
+    seen.add((city, price))
+    clean.append([city, price])
+known = sorted(p for _, p in clean if p is not None)
+mid = known[len(known) // 2]                          ## The middle value (the upper one, if there are two).
+for row in clean:
+    if row[1] is None:                                ## Fill the gap last.
+        row[1] = mid
+print(clean)
+~out
+[['Pune', 3000], ['Nagpur', 3000], ['Nagpur', 1200]]
+~table Problem and answer
+Problem | How to find it | What to do
+Wrong type | “3,000” is text | Convert it
+Different spelling | List all unique values | One form for all
+Doubles | Count equal rows | Keep one
+Impossible value | Minimum and maximum | Ask, correct or remove
+Empty cell | Count them for each column | Drop, fill or mark
+Outlier | Box plot, IQR | Mistake → fix. Real → keep
+~prob Find outliers with IQR
+Return the values outside the normal range. Example: [10, 12, 11, 13, 12, 50] → [50]
+---
+Sort. Take the medians of the lower and the upper half as Q1 and Q3.
+---
+def outliers(a):
+    s = sorted(a)
+    def median(x):
+        m = len(x) // 2
+        return x[m] if len(x) % 2 else (x[m - 1] + x[m]) / 2
+    half = len(s) // 2
+    q1, q3 = median(s[:half]), median(s[-half:])
+    iqr = q3 - q1
+    return [x for x in a if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr]
+print(outliers([10, 12, 11, 13, 12, 50]))
+~prob One name for one city
+Turn a list of messy names into clean ones and count them. Example: ["pune ", "Pune", "PUNE", "goa"] → {'Pune': 3, 'Goa': 1}
+---
+strip(), then title(), then count with a dictionary.
+---
+def count_cities(names):
+    out = {}
+    for n in names:
+        n = n.strip().title()
+        out[n] = out.get(n, 0) + 1
+    return out
+print(count_cities(["pune ", "Pune", "PUNE", "goa"]))
+~iq
+How do you handle missing values? :: First ask why they are missing. Few rows: drop. Numbers: median. Categories: most common or “Unknown”. If missing itself means something, add a yes/no column.
+Mean or median for filling? :: Median, if there are outliers. One huge value moves the mean a lot.
+Would you always remove outliers? :: No. A wrong value yes. A real one may be the most interesting, for example in fraud.
+Why fix spelling before removing duplicates? :: Otherwise “Pune” and “pune ” look different and both stay.
+~mis
+Filling empty cells with 0. Zero is a value, not “unknown”
+Changing the original file
+~rev
+Types, spelling, doubles, limits, gaps
+Mistake or real?
+~quiz
+Ages: 21, 22, 23, 250. Fill a gap with :: The median :: The mean :: 0 :: 250 :: The mean is pulled up by 250.
+Which comes first? :: Fix spelling :: Remove doubles :: Train a model :: Draw a pie chart :: Then doubles become visible.
+
+=== From Numbers to Insight | I | 10 | Finding answers
+~def An **insight** is something new and useful that you can act on. A number alone isn't an insight.
+~detail
+**Number:** 40% of carts are not paid. **Insight:** most of them leave at the delivery cost. **Action:** show the cost earlier.
+**Tools for exploring:** compare groups, compare over time, look at the share, look at the relation of two columns.
+**KPI:** the few numbers that show if the goal is reached, for example repeat customers.
+**Simpson's paradox:** a trend in the total can turn around inside the groups. So always look at groups too.
+**Correlation isn't cause.** Ice cream and sunburn grow together. The sun causes both.
+~how
+Total looks fine :: Sales +2%.
+Split by city :: Pune +15%, Nagpur −20%.
+Split Nagpur by week :: It fell after 10 May.
+What happened then? :: A new delivery company.
+Insight :: Late delivery costs customers.
+~dia chain From data to action
+Data :: 10,000 orders
+Number :: 40% unpaid carts
+Pattern :: They leave at the delivery page
+Reason :: Cost is shown too late
+Action :: Show it on the product page
+Check :: Is it lower next month?
+~world A thermometer shows 39°. That is a number. “You have a fever, stay at home” is an insight with an action.
+~code python
+#           group,   shown, bought
+old = [("mobile", 900, 90), ("laptop", 100, 30)]
+new = [("mobile", 200, 24), ("laptop", 800, 256)]
+def rate(rows):
+    return round(sum(b for _, _, b in rows) / sum(s for _, s, _ in rows) * 100, 1)   ## Bought ÷ shown.
+
+print("total:", rate(old), "->", rate(new))          ## The total jumps a lot.
+for a, b in zip(old, new):                           ## Now compare group by group.
+    print(a[0], rate([a]), "->", rate([b]))          ## Each group grew only by 2 points.
+~out
+total: 12.0 -> 28.0
+mobile 10.0 -> 12.0
+laptop 30.0 -> 32.0
+~table Which number should I show?
+You want to say | Use | Not
+How big | Sum, count | A long list
+Typical value | Median | Mean with outliers
+Share | Percent and the base (“40% of 500”) | Percent alone
+Change | From, to and time | “It grew”
+~iq
+What is the difference between data, information and insight? :: Data is raw. Information is data with meaning, such as a table by city. Insight explains why and leads to an action.
+What is a KPI? Give an example. :: A key number for the goal. For a shop: repeat customers in 90 days.
+Explain Simpson's paradox. :: The total shows one direction, but every group shows another, because the groups have different sizes. So I check the groups.
+How do you show that A causes B? :: With an experiment (A/B test). Without it, I can only say that they move together.
+~mis
+Showing 20 charts and no message
+Percent without the total
+~rev
+Number → pattern → reason → action
+Always split into groups
+~quiz
+“40% of carts aren't paid” is :: A number :: An insight :: An action :: A cause :: It doesn't say why or what to do.
+Two things grow together. You may say :: They are related :: A causes B :: B causes A :: Nothing at all :: The cause needs a test.
+
+=== Charts and Storytelling | B | 9 | Finding answers
+~def A good chart answers **one question** in five seconds. A data story puts the charts in an order that leads to a decision.
+~detail
+**Choose by the question:** compare groups → bar. Over time → line. Relation of two numbers → scatter. Distribution → histogram or box plot. Share of a whole → stacked bar, or a pie with 2 to 4 parts.
+**Rules:** the title says the message (“Nagpur fell by 20%”), bars start at 0, few colours, label directly, name the unit and the source.
+**Story in three parts:** what is the situation, what is the problem, what should we do.
+Speak to the listener: a manager wants the decision, a colleague wants the method.
+~how
+Bad title :: “Sales data 2026”
+Good title :: “Nagpur lost 20% after the new delivery company”
+One colour :: Only Nagpur is coloured, the rest is grey.
+One action :: “Change back or fix it in 2 weeks.”
+~dia split Which chart?
+What do you want to show?
+Compare :: Bar chart
+Time :: Line chart
+Relation :: Scatter plot
+Distribution :: Histogram, box plot
+Share :: Stacked bar, small pie
+~world Telling a friend about a film. You don't list all scenes. You say what it is about and if it is worth watching.
+~code python
+sales = {"Pune": 46, "Mumbai": 40, "Nagpur": 16}
+top = max(sales.values())
+print("Nagpur sells only a third of Pune (lakh ₹)")      ## The title is the message.
+for city, v in sorted(sales.items(), key=lambda x: -x[1]):   ## Biggest first is easy to read.
+    bar = "█" * round(v / top * 20)                      ## The length starts at 0, so it is fair.
+    print(f"{city:<7}{bar} {v}")                         ## The label sits directly at the bar.
+~out
+Nagpur sells only a third of Pune (lakh ₹)
+Pune   ████████████████████ 46
+Mumbai █████████████████ 40
+Nagpur ███████ 16
+~table Bad and better
+Bad | Why | Better
+Pie with 12 parts | Nobody can compare angles | Sorted bar chart
+Bars start at 90 | A small change looks huge | Start at 0
+Rainbow colours | Which one is important? | One strong colour
+3D chart | It changes the sizes | Flat chart
+Title “Report 3” | No message | Say the result
+~iq
+How do you choose a chart? :: By the question: compare, time, relation, distribution or share.
+When is a pie chart fine? :: With two to four parts of one whole. Otherwise a bar chart is easier to read.
+How do you explain a result to a person without technical knowledge? :: Result first, one picture, no jargon, what it means in money or time, then what to do.
+Why must a bar chart start at zero? :: We compare the lengths. If the start is cut, the lengths lie.
+~mis
+Reading out the numbers of the chart. Say what they mean
+~rev
+One chart, one question
+Title = message
+~quiz
+Sales for each month of a year. Use :: Line chart :: Pie chart :: Scatter plot :: Histogram :: It shows time.
+Best title? :: “Returns doubled after June” :: “Chart 2” :: “Returns” :: “Data 2026” :: It says the message.
+
+=== A Small Project from Start to End | I | 14 | Finding answers
+~def One complete mini project in plain Python: **which students need help before the exam?** Every step of the life cycle is in it.
+~why “Tell me about a data science project” needs a full story, not only a model name.
+~detail
+**Question:** the teacher can help only a few students. Who should it be?
+**Data:** hours of study, attendance, passed or not (from last year).
+**Baseline:** a simple rule without any learning.
+**Model:** we search for the attendance limit that separates best. It is a decision tree with one question, called a **decision stump**.
+**Check:** on students that weren't used for learning. We care about **recall**, because missing a student who needs help is worse than helping one too many.
+~how
+Question :: Who may fail?
+Data :: 8 students from last year.
+Split :: 5 to learn, 3 to check.
+Baseline :: “Nobody fails.”
+Learn :: The best limit for attendance.
+Check :: Did we find the student who failed?
+Use :: A list for the teacher.
+~dia chain The mini project
+Last year's list :: attendance, passed?
+Learn :: Try every limit.
+Best limit :: The fewest mistakes.
+Test :: On other students.
+This year :: List of students for extra help.
+~world A guard at a pool learns by watching: children under a certain height need help. He finds the height from experience, not from a book.
+~code python
+# (attendance %, passed?)  last year
+train = [(90, True), (82, True), (75, True), (60, False), (55, False)]
+test = [(88, True), (58, False), (70, True)]
+
+def mistakes(rows, limit):
+    return sum((att >= limit) != ok for att, ok in rows)   ## Wrong if the rule and the truth differ.
+
+best = min(range(50, 95, 5), key=lambda l: mistakes(train, l))   ## Try 50, 55, … and keep the best.
+print("limit", best, "| mistakes in training", mistakes(train, best))
+print("mistakes on test", mistakes(test, best), "of", len(test))   ## The honest check.
+
+fails = [a for a, ok in test if not ok]
+found = [a for a in fails if a < best]
+print("recall for students who fail:", len(found), "of", len(fails))
+now = {"Asha": 91, "Ravi": 52, "Meena": 64}
+print("help:", [n for n, a in now.items() if a < best])            ## The result for the teacher.
+~out
+limit 65 | mistakes in training 0
+mistakes on test 0 of 3
+recall for students who fail: 1 of 1
+help: ['Ravi', 'Meena']
+~table Say it in an interview
+Part | One sentence
+Question | The teacher wanted to know whom to help first
+Data | Attendance and results of last year
+Cleaning | I removed students who left the college
+Baseline | “Nobody fails” finds no one
+Model | A simple limit, because it can be explained
+Result | It found the student who failed, on new data
+Limit | Very few rows, so it needs more data
+~iq
+Why such a simple model? :: It can be explained to the teacher, and with few rows a complex model would overfit.
+Why recall and not accuracy? :: Missing a student who needs help is the costly mistake.
+What would you do next? :: More data, more features such as test marks, cross-validation, and then ask if the help really worked.
+Is it fair to use this for students? :: Only to offer help, not to punish. Attendance can have reasons such as illness, so a person decides.
+~mis
+Testing on the same students that you learned from
+~rev
+Question, baseline, simple model, honest test, decision
+~quiz
+Why keep 3 students for testing? :: To check on unseen data :: To save time :: To balance classes :: To clean the data :: Otherwise the score is too good.
+A model with one question is a :: Decision stump :: Neural network :: Cluster :: Baseline :: A tree with a single split.
+
+=== A/B Testing | I | 10 | Finding answers
+~def An A/B test shows **version A** to one random group and **version B** to another, and checks which one works better.
+~why Product companies love this topic. It is the clean way to show **cause**.
+~detail
+**Steps:** choose one number (conversion), write the hypothesis, decide the sample size, split at random, wait, test, decide.
+**Change only one thing.** If the button and the price change together, you don't know what worked.
+**Null hypothesis:** no difference. A small **p-value** means that such a difference would be rare by luck alone.
+**Don't stop early** just because it looks good today. Decide the length before you start.
+Statistically significant doesn't mean important. +0.01% may be real, but useless.
+~how
+1,000 people see the old button :: 100 buy: 10%
+1,000 people see the new one :: 130 buy: 13%
+Difference :: 3 points
+Can luck do this? :: Mix the people many times and count.
+Rarely → we believe it :: Use the new button.
+~dia chain One test
+Hypothesis :: “A green button sells more.”
+Random split :: 50 : 50
+Same time :: Both run together.
+Measure :: Bought ÷ visitors
+p-value :: Is it more than luck?
+Decide :: Keep, change or repeat.
+~world Two plant pots with the same soil, light and water. Only one gets the new fertiliser. So you know what made the difference.
+~code python
+import random
+random.seed(7)
+a = [1] * 100 + [0] * 900                      ## 100 of 1,000 bought with the old button.
+b = [1] * 130 + [0] * 870                      ## 130 of 1,000 with the new one.
+real = sum(b) / 1000 - sum(a) / 1000           ## The difference that we saw.
+everyone, lucky, rounds = a + b, 0, 2000       ## If the button doesn't matter, the groups are only names.
+for _ in range(rounds):
+    random.shuffle(everyone)                   ## Mix all people.
+    diff = (sum(everyone[1000:]) - sum(everyone[:1000])) / 1000
+    if diff >= real:                           ## Did luck alone reach our difference?
+        lucky += 1
+p = lucky / rounds
+print("difference", round(real, 3), "| p below 0.05:", p < 0.05)
+~out
+difference 0.03 | p below 0.05: True
+~table Words you need
+Word | Meaning
+Control | Group A with the old version
+Variant | Group B with the new version
+Conversion | Bought ÷ visitors
+Type I error | You see an effect, but there is none
+Type II error | You miss a real effect
+Power | Chance to find a real effect, often 80%
+~iq
+What is an A/B test? :: A random experiment with two versions, to see which one gives a better result.
+Why must the split be random? :: So both groups are alike. Then the version is the only difference.
+Why not stop when it looks good? :: Numbers jump at the beginning. If you look again and again, luck will win one day.
+The p-value is 0.03. What does it mean? :: If there were no real difference, a result like this or stronger would appear in about 3% of tests. With a 5% limit, I believe there is a difference.
+When can't you do an A/B test? :: Too few users, or if it would be unfair or dangerous.
+~mis
+“p = 0.03 means a 97% chance that B is better”. That is wrong
+Changing two things at once
+~rev
+Random, one change, fixed length
+p small → more than luck
+~quiz
+The group with the old version is :: Control :: Variant :: Sample :: Outlier :: B is the variant.
+You find an effect that doesn't exist :: Type I error :: Type II error :: Power :: Drift :: A false alarm.
+
+=== Time Series Basics | I | 9 | Going further
+~def A time series is data **in the order of time**: sales per day, temperature per hour.
+~detail
+**Trend:** the long direction. **Seasonality:** a pattern that repeats, such as every weekend. **Noise:** the rest.
+The order is important, so **never shuffle**. Train on the past, test on the future.
+**Moving average:** the mean of the last k days. It makes the line smooth.
+**Baselines:** “tomorrow = today” or “same as last week”. They are surprisingly hard to beat.
+Known models: ARIMA, exponential smoothing, Prophet, and ML with features such as weekday and sales of last week.
+~how
+Look at the line :: It goes up slowly → trend.
+Every Sunday is high :: Seasonality of 7 days.
+Baseline :: Next Sunday = last Sunday.
+Your model :: Must be better than that.
+Test :: On the last month, not on random days.
+~dia split One line has three parts
+Daily sales
+Trend :: Growing over the year.
+Seasonality :: High every weekend.
+Noise :: A rainy day, luck.
+~world Your electricity bill: it grows over the years (trend), it is high every summer (seasonality), and guests came in one month (noise).
+~code python
+sales = [10, 12, 11, 20, 12, 14, 13, 24]      # the pattern repeats after 4 days
+def moving(a, k):
+    out = []
+    for i in range(k - 1, len(a)):            ## Start when k values are there.
+        window = a[i - k + 1:i + 1]           ## The last k values.
+        out.append(sum(window) / k)           ## Their mean.
+    return out
+print("smooth:", moving(sales, 4))            ## The jumps are gone, the trend is visible.
+same = sales[-4:]                             ## Baseline: repeat the last season.
+print("next 4 days:", same)
+error = [abs(a - b) for a, b in zip(sales[4:], sales[:4])]   ## How good was this rule last time?
+print("average error:", sum(error) / 4)
+~out
+smooth: [13.25, 13.75, 14.25, 14.75, 15.75]
+next 4 days: [12, 14, 13, 24]
+average error: 2.5
+~table Normal data and time data
+Point | Normal rows | Time series
+Order | Not important | Very important
+Split | Random | Past → future
+Baseline | Mean, most common | Last value, last season
+Danger | Imbalance | Looking into the future (leakage)
+~iq
+How do you split time series data? :: By time: train on the older part, test on the newer part. A random split would let the model see the future.
+What is seasonality? :: A pattern that comes back after a fixed time, for example every week or year.
+What is stationarity? :: Mean and variance stay about the same over time. Some models such as ARIMA need it, so we take differences first.
+~mis
+Shuffling the rows before the split
+~rev
+Trend + seasonality + noise
+Past → future
+~quiz
+Ice cream sales rise every summer. This is :: Seasonality :: Trend :: Noise :: Drift :: It repeats every year.
+A 3-day moving average of 3, 6, 9 is :: 6 :: 9 :: 3 :: 18 :: (3 + 6 + 9) / 3.
+
+=== Big Data, ETL and Warehouses | I | 11 | Going further
+~def When data is too big for one computer or comes from many places, you need **pipelines** that collect it and **stores** that keep it ready for questions.
+~detail
+**ETL:** extract, transform, load. Clean first, then save. **ELT:** save first, clean later inside the warehouse. It is common in the cloud.
+**OLTP:** many small actions, such as orders in a shop. **OLAP:** few big questions, such as sales by year.
+**Data warehouse:** clean tables for analysis. **Data lake:** raw files of every kind. **Lakehouse:** a mix of both.
+**Star schema:** one big **fact** table (sales) in the middle, small **dimension** tables around it (date, product, city).
+**Hadoop:** storage on many computers (HDFS) and MapReduce. **Spark:** newer and faster, because it keeps data in memory.
+**MapReduce:** each computer counts its own part (map), then the parts are added (reduce).
+~how
+100 GB of text :: Too much for one computer.
+Cut it into 10 parts :: One for each computer.
+Map :: Each one counts its own words.
+Shuffle :: The same word goes to the same computer.
+Reduce :: Add the numbers.
+~dia map From the shop to the report
+# Sources
+Shop database :: OLTP: every order at once.
+App logs :: Clicks and errors.
+CSV files :: From partners.
+# Pipeline
+Extract :: Read the new data every night.
+Transform :: Clean, join, same currency.
+Load :: Write to the warehouse.
+# Store
+Data lake :: Raw copies of everything.
+Data warehouse :: Clean star schema.
+# Use
+Dashboard :: Power BI for managers.
+Model :: Prediction for data scientists.
+~world A big wedding kitchen. One cook can't cut 100 kg of onions. Ten people cut (map), then everything goes into one pot (reduce).
+~code python
+parts = [["to", "be", "or"], ["not", "to", "be"]]      # two computers, each has its own part
+mapped = []
+for words in parts:                                    ## Map: every computer works alone.
+    for w in words:
+        mapped.append((w, 1))                          ## One pair for each word.
+groups = {}
+for w, n in mapped:                                    ## Shuffle: the same word comes together.
+    groups.setdefault(w, []).append(n)
+result = {w: sum(ns) for w, ns in groups.items()}      ## Reduce: add the ones.
+print(groups)
+print(result)
+~out
+{'to': [1, 1], 'be': [1, 1], 'or': [1], 'not': [1]}
+{'to': 2, 'be': 2, 'or': 1, 'not': 1}
+~table Compare
+Pair | First | Second
+OLTP, OLAP | Many small writes, now | Big reads, history
+Warehouse, lake | Clean tables | Raw files
+ETL, ELT | Clean, then save | Save, then clean
+Hadoop, Spark | Uses the disk, slower | Uses memory, faster
+Fact, dimension | Numbers: amount, quantity | Words: product, city, date
+Batch, streaming | Every night | Every second
+~iq
+What is the difference between OLTP and OLAP? :: OLTP handles daily actions such as orders, with many small writes. OLAP answers big questions over history.
+What is the difference between a data warehouse and a data lake? :: A warehouse has clean, structured tables. A lake keeps raw data of any kind.
+Explain MapReduce with an example. :: Word count. Map makes (word, 1) on each computer, shuffle brings the same words together, reduce adds them.
+Why is Spark faster than Hadoop MapReduce? :: It keeps results between the steps in memory. MapReduce writes them to disk each time.
+What is a star schema? :: One fact table with numbers in the middle, and dimension tables around it.
+~mis
+Saying big data only means “many rows”. Speed and variety count too
+~rev
+Extract, transform, load
+Map → shuffle → reduce
+~quiz
+“Total sales by year and city” is :: OLAP :: OLTP :: Streaming :: A key-value lookup :: A big question over history.
+In a star schema, the amount of a sale is in the :: Fact table :: Dimension table :: Lake :: Index :: Numbers belong to facts.
+
+=== Ethics, Bias and Privacy | B | 8 | Going further
+~def A data scientist must also ask: is it **fair**, is it **allowed**, and **could it hurt someone**?
+~detail
+**Bias in data:** if a company hired mostly men in the past, a model learns to prefer men. It repeats the past.
+Removing the column “gender” isn't enough. Other columns, such as hobbies or the college, can give it away. They are called **proxies**.
+**Privacy:** collect only what you need, tell people why, protect it, delete it later. Laws: **GDPR** in Europe, the **DPDP Act 2023** in India.
+**Anonymising is hard.** Birth date + PIN code + gender is often enough to find one person.
+**Explain:** if a model says no to a loan, the person deserves a reason.
+~how
+Loan model :: 85% accuracy. Good?
+Check by group :: City 88%, village 70%.
+Why? :: Few examples from villages.
+Repair :: More data, check each group.
+Keep a person in the loop :: For important decisions.
+~dia split Four questions before you publish
+Is it okay?
+Fair :: Same quality for every group?
+Private :: Do we need this data?
+Clear :: Can I explain the decision?
+Safe :: What is the worst mistake?
+~world A knife is useful in the kitchen. You still don't give it to a child, and you don't leave it on the floor.
+~code python
+rows = [("city", 1, 1), ("city", 0, 0), ("city", 1, 1), ("city", 0, 0),
+        ("village", 1, 0), ("village", 0, 0), ("village", 1, 1), ("village", 1, 0)]   # group, truth, model
+def accuracy(rs):
+    return sum(t == m for _, t, m in rs) / len(rs)
+print("all:", accuracy(rows))                                 ## One number for all looks fine.
+for g in ("city", "village"):
+    part = [r for r in rows if r[0] == g]                     ## Now look at one group only.
+    print(g, accuracy(part))                                  ## The problem was hidden.
+~out
+all: 0.75
+city 1.0
+village 0.5
+~table Kinds of bias
+Kind | Example
+Sampling bias | Only app users were asked
+Historical bias | Old decisions were unfair
+Measurement bias | A sensor works badly on dark skin
+Confirmation bias | You look only for what you already believe
+~iq
+How can a model be unfair without a gender column? :: Other columns are related to it. The model finds the pattern through them.
+How do you check for bias? :: Compare the measures for each group, not only the total. Look at who is missing in the data.
+What do you do with personal data? :: Take only what is needed, ask for consent, limit access, encrypt it, and delete it when it isn't needed.
+~mis
+“The computer decided, so it is neutral”
+~rev
+Fair, private, clear, safe
+Check each group
+~quiz
+A column that gives away another one is a :: Proxy :: Label :: Baseline :: Fact :: For example, the area for income.
+Best way to see unfairness? :: Measure for each group :: Total accuracy :: More layers :: A bigger chart :: The total hides it.
+
+=== Data Science Interview Round | I | 20 | Going further
+~def A full round: quick basics, one **case question**, and one small coding task.
+~detail
+**Case questions** (“Orders fell by 10%. What do you do?”) test your thinking. There is no perfect answer. Speak step by step.
+Use this order: **clarify → check the data → split → ideas → test → advice**.
+~dia chain “Orders fell by 10%”
+Clarify :: Since when? Compared with what?
+Check the data :: Is the tracking broken?
+Split :: City, device, product, new or old customers.
+Ideas :: Price, stock, delivery, app error, festival.
+Test the best idea :: Look at the numbers for it.
+Advice :: What to do, and how to check it.
+~how
+Clarify :: “Is it 10% against last week or last year?”
+Check :: “Did all apps send data?”
+Split :: “Only Android fell.”
+Idea :: “New version on Monday?”
+Advice :: “Go back to the old version and watch.”
+~world A detective: first the facts, then the suspects, then the proof.
+~table Quick comparisons
+Pair | One line
+Mean, median | Median is safe with outliers
+Correlation, causation | Together, because of
+Population, sample | All, a part
+Type I, type II error | False alarm, missed
+Precision, recall | My yes is right, I found all
+Supervised, unsupervised | With answers, without
+Bias, variance | Too simple, too nervous
+~prob Most common value
+Return the mode of a list. If two are equal, return the smaller one. Example: [3, 1, 3, 1, 2] → 1
+---
+Count, then choose by highest count and smallest value.
+---
+def mode(a):
+    count = {}
+    for x in a:
+        count[x] = count.get(x, 0) + 1
+    return min(count, key=lambda x: (-count[x], x))
+print(mode([3, 1, 3, 1, 2]))
+~prob Growth in percent
+Give the change from month to month. Example: [100, 120, 90] → [20.0, -25.0]
+---
+(new − old) / old × 100.
+---
+def growth(a):
+    return [round((b - x) / x * 100, 1) for x, b in zip(a, a[1:])]
+print(growth([100, 120, 90]))
+~prob Correlation by hand
+Calculate Pearson's r without a library. Example: [1, 2, 3], [2, 4, 6] → 1.0
+---
+Multiply the distances from the means, add them, and divide by the two spreads.
+---
+def pearson(x, y):
+    mx, my = sum(x) / len(x), sum(y) / len(y)
+    top = sum((a - mx) * (b - my) for a, b in zip(x, y))
+    dx = sum((a - mx) ** 2 for a in x) ** 0.5
+    dy = sum((b - my) ** 2 for b in y) ** 0.5
+    return round(top / (dx * dy), 2)
+print(pearson([1, 2, 3], [2, 4, 6]), pearson([1, 2, 3], [3, 2, 1]))
+~iq
+Orders fell by 10%. What do you do? :: Clarify, check that the data is right, split by city, device and product, make ideas, test the best one, give advice.
+How would you measure the success of a new app feature? :: One main number (used again within 7 days), one safety number (complaints), and an A/B test.
+How do you find fake reviews? :: Many reviews in a short time, similar texts, new accounts. Then a model if I have labels.
+How many pizzas are sold in your city per day? :: Estimate aloud: people → how many eat pizza → how often. The way is more important than the number.
+Your model has 95% accuracy. Is it good? :: I ask: compared with what? If 95% belong to one class, it is nothing. I look at the baseline, precision and recall.
+Tell me about a project. :: Question, data, one problem in cleaning, method, result with a number, what I would do better.
+~mis
+Jumping to a model in a case question
+Giving a number without the way
+~rev
+Clarify, check, split, idea, test, advice
+~quiz
+First step in a case question :: Ask clear questions :: Choose XGBoost :: Draw a chart :: Give advice :: You must know the problem first.
+95% accuracy, 95% of one class. The model is :: Not better than guessing the big class :: Perfect :: Overfitted for sure :: Fair :: Compare with the baseline.

@@ -654,3 +654,144 @@ Say how you'd find it :: Docs or a small test.
 A wrong answer with confidence is worse than an honest “I'm not sure”.
 ~iq
 Is asking for a hint fine? :: Yes. It shows that you can work with others.
+
+=== What is the difference between SQL and NoSQL? When do you use which? | B | 0 | nosql
+~say “SQL keeps data in connected tables with a fixed plan and strong transactions. NoSQL keeps flexible data and is easy to spread over many servers. I use SQL for orders and payments, and NoSQL for data with changing fields, very many writes or fast lookups.”
+~dia versus Choose by the data
+SQL | NoSQL
+Tables, fixed plan | Documents, keys, graphs
+Joins | Store together
+Strong transactions | Easy to spread
+Bank, marks | Catalogue, chat, sessions
+~easy
+SQL is a **form** with fixed boxes. NoSQL is a **folder** where each page can look different.
+Many companies use both: orders in SQL, sessions in Redis.
+~eg A shoe has sizes, a phone has RAM. In MongoDB each product keeps only its own fields.
+~iq
+Is NoSQL faster? :: Only for the questions it was designed for. With many joins, SQL is better.
+
+=== What are the four types of NoSQL databases? | B | 0 | nosql
+~say “Document, key-value, wide-column and graph. Examples are MongoDB, Redis, Cassandra and Neo4j.”
+~dia split One question for each type
+NoSQL
+Document :: All red products? MongoDB
+Key-value :: Value of this key? Redis
+Wide-column :: Newest messages of this chat? Cassandra
+Graph :: Friends of friends? Neo4j
+~easy
+Look at the **question** of your app, then the type is clear.
+~iq
+Which one for login sessions? :: Key-value with a time limit, such as Redis.
+
+=== Explain the CAP theorem simply | I | 0 | nosql
+~say “If the network between servers breaks, a database must choose. Either it gives only right answers and sometimes an error, or it always answers, maybe with old data. The first is CP, the second is AP.”
+~dia chain The cable is cut
+Two copies :: Both say: 1 ticket left.
+Network breaks :: They can't talk.
+One ticket is sold :: Only copy A knows it.
+Someone asks copy B :: Error (CP) or “1 left” (AP)?
+~easy
+Bank and seat booking: rather an error than a wrong answer. Likes: rather an old number than an error.
+~iq
+Why not all three? :: Networks do break, so partition tolerance is needed. Then only C or A is left to choose.
+
+=== What is the difference between replication and sharding? | B | 0 | nosql
+~say “Replication keeps the same data on several servers, for safety. Sharding cuts the data into parts on different servers, for size. Large systems use both.”
+~dia versus Copy or cut
+Replication | Sharding
+Full copy on each server | A part on each server
+For safety | For size
+~easy
+Three friends with the same notes: replication. Three friends, each with other chapters: sharding.
+~iq
+Is a replica a backup? :: No. If you delete something by mistake, it is deleted in the copies too.
+
+=== Explain the steps of a data science project | B | 0 | ds
+~say “First I understand the question. Then I collect the data, clean it and explore it. After that I build a model, compare it with a simple baseline, use it, and keep watching if it still works.”
+~dia loop The circle
+Question :: Which decision?
+Collect :: Which data?
+Clean :: The longest step.
+Explore :: Charts and groups.
+Model and check :: Better than a simple rule?
+Use and watch :: Still good next month?
+~easy
+It is a **circle**. You often go back one step.
+~eg Which students may fail? Attendance, clean, explore, a simple rule, a list for the teacher.
+~iq
+Where do you spend the most time? :: Cleaning, because real data has gaps, doubles and different spelling.
+
+=== Orders fell by 10% this week. What do you do? | I | 0 | ds
+~say “First I ask: compared with what? Then I check if the data is complete. After that I split by city, device and product to see where it fell. Then I test the most likely reason and suggest an action.”
+~dia chain Stay calm, go step by step
+Clarify :: Since when? Against what?
+Check the data :: Is tracking broken?
+Split :: City, device, product.
+Idea :: Price, stock, app error, festival.
+Test :: Look at the numbers.
+Advice :: What to do now.
+~easy
+There is no perfect answer. They want to hear **how you think**.
+~iq
+Only Android fell. Next step? :: Look at the last app version, error logs and the day it was released.
+
+=== What is an A/B test? | B | 0 | ds
+~say “I show version A to one random group and version B to another at the same time. Then I compare one number, such as conversion, and check if the difference is more than luck.”
+~dia versus Only one thing is different
+Group A | Group B
+Old button | New button
+1,000 people | 1,000 people
+100 buy: 10% | 130 buy: 13%
+~easy
+Random groups are alike, so the button is the only reason for the difference.
+~iq
+Why not stop as soon as B looks better? :: Early numbers jump. If you look often enough, luck wins one day.
+
+=== How does a search engine work? | B | 0 | ir
+~say “Before anyone searches, it collects documents, cleans the text and builds an inverted index: word to documents. For a query, it reads only the lists of these words, gives each document a score, and shows the best ones first.”
+~dia chain From page to result
+Collect :: Crawler or upload.
+Clean :: Small letters, tokens.
+Inverted index :: Word → documents.
+Query :: Cleaned in the same way.
+Rank :: BM25, meaning, trust.
+Top results :: Best first.
+~easy
+It is like the **index at the end of a book**. You look up the word and jump to the page.
+~iq
+Why is it so fast? :: It doesn't read the documents again. It reads only a few short lists.
+
+=== What is an inverted index? | B | 0 | ir
+~say “It is a map from each word to the documents that contain it. So a search for ‘shoes’ reads one list, not all documents.”
+~dia fig inverted
+~easy
+Normal: document → words. Inverted: **word → documents**.
+~eg red → 1, 3 and shoes → 1, 2. “red AND shoes” → 1.
+~iq
+What else can be saved in the list? :: How often the word occurs, for ranking, and where it stands, for phrases.
+
+=== What is the difference between keyword search and semantic search? | B | 0 | ir
+~say “Keyword search finds the same words, for example with BM25. Semantic search finds the same meaning with embeddings. Hybrid search uses both, because they make different mistakes.”
+~dia versus Words or meaning
+Keyword | Semantic
+“SKU-8841” | “shoes for rain”
+Exact names, codes | Synonyms, questions
+Inverted index | Vector index
+~easy
+“Holiday rules” and “leave policy” share no word. Only semantic search joins them.
+~iq
+How do you join both results? :: With reciprocal rank fusion: each list gives points by place, and I add them.
+
+=== How do you measure if a search is good? | I | 0 | ir
+~say “I make a list of test queries with the right documents. Then I measure precision, how clean the results are, recall, how complete they are, and MRR, how early the first right one comes.”
+~dia split Which number?
+Search quality
+Precision@k :: How many of the first k are right?
+Recall :: How many of all right ones did I find?
+MRR :: How early is the first right one?
+nDCG :: Are the best ones on top?
+~easy
+Fishing: precision is “how much in the net is fish”. Recall is “how many fish of the lake are in the net”.
+~eg First right result at place 2 → 1/2 = 0.5.
+~iq
+How do you test the search part of RAG? :: 30 to 50 questions with the right chunk, then hit rate in the top 3.

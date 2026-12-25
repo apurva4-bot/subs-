@@ -71,16 +71,17 @@ export default function Blocks({ page: raw }) {
   const page = { ...raw, quiz: quizOf(raw) }
   let bs = raw.blocks
   if (raw.subject) bs = [...bs].sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k))
-  const out = bs.find(b => b.k === 'out')
+  // each result belongs to the code directly before it; if there is none, to the first code
+  const own = new Map(raw.blocks.flatMap((b, i) => b.k === 'code' && raw.blocks[i + 1]?.k === 'out' ? [[b, raw.blocks[i + 1].text]] : []))
+  if (!own.size) { const c = bs.find(b => b.k === 'code'), o = bs.find(b => b.k === 'out'); if (c && o) own.set(c, o.text) }
   const pros = bs.find(b => b.k === 'pro'), cons = bs.find(b => b.k === 'con')
-  let firstCode = true
   const joined = new Set()
   return <div className="space-y-5">{bs.map((b, i) => {
     if (b.k === 'out' || b.k === 'con') return null
     const id = b.k + i
     if (b.k === 'def') return <section key={id} id={id} className="rounded-[18px] bg-tint p-5 sm:p-6"><div className="flex items-start gap-2"><div className="flex-1"><h2 className="mb-2 text-lg font-bold text-deep">Simple definition</h2><p className="text-[19px] leading-snug"><Rich>{[b.arg, b.text].filter(Boolean).join(' ')}</Rich></p></div><StarBtn k={page.id + '#' + id} label="Simple definition" /></div></section>
     if (b.k === 'pro') return <section key={id} id={id} className="grid gap-5 sm:grid-cols-2"><div className="a-sql rounded-[18px] bg-tint/60 p-5"><h2 className="mb-3 text-xl font-bold">Advantages</h2><List t={[b.arg, b.text].join('\n')} icon={Check} /></div>{cons && <div className="a-hr rounded-[18px] bg-tint/60 p-5"><h2 className="mb-3 text-xl font-bold">Disadvantages</h2><List t={[cons.arg, cons.text].join('\n')} icon={X} /></div>}</section>
-    const outOf = j => (raw.subject ? (bs[j].k === 'code' && firstCode ? (firstCode = false, out?.text) : null) : bs[j + 1]?.k === 'out' ? bs[j + 1].text : null)
+    const outOf = j => (raw.subject ? own.get(bs[j]) ?? null : bs[j + 1]?.k === 'out' ? bs[j + 1].text : null)
     if (joined.has(i)) return null
     const o = outOf(i), extra = [] // a heading, its code and the result belong in one card
     if (!raw.subject && b.k === 'p' && bs[i + 1]?.k === 'code') for (let j = i + 1; j < bs.length && (bs[j].k === 'code' || bs[j].k === 'out' || (bs[j].k === 'table' && bs[j].arg === 'Result')); j++) { joined.add(j); if (bs[j].k !== 'out') extra.push(j) }

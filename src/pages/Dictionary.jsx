@@ -5,13 +5,13 @@ import { GLOSSARY, pct } from '../lib/data.js'
 import { useStore, toggle, logStudy } from '../lib/store.js'
 import { Bar, Chips, Empty, Head } from '../components/ui.jsx'
 
-const ACCENT = ['ai', 'data', 'sql', 'python', 'java', 'dl', 'web', 'nlp', 'node']
+const ACCENT = ['ai', 'data', 'sql', 'python', 'java', 'dl', 'web', 'nlp', 'node', 'ir', 'nosql', 'ds']
 /** Every AI word with a one-line meaning and an example. Hide the meanings to test yourself. */
 export default function Dictionary() {
   const s = useStore(), [g, setG] = useState('all'), [w, setW] = useState(''), [test, setTest] = useState(false), [open, setOpen] = useState({}), [left, setLeft] = useState(false)
   const all = GLOSSARY.flatMap(x => x.terms), know = all.filter(t => s['term:' + t[0]]?.v).length, q = w.trim().toLowerCase()
   const show = GLOSSARY.map((x, i) => ({ ...x, i, terms: x.terms.filter(t => (g === 'all' || g === i) && (!q || t.join(' ').toLowerCase().includes(q)) && (!left || !s['term:' + t[0]]?.v)) })).filter(x => x.terms.length)
-  return <><Head title="AI Dictionary">{all.length} words of AI, ML, deep learning, NLP and RAG. One line each, with an example. New here? <Link className="font-semibold text-deep underline" to="/learn/ai/how-ai-ml-dl-nlp-and-rag-connect">See how they connect</Link></Head>
+  return <><Head title="AI Dictionary">{all.length} words of AI, ML, deep learning, NLP, RAG, search, NoSQL and data science. One line each, with an example. New here? <Link className="font-semibold text-deep underline" to="/learn/ai/how-ai-ml-dl-nlp-and-rag-connect">See how they connect</Link></Head>
     <div className="card mb-6 space-y-4 p-5"><div className="relative"><Search size={18} aria-hidden="true" className="pointer-events-none absolute left-3 top-[13px] text-soft" /><input id="dict-find" type="search" className="field !pl-10" aria-label="Find a word" placeholder="Find a word, such as gradient" value={w} onChange={e => setW(e.target.value)} /></div>
       <Chips label="Group" value={g} onChange={setG} items={[['all', 'All'], ...GLOSSARY.map((x, i) => [i, x.name])]} />
       <div className="flex flex-wrap gap-2"><button className="btn alt" aria-pressed={test} onClick={() => { setTest(!test); setOpen({}) }}>{test ? 'Show all meanings' : 'Hide meanings and test me'}</button><button className="btn alt" aria-pressed={left} onClick={() => setLeft(!left)}>{left ? 'Show known words too' : 'Only words I don’t know'}</button></div>

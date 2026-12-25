@@ -196,3 +196,56 @@ LangChain :: A library with ready parts for LLM apps. :: prompt | model | parser
 MLOps :: Keeping models running well: versions, tests, watching. :: MLflow
 Model drift :: The world changes and the model gets worse. :: New slang
 Inference :: Using a trained model. :: One prediction
+
+# Search and retrieval words
+Information retrieval (IR) :: Finding the right documents in a large collection and ranking them. :: Web search
+Query :: What the user types. :: red shoes
+Relevance :: How useful a document is for this need. :: Not only “contains the word”
+Inverted index :: Word → documents that contain it. :: shoes → 1, 2, 5
+Postings list :: The list of documents for one word. :: 1, 2, 5
+Boolean retrieval :: Search with AND, OR, NOT, without ranking. :: red AND shoes
+BM25 :: TF-IDF with a limit for repeating and a length penalty. :: Elasticsearch
+Precision@k :: Share of right results in the first k. :: 2 of 3
+MRR :: 1 ÷ place of the first right result, as an average. :: Place 2 → 0.5
+MAP :: Average precision over all right results and queries. :: Many right answers
+nDCG :: Ranking quality with grades. 1 is perfect. :: Best ones on top
+Edit distance :: Fewest letter changes between two words. :: shos → shoes = 1
+Crawler :: A program that follows links and saves pages. :: Respects robots.txt
+PageRank :: Trust of a page from its links. :: A link is a vote
+Cross-encoder :: A model that reads query and text together. Slow, good for reranking. :: Top 20 → best 3
+RRF :: Joins result lists by their places. :: 1 / (60 + place)
+Query expansion :: Adding related words to the query. :: cheap + low price
+
+# NoSQL words
+NoSQL :: Not only SQL: databases without only fixed tables. :: MongoDB, Redis
+Document database :: Stores records like JSON. :: MongoDB
+Key-value store :: One key, one value, very fast. :: Redis
+Wide-column store :: Rows by key, sorted inside. :: Cassandra
+Graph database :: Nodes and their relations. :: Neo4j
+Embedding a document :: Putting related data inside the document. :: Address in the order
+Reference :: Saving only the id. :: customerId
+Cache hit and miss :: Found in the cache or not. :: Redis
+TTL :: Time after which an entry disappears. :: 60 seconds
+Replication :: Same data on several servers. :: 3 copies
+Sharding :: Different parts on different servers. :: By user id
+Shard key :: The field that decides the server. :: user_id
+CAP theorem :: If the network is cut: right answers or always answers. :: Bank CP, likes AP
+Eventual consistency :: Copies are equal after a short time. :: Like counter
+BASE :: Basically available, soft state, eventually consistent. :: The loose brother of ACID
+
+# Data science words
+Population and sample :: Everyone, and the part you look at. :: 1,000 of 1 lakh
+KPI :: A key number for a goal. :: Repeat customers
+EDA :: Exploring data with counts and charts. :: Before any model
+IQR :: Q3 − Q1, the middle half of the data. :: Finds outliers
+A/B test :: Two versions, random groups, one winner. :: Green or blue button
+p-value :: How rare such a result is if there is no effect. :: 0.03
+Type I and type II error :: False alarm, and missed effect. :: α and β
+Seasonality :: A pattern that comes back. :: Every weekend
+Moving average :: Mean of the last k values. :: Smooth line
+ETL :: Extract, transform, load. :: Every night
+Data warehouse :: Clean tables for analysis. :: Star schema
+Data lake :: Raw files of every kind. :: Logs, photos
+OLTP and OLAP :: Daily actions, and big questions. :: Order, yearly sales
+MapReduce :: Each computer counts its part, then add. :: Word count
+Proxy :: A column that gives away another one. :: Area for income
