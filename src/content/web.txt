@@ -33,6 +33,8 @@ Structure, style, behaviour = HTML, CSS, JS
 Browser turns HTML into the DOM
 ~quiz
 What does the browser build from HTML? :: The DOM tree :: A database :: Bytecode :: A JSON file :: JavaScript works on this tree.
+~fact
+Tim Berners-Lee made the first website at CERN. It went online in 1991.
 
 === Elements and Tags | B | 6 | HTML
 ~def A **tag** is the word in angle brackets. An **element** is the opening tag, the content and the closing tag together.
@@ -104,6 +106,8 @@ label + name on every input
 Validate on both sides
 ~quiz
 Which attribute becomes the key in submitted data? :: name :: id :: class :: type :: An input without a name isn't sent.
+~fact
+A `label` that belongs to its input makes the tap area bigger. It helps everyone, and screen readers too.
 
 === Semantic HTML | B | 5 | HTML
 ~def Semantic HTML uses tags that **say what the content is**: header, nav, main, article, section, footer.
@@ -367,6 +371,8 @@ const first, let if needed, never var
 Block scope
 ~quiz
 const a = [1]; a.push(2); What happens? :: a is [1, 2] :: TypeError :: a stays [1] :: SyntaxError :: Only reassigning a is blocked.
+~fact
+JavaScript was first built in about ten days, in May 1995, by Brendan Eich.
 
 === Data Types | B | 6 | JavaScript
 ~def JavaScript has **primitives** (string, number, bigint, boolean, undefined, null, symbol) and **objects**.
@@ -400,6 +406,8 @@ undefined: not given, null: empty on purpose
 ~quiz
 What is "2" + 2? :: "22" :: 4 :: NaN :: An error :: + with a string joins text.
 [] == false gives true because of :: Type conversion :: A bug in arrays :: Hoisting :: Closures :: == converts both sides.
+~fact
+`typeof null` is "object" in JavaScript. It is a mistake from the first version, and nobody dares to repair it.
 
 === Functions | B | 7 | JavaScript
 ~def Functions are reusable blocks. In JavaScript they are values, so you can pass them around.
@@ -466,7 +474,6 @@ map, filter, reduce return new values
 sort needs a compare function for numbers
 ~quiz
 Which method changes the original array? :: splice :: slice :: map :: filter :: slice only copies a part.
-
 === Objects | B | 6 | JavaScript
 ~def An object stores **key: value** pairs, like a Python dictionary.
 ~detail
@@ -637,6 +644,8 @@ Capital letter
 key = stable id
 ~quiz
 Why must component names start with a capital? :: React treats small letters as HTML tags :: It runs faster :: CSS needs it :: It is only a style rule :: <card> would be read as an HTML element.
+~fact
+React was born at Facebook and became open source in 2013.
 
 === JSX | B | 5 | React
 ~def JSX lets you write HTML-like code inside JavaScript.
@@ -765,7 +774,6 @@ Top level only
 Order matters
 ~quiz
 Why can't hooks go inside an if? :: Their order must stay the same :: They are too slow :: JSX blocks it :: They need a class :: React matches hooks by order.
-
 === useState | B | 5 | React
 ~def `useState` creates one piece of state and a function to update it.
 ~detail
@@ -1015,6 +1023,8 @@ Uvicorn runs it
 ~quiz
 Invalid input in FastAPI returns :: 422 :: 200 :: 301 :: 500 :: Pydantic rejects it before your code runs.
 Which program runs a FastAPI app? :: Uvicorn :: Pydantic :: npm :: SQLite :: It is the ASGI server.
+~fact
+FastAPI writes its own documentation page. Open /docs and try your API there.
 
 === Middleware | I | 5 | Backend
 ~def Middleware is code that runs **between** the request and your route, for every request.
@@ -1115,6 +1125,8 @@ Stateless
 4xx client, 5xx server
 ~quiz
 Logged in, but not allowed. Which code? :: 403 :: 401 :: 404 :: 500 :: The identity is known, the permission is missing.
+~fact
+REST comes from the doctoral thesis of Roy Fielding in the year 2000.
 
 === HTTP Methods | B | 5 | Backend
 ~def HTTP methods say **what you want to do**: GET, POST, PUT, PATCH, DELETE.
@@ -1149,6 +1161,8 @@ POST isn't idempotent
 PUT whole, PATCH part
 ~quiz
 Which method is not idempotent? :: POST :: GET :: PUT :: DELETE :: Two POSTs can create two records.
+~fact
+There is a joke status code: 418, “I'm a teapot”, from an April Fools' document of 1998.
 
 === JSON | B | 4 | Backend
 ~def JSON (JavaScript Object Notation) is a **text format** for sending data between systems.
@@ -1179,6 +1193,8 @@ Text format, double quotes
 True → true, None → null
 ~quiz
 Which is valid JSON? :: {"a": 1} :: {'a': 1} :: {a: 1} :: {"a": 1,} :: Double-quoted keys and no trailing comma.
+~fact
+JSON is only text. That is why every language can read it.
 
 === CORS | I | 6 | Backend
 ~def CORS (Cross-Origin Resource Sharing) is the rule that lets a page read a response from **another origin** only if that server allows it.
@@ -1211,7 +1227,6 @@ Origin = protocol + domain + port
 Browser enforces, server allows
 ~quiz
 Who blocks a CORS violation? :: The browser :: The database :: The server's firewall :: React :: The request may reach the server, but the page can't read the reply.
-
 === Authentication | I | 6 | Backend
 ~def **Authentication** checks who you are. **Authorization** checks what you may do.
 ~detail
@@ -1244,7 +1259,6 @@ Who are you, then what may you do
 Hash + salt
 ~quiz
 Passwords should be stored as :: Salted hashes :: Plain text :: Base64 :: Encrypted text with a shared key :: A hash can't be reversed.
-
 === JWT | I | 7 | Backend
 ~def A JWT (JSON Web Token) is a **signed** piece of text that says who the user is.
 ~detail
@@ -1276,6 +1290,8 @@ Signed, not hidden
 Short expiry + refresh token
 ~quiz
 What does the signature protect against? :: Changing the token :: Reading the token :: Slow login :: CORS errors :: The payload is still readable.
+~fact
+Everybody can read what is inside a JWT. It is signed, not secret. Never put a password in it.
 
 === Tailwind CSS | B | 8 | CSS
 ~def Tailwind is a **utility-first** CSS framework. You style with small ready classes directly in the HTML.

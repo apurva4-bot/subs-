@@ -57,6 +57,58 @@ Standard Python is called CPython
 What runs Python bytecode? :: The Python Virtual Machine :: The Java Virtual Machine :: The operating system kernel :: The text editor :: The PVM reads bytecode instructions one by one.
 What marks a block of code in Python? :: Indentation :: Curly braces :: The word begin :: A semicolon :: Four spaces is the usual style.
 When is a type error such as "2" + 2 reported? :: When that line runs :: When you save the file :: When Python is installed :: It is never reported :: Python checks types at run time.
+~fact
+Python is named after the comedy show **Monty Python**, not after the snake. Guido van Rossum released it in 1991.
+Instagram and Dropbox were built with a lot of Python.
+Type `import this` in Python. It prints 19 short rules for good code, called the Zen of Python.
+~ex python|Your very first program
+`print` means “show this on the screen”. Text needs quotes. Numbers don't.
+---
+print("Hello, I am learning Python")   ## Text goes inside quotes.
+print(5 + 3)                           ## No quotes, so Python calculates.
+print("5 + 3")                         ## Quotes, so Python only shows it.
+---
+Hello, I am learning Python
+8
+5 + 3
+~ex python|Python reads from top to bottom
+Like a recipe: step 1, then step 2. You can't use the egg before you buy it.
+---
+eggs = 2            ## Step 1: remember the number 2 with the name eggs.
+eggs = eggs + 3     ## Step 2: take the old value, add 3, keep the new one.
+print(eggs)         ## Step 3: show it.
+---
+5
+~ex python|Several things in one print
+`sep` is what stands between them. `end` is what comes at the end of the line.
+---
+name = "Asha"
+print("Hi", name)                  ## A space is added by itself.
+print("24", "12", "2026", sep="/") ## Put / between the parts.
+print("Loading", end="...")        ## Don't go to a new line.
+print("done")
+---
+Hi Asha
+24/12/2026
+Loading...done
+~guess Quotes or no quotes?
+print("2" + "3")
+print(2 + 3)
+---
+23
+5
+---
+With quotes, + joins two texts. Without quotes, + adds two numbers.
+~prob Print your own card
+Print a name, a city and a year in three lines, using only one print.
+---
+`\n` means “new line”.
+---
+print("Asha\nPune\n2027")
+---
+Asha
+Pune
+2027
 
 === Variables and Data Types | B | 15
 ~def A variable is a **name** that points to an object in memory. The object has the type, not the name.
@@ -125,6 +177,75 @@ x = [1]; y = x; y.append(2). What is x? :: [1, 2] :: [1] :: [2] :: An error :: x
 Which type is immutable? :: tuple :: list :: dict :: set :: You cannot change a tuple after creating it.
 What does type(input()) give? :: str :: int :: float :: It depends on what you type :: input() always returns a string.
 What is True + True? :: 2 :: True :: 1 :: TypeError :: bool is a subclass of int.
+~fact
+In Python a name is only a **sticker** on a value. Two stickers can be on the same box.
+Whole numbers in Python have no size limit. `2 ** 1000` works and has 302 digits.
+~ex python|Four kinds of values
+Ask Python with `type()`.
+---
+age = 21              ## A whole number: int.
+height = 5.4          ## A number with a point: float.
+name = "Asha"         ## Text: str.
+ready = True          ## Yes or no: bool.
+for v in (age, height, name, ready):
+    print(v, type(v).__name__)
+---
+21 int
+5.4 float
+Asha str
+True bool
+~ex python|Change one kind into another
+Input from a user is always text. To calculate, change it with `int()`.
+---
+text = "25"
+print(text * 2)          ## Text times 2 repeats the text.
+print(int(text) * 2)     ## A number times 2 calculates.
+print(str(7) + "up")     ## A number becomes text, so we can join it.
+print(int(9.99))         ## int cuts the decimals. It doesn't round.
+---
+2525
+50
+7up
+9
+~ex python|Swap two values
+A classic question. Other languages need a third box. Python does it in one line.
+---
+a, b = 10, 20
+a, b = b, a        ## The right side is read first, then both names get new values.
+print(a, b)
+---
+20 10
+~ex python|Two names, one list
+Changing the list with one name changes it for both, because there is only one list.
+---
+x = [1, 2]
+y = x              ## No copy! y is a second sticker on the same list.
+y.append(3)
+print(x)
+z = x.copy()       ## Now a real copy.
+z.append(4)
+print(x, z)
+---
+[1, 2, 3]
+[1, 2, 3] [1, 2, 3, 4]
+~guess What is bool("False")?
+print(bool("False"), bool(""), bool(0), bool([]))
+---
+True False False False
+---
+Every text that isn't empty is True, even the word "False". Empty things and 0 are False.
+~prob Swap without a third variable, using maths
+Swap a = 5 and b = 9 using only + and −.
+---
+Put the sum into a first.
+---
+a, b = 5, 9
+a = a + b
+b = a - b
+a = a - b
+print(a, b)
+---
+9 5
 
 === Operators | B | 12
 ~def Operators are symbols that do something with values: calculate, compare, or combine conditions.
@@ -185,6 +306,79 @@ and, or return a value and stop early
 What is -7 // 2? :: -4 :: -3 :: -3.5 :: 3 :: Floor always goes down.
 What does 0 or "hi" return? :: "hi" :: True :: 0 :: False :: or returns the first truthy value.
 Which is always true for any x? :: x == 1 or 2 :: x == 1 or x == 2 :: x in (1, 2) :: x is 1 :: The bare 2 is truthy, so the whole condition is always true.
+~fact
+`0.1 + 0.2` isn't exactly 0.3 in almost every language, because computers store decimals in base 2.
+`and` and `or` are lazy: if the first part already decides, Python doesn't look at the second.
+~ex python|The two divisions and the remainder
+17 sweets for 5 children: each gets 3, and 2 are left.
+---
+print(17 / 5)     ## Normal division: always a float.
+print(17 // 5)    ## Whole parts only: how many each child gets.
+print(17 % 5)     ## The remainder: what is left.
+print(2 ** 5)     ## Power: 2 multiplied 5 times.
+---
+3.4
+3
+2
+32
+~ex python|What % is really used for
+Even or odd, last digit, every third item, a clock.
+---
+n = 347
+print(n % 2)          ## 1 means odd, 0 means even.
+print(n % 10)         ## The last digit.
+print(n // 10)        ## The number without its last digit.
+print((22 + 5) % 24)  ## 22:00 plus 5 hours on a 24-hour clock.
+---
+1
+7
+34
+3
+~ex python|== or is?
+`==` asks: same value? `is` asks: same object?
+---
+a = [1, 2]
+b = [1, 2]
+c = a
+print(a == b, a is b)   ## Same content, but two different lists.
+print(a is c)           ## c is another name for the same list.
+print(None is None)     ## For None, always use "is".
+---
+True False
+True
+True
+~ex python|Lazy and / or
+Python stops as soon as it knows the answer. This protects you from errors.
+---
+items = []
+if items and items[0] == 5:    ## items is empty, so items[0] is never tried.
+    print("found")
+else:
+    print("nothing to check")
+print("" or "Guest")           ## The first value that counts as true.
+---
+nothing to check
+Guest
+~guess Minus and //
+print(-7 // 2, -7 % 2)
+---
+-4 1
+---
+// always goes down to the smaller number, so −3.5 becomes −4. Then −4 × 2 + 1 = −7, so the remainder is 1.
+~prob Sum of the digits
+Example: 1234 → 10
+---
+Take the last digit with % 10, then remove it with // 10.
+---
+def digit_sum(n):
+    total = 0
+    while n > 0:
+        total += n % 10
+        n //= 10
+    return total
+print(digit_sum(1234))
+---
+10
 
 === Conditional Statements | B | 10
 ~def Conditions let your program **choose** which block to run, using `if`, `elif` and `else`.
@@ -250,6 +444,80 @@ Put the strictest condition first
 How many branches of an if-elif-else chain run? :: Exactly one :: All the true ones :: None, ever :: Two at most :: With an else present, exactly one block runs.
 What does `if []:` do? :: Skips the block :: Runs the block :: Raises an error :: Loops forever :: An empty list is falsy.
 Which year is a leap year? :: 2000 :: 1900 :: 2100 :: 2023 :: 2000 is divisible by 400. 1900 and 2100 are not.
+~fact
+Python doesn't use brackets `{ }` for blocks. The **spaces** decide what belongs together.
+~ex python|One question, two ways
+`if` is a guard at a door. True → you go in. False → you go to `else`.
+---
+marks = 42
+if marks >= 40:            ## Is it 40 or more?
+    print("Pass")          ## This runs only if the answer is yes.
+else:
+    print("Try again")
+---
+Pass
+~ex python|Many ways: elif
+Python checks from the top and stops at the **first** yes. So the order is important.
+---
+def grade(m):
+    if m >= 75:            ## Checked first.
+        return "Distinction"
+    elif m >= 60:          ## Only checked if m is below 75.
+        return "First class"
+    elif m >= 40:
+        return "Pass"
+    return "Fail"
+for m in (81, 60, 39):
+    print(m, grade(m))
+---
+81 Distinction
+60 First class
+39 Fail
+~ex python|Two conditions together
+`and` needs both. `or` needs one. `not` turns it around.
+---
+age, ticket = 16, True
+if age >= 18 and ticket:       ## 16 isn't 18 or more, so the whole thing is False.
+    print("Enter")
+elif ticket:
+    print("Ticket okay, but too young")
+print(18 <= 25 < 30)           ## Python can chain comparisons like in maths.
+---
+Ticket okay, but too young
+True
+~ex python|Short if in one line
+Good for small choices.
+---
+n = 7
+word = "even" if n % 2 == 0 else "odd"   ## Value if yes, else value if no.
+print(word)
+---
+odd
+~prob Leap year
+Divisible by 4, but not by 100, unless also by 400. Test 2024, 1900, 2000.
+---
+(4 and not 100) or 400
+---
+def leap(y):
+    return (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
+print(leap(2024), leap(1900), leap(2000))
+---
+True False True
+~prob Largest of three without max()
+Example: 4, 9, 2 → 9
+---
+Assume the first is the largest. Then let the others try to beat it.
+---
+def largest(a, b, c):
+    big = a
+    if b > big:
+        big = b
+    if c > big:
+        big = c
+    return big
+print(largest(4, 9, 2))
+---
+9
 
 === Loops | B | 15
 ~def A loop repeats a block of code. `for` goes through items one by one, and `while` repeats as long as a condition stays true.
@@ -323,6 +591,116 @@ Digit loop: % 10 then // 10
 What is list(range(2, 8, 2))? :: [2, 4, 6] :: [2, 4, 6, 8] :: [2, 3, 4, 5, 6, 7] :: [4, 6, 8] :: The stop value 8 is not included.
 A for loop hits break. Does its else run? :: No :: Yes :: Only in Python 2 :: Only with while :: else needs a loop that finished without break.
 Which gives index and value together? :: enumerate :: zip :: range :: map :: enumerate(items) yields (index, value) pairs.
+~fact
+`range(1, 1000000)` needs almost no memory, because it makes each number only when you ask for it.
+A loop can have an `else` in Python. It runs only if the loop ended **without** `break`.
+~ex python|for: do something for each item
+“For each child in the line, give one sweet.”
+---
+for fruit in ["apple", "mango", "kiwi"]:   ## fruit becomes each item, one after the other.
+    print(fruit, len(fruit))               ## This block runs three times.
+print("finished")                          ## Not indented, so it runs once at the end.
+---
+apple 5
+mango 5
+kiwi 4
+finished
+~ex python|range: count without a list
+`range(start, stop, step)`. The stop number is **not** included.
+---
+print(list(range(5)))          ## 0 to 4.
+print(list(range(2, 6)))       ## 2 to 5.
+print(list(range(10, 0, -3)))  ## Backwards in steps of 3.
+---
+[0, 1, 2, 3, 4]
+[2, 3, 4, 5]
+[10, 7, 4, 1]
+~ex python|while: repeat until something changes
+Use it if you don't know how many times.
+---
+money, days = 100, 0
+while money >= 30:      ## Keep going as long as this is true.
+    money -= 30         ## Without this line it would never stop.
+    days += 1
+print(days, "days,", money, "left")
+---
+3 days, 10 left
+~ex python|break and continue
+`continue` = skip this one. `break` = stop the whole loop.
+---
+for n in range(1, 10):
+    if n % 2 == 0:
+        continue        ## Even: go directly to the next number.
+    if n > 7:
+        break           ## Stop everything.
+    print(n, end=" ")
+print()
+---
+1 3 5 7
+~ex python|A loop inside a loop
+The inner loop runs completely for **each** step of the outer loop. Think of hours and minutes.
+---
+for row in range(1, 4):            ## Three rows.
+    for col in range(row):         ## In row 1 one star, in row 2 two stars…
+        print("*", end="")
+    print()                        ## New line after each row.
+---
+*
+**
+***
+~ex python|enumerate and zip
+`enumerate` gives position and item. `zip` walks through two lists together.
+---
+names, marks = ["Asha", "Ravi"], [81, 67]
+for i, n in enumerate(names, 1):   ## Start counting at 1.
+    print(i, n)
+for n, m in zip(names, marks):     ## First with first, second with second.
+    print(n, m)
+---
+1 Asha
+2 Ravi
+Asha 81
+Ravi 67
+~guess How many times?
+count = 0
+for i in range(3):
+    for j in range(i, 3):
+        count += 1
+print(count)
+---
+6
+---
+The inner loop runs 3, then 2, then 1 times. 3 + 2 + 1 = 6.
+~prob Multiplication table
+Print the table of 7 from 1 to 5.
+---
+for i in range(1, 6)
+---
+for i in range(1, 6):
+    print(f"7 x {i} = {7 * i}")
+---
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35
+~prob Is it a prime number?
+Example: 29 → True, 15 → False
+---
+Try to divide by 2, 3, 4… only up to the square root.
+---
+def prime(n):
+    if n < 2:
+        return False
+    i = 2
+    while i * i <= n:
+        if n % i == 0:
+            return False
+        i += 1
+    return True
+print(prime(29), prime(15), prime(1))
+---
+True False False
 
 === Functions | B | 15
 ~def A function is a named block of code that takes inputs, does one job and returns an output.
@@ -387,7 +765,87 @@ LEGB for name lookup
 What does a function return when it has no return statement? :: None :: 0 :: False :: An error :: Python returns None by default.
 Inside a function, args (from *args) is a :: tuple :: list :: dict :: string :: Extra positional arguments are packed into a tuple.
 def f(x=[]): x.append(1); return x. What does the second call f() return? :: [1, 1] :: [1] :: [] :: An error :: The same default list is reused.
-
+~fact
+In Python a function is an object, like a number or a list. You can put it in a variable or in a list.
+A function without `return` gives back `None`.
+~ex python|A machine with a name
+A function is a juice machine. Fruit goes in (parameters), juice comes out (return).
+---
+def juice(fruit, glasses=1):              ## glasses has a default value.
+    return f"{glasses} glass of {fruit}"  ## Hand the result back.
+print(juice("mango"))                     ## Uses the default 1.
+print(juice("orange", 3))
+print(juice(glasses=2, fruit="lemon"))    ## With names, the order doesn't matter.
+---
+1 glass of mango
+3 glass of orange
+2 glass of lemon
+~ex python|return is not print
+`print` only shows. `return` gives you something to work with.
+---
+def add_show(a, b):
+    print(a + b)            ## Shown, but not given back.
+def add(a, b):
+    return a + b
+x = add_show(2, 3)
+y = add(2, 3)
+print(x, y, y * 10)         ## x is None, y can be used.
+---
+5
+None 5 50
+~ex python|Any number of arguments
+`*args` collects extra values into a tuple. `**kwargs` collects named ones into a dictionary.
+---
+def bill(*prices, **extra):
+    total = sum(prices)                  ## prices is a tuple: (100, 50)
+    return total + extra.get("tip", 0)   ## extra is a dict: {"tip": 20}
+print(bill(100, 50))
+print(bill(100, 50, tip=20))
+---
+150
+170
+~ex python|Inside and outside: scope
+A name made inside a function lives only there.
+---
+total = 10
+def f():
+    total = 99          ## A new local name. The outer total isn't touched.
+    return total
+print(f(), total)
+---
+99 10
+~ex python|The famous default list trap
+The default list is made **once**, when Python reads the function. Everybody shares it.
+---
+def bad(x, box=[]):         ## One list for all calls.
+    box.append(x)
+    return box
+def good(x, box=None):
+    box = [] if box is None else box   ## A new list for each call.
+    box.append(x)
+    return box
+print(bad(1), bad(2))
+print(good(1), good(2))
+---
+[1, 2] [1, 2]
+[1] [2]
+~prob Simple calculator
+calc(8, 2, "/") → 4.0. For division by zero return "Not possible".
+---
+One if for each sign.
+---
+def calc(a, b, op):
+    if op == "+":
+        return a + b
+    if op == "-":
+        return a - b
+    if op == "*":
+        return a * b
+    if op == "/":
+        return a / b if b else "Not possible"
+print(calc(8, 2, "/"), calc(5, 0, "/"), calc(3, 4, "*"))
+---
+4.0 Not possible 12
 === Strings | B | 15
 ~def A string is an **immutable** sequence of characters. You can read any character, but you cannot change it in place.
 ~why Palindrome, anagram, vowel count, first non-repeating character: string questions are among the most common in campus coding rounds.
@@ -452,7 +910,95 @@ split breaks, join connects
 What is "python"[1:4]? :: "yth" :: "pyth" :: "ytho" :: "pyt" :: Positions 1, 2 and 3. Position 4 is not included.
 s = "hi"; s.upper(); print(s) prints? :: hi :: HI :: None :: An error :: upper() returns a new string that was not saved.
 What does "abc".find("z") return? :: -1 :: 0 :: None :: ValueError :: find returns −1 when nothing matches.
-
+~fact
+A string can't be changed. Every “change” makes a **new** string.
+In Python, "🙂" has length 1, because Python counts Unicode characters, not bytes.
+~ex python|Cut out a part: slicing
+`s[start:stop:step]`. Stop isn't included. Negative numbers count from the end.
+---
+s = "PYTHON"
+print(s[0], s[-1])     ## First and last letter.
+print(s[0:3], s[3:])   ## First three, and the rest.
+print(s[::-1])         ## Step -1: backwards.
+print(s[::2])          ## Every second letter.
+---
+P N
+PYT HON
+NOHTYP
+PTO
+~ex python|Useful tools
+All of them give you a new string.
+---
+s = "  Learn Python Daily "
+t = s.strip()                    ## Remove spaces at both ends.
+print(t.lower(), t.upper())
+print(t.replace("Daily", "now"))
+print(t.split())                 ## Text → list of words.
+print("-".join(["a", "b", "c"])) ## List → text.
+print(t.count("a"), t.find("Python"))
+---
+learn python daily LEARN PYTHON DAILY
+Learn Python now
+['Learn', 'Python', 'Daily']
+a-b-c
+2 6
+~ex python|f-strings: values inside text
+Put `f` before the quotes and the value inside `{ }`.
+---
+name, price = "Heel", 2999.5
+print(f"{name} costs {price:.2f}")   ## Two decimals.
+print(f"{price:,.0f}")               ## Comma for thousands.
+print(f"|{name:<8}|{name:>8}|")      ## Left and right in a field of 8.
+print(f"{7:03}", f"{0.256:.1%}")     ## Zeros in front, and percent.
+---
+Heel costs 2999.50
+3,000
+|Heel    |    Heel|
+007 25.6%
+~ex python|Letters are numbers inside
+`ord` gives the number of a letter, `chr` the way back. Many puzzles need this.
+---
+print(ord("a"), chr(98))
+word = "abc"
+print("".join(chr(ord(c) + 1) for c in word))   ## Move each letter one step.
+print("7".isdigit(), "a7".isalnum(), "A".isupper())
+---
+97 b
+bcd
+True True True
+~guess Can you change a letter?
+s = "cat"
+try:
+    s[0] = "b"
+except TypeError:
+    print("not allowed")
+print("b" + s[1:])
+---
+not allowed
+bat
+---
+Strings are immutable. You must build a new one.
+~prob Palindrome that ignores spaces and capitals
+"Never odd or even" → True
+---
+Keep only letters, make them small, compare with the reverse.
+---
+def pal(s):
+    s = [c.lower() for c in s if c.isalnum()]
+    return s == s[::-1]
+print(pal("Never odd or even"), pal("Hello"))
+---
+True False
+~prob Count vowels
+"Education" → 5
+---
+Check if each small letter is in "aeiou".
+---
+def vowels(s):
+    return sum(c in "aeiou" for c in s.lower())
+print(vowels("Education"))
+---
+5
 === Lists | B | 15
 ~def A list is an **ordered**, **changeable** collection. It can hold any types and allows duplicates.
 ~why It is the default container for results, records and rows. Two-pointer, sliding window and sorting problems all use lists.
@@ -518,6 +1064,98 @@ Use a set when you only need membership checks
 What does print([3, 1].sort()) show? :: None :: [1, 3] :: [3, 1] :: An error :: sort() works in place and returns None.
 What is [1, 2] + [3]? :: [1, 2, 3] :: [1, 2, [3]] :: [4, 2] :: An error :: + joins two lists into a new one.
 Which operation is slowest on a long list? :: insert(0, x) :: append(x) :: a[5] :: pop() :: Every item has to shift.
+~fact
+Python's sorting is called **Timsort**, made by Tim Peters in 2002 for Python. Java uses it too, for objects.
+`append` is fast because Python keeps spare seats at the end of a list.
+~ex python|Build, look, change
+A list is a train. Each wagon has a number, starting at 0.
+---
+bag = ["pen", "book"]
+bag.append("phone")       ## New wagon at the end.
+bag.insert(0, "keys")     ## New wagon at the front. All others move.
+bag[1] = "pencil"         ## Change one wagon.
+print(bag, len(bag))
+last = bag.pop()          ## Take the last one out.
+bag.remove("book")        ## Remove by value.
+print(last, bag, "keys" in bag)
+---
+['keys', 'pencil', 'book', 'phone'] 4
+phone ['keys', 'pencil'] True
+~ex python|Slices of a list
+The same rule as for strings.
+---
+a = [10, 20, 30, 40, 50]
+print(a[1:4])       ## Position 1, 2, 3.
+print(a[-2:])       ## The last two.
+print(a[::-1])      ## Reversed copy.
+a[1:3] = [99]       ## Replace two items with one.
+print(a)
+---
+[20, 30, 40]
+[40, 50]
+[50, 40, 30, 20, 10]
+[10, 99, 40, 50]
+~ex python|Sort with your own rule
+`key` says what to look at.
+---
+shoes = [("heel", 3000), ("flat", 1200), ("boot", 1200)]
+print(sorted(shoes, key=lambda s: s[1]))              ## By price.
+print(sorted(shoes, key=lambda s: (s[1], s[0])))      ## By price, then by name.
+print(sorted([3, 1, 2], reverse=True))
+---
+[('flat', 1200), ('boot', 1200), ('heel', 3000)]
+[('boot', 1200), ('flat', 1200), ('heel', 3000)]
+[3, 2, 1]
+~ex python|A table is a list of lists
+First the row, then the column.
+---
+grid = [[1, 2, 3], [4, 5, 6]]
+print(grid[1][2])                          ## Row 1, column 2.
+for row in grid:
+    print(sum(row))                        ## Sum of each row.
+print([row[0] for row in grid])            ## First column.
+print([list(c) for c in zip(*grid)])       ## Rows become columns.
+---
+6
+6
+15
+[1, 4]
+[[1, 4], [2, 5], [3, 6]]
+~guess The copied row
+g = [[0] * 2] * 2
+g[0][0] = 7
+print(g)
+---
+[[7, 0], [7, 0]]
+---
+* 2 copies the sticker, not the row. Both rows are the same list. Write `[[0] * 2 for _ in range(2)]`.
+~prob Second largest number
+[10, 40, 40, 25] → 25
+---
+Remember the best and the second best in one pass.
+---
+def second(a):
+    best = nxt = float("-inf")
+    for x in a:
+        if x > best:
+            best, nxt = x, best
+        elif best > x > nxt:
+            nxt = x
+    return nxt
+print(second([10, 40, 40, 25]))
+---
+25
+~prob Turn a list to the right by k
+[1, 2, 3, 4, 5], 2 → [4, 5, 1, 2, 3]
+---
+The last k items go to the front.
+---
+def rotate(a, k):
+    k %= len(a)
+    return a[-k:] + a[:-k] if k else a[:]
+print(rotate([1, 2, 3, 4, 5], 2), rotate([1, 2], 4))
+---
+[4, 5, 1, 2, 3] [1, 2]
 
 === Tuples | B | 8
 ~def A tuple is an **ordered** collection that **cannot be changed** after it is created.
@@ -578,6 +1216,56 @@ Hashable if every item is hashable
 What is type((5))? :: int :: tuple :: list :: str :: Without a comma, the brackets only group the value.
 Which can be a dictionary key? :: (1, 2) :: [1, 2] :: {1, 2} :: {"a": 1} :: Only the tuple is hashable.
 t = (1, 2); t[0] = 9 gives? :: TypeError :: (9, 2) :: (1, 2) :: IndexError :: Tuples don't support item assignment.
+~fact
+A tuple with one item needs a comma: `(5,)`. Without the comma, `(5)` is just the number 5.
+~ex python|A box that is closed
+Use it for things that belong together and shouldn't change, such as a point or a date.
+---
+point = (3, 4)
+x, y = point               ## Unpacking: each name gets one value.
+print(x, y, len(point))
+try:
+    point[0] = 9           ## Not allowed.
+except TypeError as e:
+    print("Error:", e)
+---
+3 4 2
+Error: 'tuple' object does not support item assignment
+~ex python|Return two things from a function
+It is really one tuple.
+---
+def min_max(a):
+    return min(a), max(a)      ## The comma makes a tuple.
+lo, hi = min_max([4, 9, 1])
+print(lo, hi)
+first, *rest = (1, 2, 3, 4)    ## The star collects everything that is left.
+print(first, rest)
+---
+1 9
+1 [2, 3, 4]
+~ex python|A tuple can be a key
+A list can't, because it could change.
+---
+seats = {("A", 1): "Asha", ("A", 2): "Ravi"}   ## Row and number together are the key.
+print(seats[("A", 2)])
+---
+Ravi
+~guess Tuple with a list inside
+t = (1, [2, 3])
+t[1].append(4)
+print(t)
+---
+(1, [2, 3, 4])
+---
+The tuple still holds the same list. The list itself may change.
+~prob Sort points by distance from zero
+[(3, 4), (1, 1), (0, 2)] → nearest first
+---
+Compare x² + y².
+---
+print(sorted([(3, 4), (1, 1), (0, 2)], key=lambda p: p[0] ** 2 + p[1] ** 2))
+---
+[(1, 1), (0, 2), (3, 4)]
 
 === Sets | B | 10
 ~def A set is an **unordered** collection of **unique** items, built for fast “is it there?” checks.
@@ -640,7 +1328,68 @@ Empty set is set()
 What does {} create? :: An empty dict :: An empty set :: An empty tuple :: An error :: Use set() for an empty set.
 What is len({1, 1, 2, 3, 3})? :: 3 :: 5 :: 2 :: 4 :: Duplicates are dropped.
 Which item cannot go in a set? :: [1, 2] :: (1, 2) :: "abc" :: 3.5 :: Lists are not hashable.
-
+~fact
+`x in my_set` is about equally fast for 10 items and for 10 million items.
+`{}` is an empty **dictionary**. For an empty set, write `set()`.
+~ex python|No doubles
+A set is a guest list. Each name is written only once.
+---
+visits = ["Asha", "Ravi", "Asha", "Meena"]
+people = set(visits)            ## Doubles disappear.
+print(len(visits), len(people))
+people.add("Ravi")              ## Already there, so nothing happens.
+people.discard("Meena")         ## Remove. No error if missing.
+print(sorted(people))
+---
+4 3
+['Asha', 'Ravi']
+~ex python|Compare two groups
+Who plays both? Who plays only cricket?
+---
+cricket, chess = {"Asha", "Ravi", "Tara"}, {"Ravi", "Om"}
+print(sorted(cricket & chess))    ## In both.
+print(sorted(cricket | chess))    ## In at least one.
+print(sorted(cricket - chess))    ## Only cricket.
+print(sorted(cricket ^ chess))    ## In exactly one.
+---
+['Ravi']
+['Asha', 'Om', 'Ravi', 'Tara']
+['Asha', 'Tara']
+['Asha', 'Om', 'Tara']
+~ex python|Remember what you have seen
+This pattern solves many coding questions in one pass.
+---
+def first_repeat(a):
+    seen = set()
+    for x in a:
+        if x in seen:        ## Seen before? Then this is the answer.
+            return x
+        seen.add(x)          ## Otherwise remember it.
+    return None
+print(first_repeat([5, 3, 8, 3, 5]))
+---
+3
+~prob Do two words use the same letters?
+"listen", "silent" → True. Count the letters too.
+---
+A set isn't enough for "aab" and "abb". Compare sorted letters.
+---
+def anagram(a, b):
+    return sorted(a) == sorted(b)
+print(anagram("listen", "silent"), anagram("aab", "abb"))
+---
+True False
+~prob Missing number
+A list has 1 to n, but one is missing. [1, 2, 4, 5] → 3
+---
+Compare the expected sum with the real sum.
+---
+def missing(a):
+    n = len(a) + 1
+    return n * (n + 1) // 2 - sum(a)
+print(missing([1, 2, 4, 5]))
+---
+3
 === Dictionaries | B | 15
 ~def A dictionary stores **key → value** pairs. You look things up by key, not by position.
 ~why It is the most useful structure in coding rounds: counting, grouping, caching. JSON from your APIs also becomes a dictionary.
@@ -710,7 +1459,92 @@ Counting pattern: d[x] = d.get(x, 0) + 1
 d = {"a": 1}; what does d.get("b", 0) return? :: 0 :: None :: KeyError :: 1 :: The second argument is the default.
 Average time to look up a key? :: O(1) :: O(n) :: O(log n) :: O(n²) :: Hashing jumps straight to the slot.
 for x in {"a": 1, "b": 2}: x is? :: Each key :: Each value :: Each pair :: Each index :: Use .items() for pairs.
+~fact
+Since Python 3.7 a dictionary remembers the order in which you added the keys.
+Python itself uses dictionaries inside: an object usually keeps its attributes in one.
+~ex python|Name → value
+A phone book. You search by name, not by page number.
+---
+phone = {"Asha": 111, "Ravi": 222}
+phone["Meena"] = 333             ## New entry.
+phone["Asha"] = 999              ## Same key: the old value is replaced.
+print(phone["Asha"], phone.get("Om"), phone.get("Om", "unknown"))
+del phone["Ravi"]
+print(phone, "Meena" in phone)
+---
+999 None unknown
+{'Asha': 999, 'Meena': 333} True
+~ex python|Count things
+The most useful pattern in coding rounds.
+---
+count = {}
+for letter in "banana":
+    count[letter] = count.get(letter, 0) + 1   ## Old number (or 0) plus 1.
+print(count)
+print(max(count, key=count.get))               ## The key with the biggest value.
+---
+{'b': 1, 'a': 3, 'n': 2}
+a
+~ex python|Walk through keys and values
 
+---
+price = {"heel": 3000, "flat": 1200, "boot": 4500}
+for item, p in price.items():
+    print(item, p)
+print(sorted(price, key=price.get))                    ## Names, cheapest first.
+print({k: v for k, v in price.items() if v < 4000})    ## A new smaller dictionary.
+---
+heel 3000
+flat 1200
+boot 4500
+['flat', 'heel', 'boot']
+{'heel': 3000, 'flat': 1200}
+~ex python|Group things
+Key = group name, value = list of members.
+---
+people = [("Asha", "Pune"), ("Ravi", "Goa"), ("Tara", "Pune")]
+by_city = {}
+for name, city in people:
+    by_city.setdefault(city, []).append(name)   ## Make an empty list if the city is new.
+print(by_city)
+---
+{'Pune': ['Asha', 'Tara'], 'Goa': ['Ravi']}
+~guess Same key twice
+d = {1: "a", 1.0: "b", True: "c"}
+print(d)
+---
+{1: 'c'}
+---
+1, 1.0 and True are equal and have the same hash, so there is only one key. The first key stays, the last value wins.
+~prob Two Sum
+Find two positions whose numbers add up to the target. [2, 7, 11, 15], 9 → [0, 1]
+---
+For each number ask: have I already seen (target − number)?
+---
+def two_sum(a, target):
+    seen = {}
+    for i, x in enumerate(a):
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i
+print(two_sum([2, 7, 11, 15], 9))
+---
+[0, 1]
+~prob First letter that appears once
+"swiss" → w
+---
+Count first, then walk through the word again.
+---
+def first_unique(s):
+    count = {}
+    for c in s:
+        count[c] = count.get(c, 0) + 1
+    for c in s:
+        if count[c] == 1:
+            return c
+print(first_unique("swiss"))
+---
+w
 === List Comprehension | I | 10
 ~def A list comprehension builds a new list in **one line**: `[expression for item in items if condition]`.
 ~why It is clean, common in real code, and usually a bit faster than a loop with append.
@@ -767,7 +1601,56 @@ Round brackets make a generator
 ~quiz
 What is [x for x in range(5) if x > 2]? :: [3, 4] :: [2, 3, 4] :: [3, 4, 5] :: [0, 1, 2] :: range(5) ends at 4 and 2 is not greater than 2.
 What does (x for x in a) create? :: A generator :: A tuple :: A list :: A set :: Round brackets make a generator expression.
+~fact
+The idea comes from maths: { x² | x in N }. Python took it from the language Haskell.
+~ex python|From a loop to one line
+Read it like a sentence: “n × n for each n in the list”.
+---
+nums = [1, 2, 3, 4]
+squares = []
+for n in nums:                 ## The long way.
+    squares.append(n * n)
+print(squares)
+print([n * n for n in nums])   ## The short way. Same result.
+---
+[1, 4, 9, 16]
+[1, 4, 9, 16]
+~ex python|With a filter, and with a choice
+`if` at the **end** filters. `if … else` at the **front** chooses a value.
+---
+nums = [1, 2, 3, 4, 5]
+print([n for n in nums if n % 2 == 0])                    ## Only even numbers.
+print(["even" if n % 2 == 0 else "odd" for n in nums])    ## Every number gets a word.
+---
+[2, 4]
+['odd', 'even', 'odd', 'even', 'odd']
+~ex python|Flatten a list of lists
+Read the loops from left to right: first each row, then each item.
+---
+grid = [[1, 2], [3], [4, 5]]
+print([x for row in grid for x in row])
+print({w: len(w) for w in ["hi", "tree"]})   ## The same idea makes a dictionary.
+print({n % 3 for n in range(10)})            ## …and a set.
+---
+[1, 2, 3, 4, 5]
+{'hi': 2, 'tree': 4}
+{0, 1, 2}
+~prob All pairs with a sum of 5
+From 1 to 4: [(1, 4), (2, 3)]
+---
+Two for parts, and the second starts after the first.
+---
+print([(a, b) for a in range(1, 5) for b in range(a + 1, 5) if a + b == 5])
+---
+[(1, 4), (2, 3)]
+~prob Prime numbers up to 30 in one line
 
+---
+A number is prime if no smaller number from 2 on divides it.
+---
+print([n for n in range(2, 31) if all(n % d for d in range(2, int(n ** 0.5) + 1))])
+---
+[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
 === Exception Handling | I | 14
 ~def An exception is an error that happens **while the program runs**. Handling it means catching it so the program can respond instead of crashing.
 ~why In an API, a missing record should become a clean 404, not a crash. That is exception handling.
@@ -843,6 +1726,173 @@ finally always runs
 Which block runs only if there was no error? :: else :: finally :: except :: raise :: else runs after a clean try.
 int("ten") raises? :: ValueError :: TypeError :: NameError :: KeyError :: The type is fine, but the value can't be converted.
 A try block returns 1 and finally prints "bye". Does "bye" print? :: Yes :: No :: Only on error :: It is a syntax error :: finally runs even when try returns.
+~fact
+In Python, trying first and catching the error is normal style. It has a name: **EAFP**, “easier to ask forgiveness than permission”.
+~ex python|A seat belt for your code
+Without `try`, one error stops the whole program.
+---
+def safe_div(a, b):
+    try:
+        return a / b                  ## May fail.
+    except ZeroDivisionError:         ## Only this kind of error.
+        return "can't divide by 0"
+print(safe_div(8, 2), "|", safe_div(8, 0))
+---
+4.0 | can't divide by 0
+~ex python|The full form
+`else` runs if nothing failed. `finally` always runs, for example to close a file.
+---
+def read(text):
+    try:
+        n = int(text)
+    except ValueError:
+        print("not a number:", text)
+    else:
+        print("okay:", n)
+    finally:
+        print("checked")
+read("12")
+read("abc")
+---
+okay: 12
+checked
+not a number: abc
+checked
+~ex python|Your own error
+Use `raise` to stop wrong data early.
+---
+class NoMoney(Exception):               ## Our own kind of error.
+    pass
+def withdraw(balance, amount):
+    if amount > balance:
+        raise NoMoney(f"You need {amount - balance} more")
+    return balance - amount
+try:
+    withdraw(100, 150)
+except NoMoney as e:
+    print("Stopped:", e)
+---
+Stopped: You need 50 more
+~guess Which print comes last?
+def f():
+    try:
+        return "from try"
+    finally:
+        print("finally runs")
+print(f())
+---
+finally runs
+from try
+---
+finally runs even when return is already there. Then the value is handed back.
+~prob Add only the good values
+["10", "x", "5", ""] → 15
+---
+Put try inside the loop.
+---
+def total(a):
+    s = 0
+    for x in a:
+        try:
+            s += int(x)
+        except ValueError:
+            pass
+    return s
+print(total(["10", "x", "5", ""]))
+---
+15
+=== Reading Errors and Debugging | B | 10
+~def An error message isn't your enemy. It tells you **what** went wrong, **where**, and often **how** to repair it.
+~detail
+Read the **last line first**: it has the kind of error and the reason. Then look at the line number above it.
+**SyntaxError:** a bracket, quote or colon is missing. **IndentationError:** wrong spaces. **NameError:** the name doesn't exist. **TypeError:** wrong kind of value. **ValueError:** right kind, wrong content. **IndexError:** place not there. **KeyError:** key not there. **AttributeError:** that object has no such method.
+**Debug in three steps:** repeat the error with the smallest input, print the values before that line, check what you *thought* against what *is*.
+~how
+Read the last line :: TypeError: can only concatenate str…
+Find the line number :: line 3
+Print the values and types :: "5" is text!
+Repair :: int("5")
+Test again :: Also with a strange input.
+~dia chain The debugging circle
+See it :: Read the last line.
+Repeat it :: Smallest input.
+Look inside :: print or debugger.
+Repair one thing :: Only one!
+Test :: Old cases too.
+~world A doctor doesn't shout at the fever. The fever shows where to look.
+~code python
+tests = {
+    "NameError": "print(age)",
+    "TypeError": "'5' + 5",
+    "ValueError": "int('abc')",
+    "IndexError": "[1, 2][5]",
+    "KeyError": "{'a': 1}['b']",
+    "AttributeError": "'hi'.push(1)",
+}
+for name, code in tests.items():
+    try:
+        exec(code)
+    except Exception as e:
+        print(f"{type(e).__name__}: {e}")
+~out
+NameError: name 'age' is not defined
+TypeError: can only concatenate str (not "int") to str
+ValueError: invalid literal for int() with base 10: 'abc'
+IndexError: list index out of range
+KeyError: 'b'
+AttributeError: 'str' object has no attribute 'push'
+~ex python|Find the bug: the average
+It gives a wrong result. Why?
+---
+def average_bad(a):
+    total = 0
+    for x in a:
+        total += x
+        return total / len(a)      ## Bug: return is inside the loop, so it stops after one item.
+def average(a):
+    total = 0
+    for x in a:
+        total += x
+    return total / len(a)          ## Repaired: one step to the left.
+print(average_bad([10, 20, 30]), average([10, 20, 30]))
+---
+3.3333333333333335 20.0
+~ex python|Find the bug: changing a list while walking
+
+---
+a = [2, 4, 6, 7]
+for x in a:
+    if x % 2 == 0:
+        a.remove(x)              ## The list gets shorter, so the loop jumps over items.
+print(a)
+a = [2, 4, 6, 7]
+print([x for x in a if x % 2])   ## Repaired: build a new list.
+---
+[4, 7]
+[7]
+~prob Repair it
+It should print 1 to 5, but it prints 1 to 4. Repair it.
+---
+The stop value isn't included.
+---
+for i in range(1, 6):
+    print(i, end=" ")
+---
+1 2 3 4 5
+~iq
+What is the difference between a syntax error and an exception? :: A syntax error is found before the program runs. An exception happens while it runs and can be caught.
+TypeError or ValueError? :: int([1]) is a TypeError, the kind is wrong. int("abc") is a ValueError, the kind is right but the content is wrong.
+How do you debug? :: I repeat the problem with a small input, read the last line, check the values with print or the debugger, change one thing, and test again.
+~mis
+Changing five things at once
+A bare `except:` that hides every error
+~rev
+Last line first
+Smallest input
+One change at a time
+~quiz
+"5" + 5 raises :: TypeError :: ValueError :: NameError :: SyntaxError :: Text and number don't fit.
+{"a": 1}["b"] raises :: KeyError :: IndexError :: TypeError :: NameError :: The key isn't there.
 
 === File Handling | I | 12
 ~def File handling means reading data from files and writing data to files, so it stays after the program ends.
@@ -907,7 +1957,57 @@ json.load for files, json.loads for strings
 ~quiz
 Which mode erases existing content? :: w :: a :: r :: r+ :: w empties the file as soon as it opens.
 json.loads() takes a :: string :: file object :: folder path :: list :: The s stands for string.
+~fact
+If you forget to close a file, your last words may never reach the disk. `with` closes it for you, even after an error.
+~ex python|Write, then read
+`"w"` writes new, `"a"` adds at the end, `"r"` reads.
+---
+with open("/tmp/diary.txt", "w") as f:     ## Makes the file, or empties an old one!
+    f.write("Monday\n")
+with open("/tmp/diary.txt", "a") as f:     ## Adds at the end.
+    f.write("Tuesday\n")
+with open("/tmp/diary.txt") as f:
+    for line in f:                         ## One line at a time, good for big files.
+        print(line.strip())
+---
+Monday
+Tuesday
+~ex python|JSON: save a dictionary
+JSON is text that looks like a Python dictionary. Most APIs speak it.
+---
+import json
+user = {"name": "Asha", "marks": [80, 91], "ok": True}
+text = json.dumps(user)          ## Python → text.
+print(text)
+back = json.loads(text)          ## Text → Python.
+print(back["marks"][1])
+---
+{"name": "Asha", "marks": [80, 91], "ok": true}
+91
+~ex python|CSV: a table in a text file
 
+---
+import csv, io
+data = io.StringIO("name,price\nheel,3000\nflat,1200\n")   # acts like a file
+total = 0
+for row in csv.DictReader(data):       ## Each row becomes a dictionary.
+    total += int(row["price"])         ## Everything from a file is text.
+print(total)
+---
+4200
+~prob Most common word in a text
+"the cat and the dog and the bird" → the
+---
+split, count, max.
+---
+def top_word(text):
+    count = {}
+    for w in text.lower().split():
+        count[w] = count.get(w, 0) + 1
+    return max(count, key=count.get)
+print(top_word("the cat and the dog and the bird"))
+---
+the
 === Modules and Packages | I | 10
 ~def A **module** is one `.py` file. A **package** is a folder of modules. Importing lets one file use code from another.
 ~why Real projects are split into files: one for the API, one for the logic, one for settings.
@@ -961,6 +2061,146 @@ venv + requirements.txt for each project
 ~quiz
 When you import a file, its __name__ is :: The module's name :: "__main__" :: None :: "import" :: It is "__main__" only when run directly.
 Which file usually lists a project's packages? :: requirements.txt :: main.py :: README.md :: .gitignore :: pip install -r requirements.txt reads it.
+~fact
+People say Python has “batteries included”, because so many tools come with it: dates, JSON, maths, random and more.
+~ex python|Use ready tools
+
+---
+import math, random
+from datetime import date
+print(math.sqrt(49), math.ceil(4.1), math.gcd(12, 18))
+random.seed(1)                             ## The same “luck” on every run.
+print(random.choice(["a", "b", "c"]))
+print((date(2027, 1, 1) - date(2026, 12, 25)).days)   ## Days between two dates.
+---
+7.0 5 6
+a
+7
+~ex python|What does if __name__ == "__main__" mean?
+A file can be started directly, or be imported by another file. This line asks which one happened.
+---
+def greet():
+    return "hello"
+print(__name__)                  ## Started directly, so the name is __main__.
+if __name__ == "__main__":       ## Runs only if this file is the one you started.
+    print(greet())
+---
+__main__
+hello
+~prob Days until a date
+How many days from 25 Dec 2026 to 1 Mar 2027?
+---
+Subtract two date objects.
+---
+from datetime import date
+print((date(2027, 3, 1) - date(2026, 12, 25)).days)
+---
+66
+
+=== Input in Coding Rounds | B | 12
+~def In a coding test, the website gives your program **text**. You must cut it, change it to numbers, solve, and print **exactly** what is asked.
+~why Many students know the logic but lose marks here: a wrong split, a missing int(), or an extra word in the output.
+~detail
+`input()` reads **one line**, and it is always text.
+Two numbers in one line: `a, b = map(int, input().split())`.
+A list in one line: `nums = list(map(int, input().split()))`.
+Many lines: `sys.stdin.read().split()` reads everything at once. It is fast.
+Print **only** the answer. “The answer is 5” is wrong if they want `5`.
+~how
+"3 4" :: One line of text.
+.split() :: ["3", "4"]
+map(int, …) :: 3 and 4 as numbers
+solve :: 3 + 4
+print(7) :: Only the answer.
+~dia chain From text to answer
+Text :: “5” and “1 2 3 4 5”
+Split :: Pieces of text.
+int :: Numbers.
+Solve :: Your logic.
+Print :: Exactly the asked form.
+~world A parcel arrives (text). You open it (split), take out the parts (int), build the toy (solve), and give back only the toy, not the box.
+~code python
+import io, sys
+sys.stdin = io.StringIO("3 4\n5\n10 20 30 40 50\n")   # the test website types this for you
+a, b = map(int, input().split())            ## Two numbers from line 1.
+n = int(input())                            ## One number from line 2.
+nums = list(map(int, input().split()))      ## A list from line 3.
+print(a + b)
+print(n == len(nums), sum(nums))
+~out
+7
+True 150
+~ex python|Several test cases
+The first line often says how many cases follow.
+---
+import io, sys
+sys.stdin = io.StringIO("3\n4\n7\n10\n")
+t = int(input())                 ## How many cases?
+for _ in range(t):               ## _ means: I don't need the counter.
+    n = int(input())
+    print("even" if n % 2 == 0 else "odd")
+---
+even
+odd
+even
+~ex python|Read a grid
+
+---
+import io, sys
+sys.stdin = io.StringIO("2 3\n1 2 3\n4 5 6\n")
+r, c = map(int, input().split())
+grid = [list(map(int, input().split())) for _ in range(r)]   ## One list for each row.
+print(grid)
+print(*[sum(row) for row in grid])      ## * prints without brackets: 6 15
+---
+[[1, 2, 3], [4, 5, 6]]
+6 15
+~ex python|Print in the asked form
+
+---
+a = [3, 1, 2]
+print(a)                       ## With brackets. Often wrong in tests!
+print(*a)                      ## 3 1 2
+print(",".join(map(str, a)))   ## 3,1,2
+print(f"{10 / 3:.2f}")         ## Exactly two decimals.
+---
+[3, 1, 2]
+3 1 2
+3,1,2
+3.33
+~prob Average of n numbers
+Input: 4 and then "10 20 30 45". Print two decimals.
+---
+Read n, read the list, sum / n, :.2f
+---
+import io, sys
+sys.stdin = io.StringIO("4\n10 20 30 45\n")
+n = int(input())
+a = list(map(int, input().split()))
+print(f"{sum(a) / n:.2f}")
+---
+26.25
+~table What to write
+Input looks like | Write
+5 | n = int(input())
+3 4 | a, b = map(int, input().split())
+1 2 3 | a = list(map(int, input().split()))
+hello | s = input().strip()
+1.5 | x = float(input())
+~iq
+What does input() return? :: Always a string. For numbers I use int() or float().
+What does map(int, input().split()) do? :: split cuts the line at spaces, and map turns each piece into an int.
+Your code works on your laptop, but the test says wrong answer. What do you check? :: Extra text in the output, a missing new line, empty input, very large input, negative numbers, and equal values.
+How do you read very large input quickly? :: sys.stdin.read().split() once, not input() a million times.
+~mis
+Writing text inside input("Enter a number: "). The test sees it as output
+Printing a list with brackets when plain numbers are wanted
+~rev
+input() is text
+split → int → solve → print only the answer
+~quiz
+input() gives you a :: str :: int :: list :: float :: Always text.
+Print [1, 2, 3] as “1 2 3” :: print(*a) :: print(a) :: print(str(a)) :: print(a[]) :: The star hands over the items one by one.
 
 === OOP | I | 15
 ~def Object-Oriented Programming groups **data** and the **functions that use it** into one unit called an object. A **class** is the design, and an **object** is a real thing made from it.
@@ -1028,7 +2268,56 @@ Class attribute is shared
 ~quiz
 What does self refer to? :: The current object :: The class file :: The parent class :: The module :: It is the object the method was called on.
 Which decorator gives a method cls? :: @classmethod :: @staticmethod :: @property :: @init :: Class methods receive the class.
-
+~fact
+In Python everything is an object. Even `5` has methods: `(5).bit_length()` gives 3.
+~ex python|From a dictionary to a class
+A class keeps the data **and** the actions together.
+---
+class Dog:
+    def __init__(self, name):    ## Runs when a new dog is made.
+        self.name = name         ## self = this dog.
+        self.energy = 2
+    def play(self):
+        if self.energy == 0:
+            return f"{self.name} sleeps"
+        self.energy -= 1
+        return f"{self.name} plays"
+d = Dog("Bruno")
+print(d.play(), "|", d.play(), "|", d.play())
+---
+Bruno plays | Bruno plays | Bruno sleeps
+~ex python|Nice printing
+`__str__` decides what `print` shows.
+---
+class Book:
+    def __init__(self, title, pages):
+        self.title, self.pages = title, pages
+    def __str__(self):                       ## For print().
+        return f"{self.title} ({self.pages} pages)"
+    def __len__(self):                       ## For len().
+        return self.pages
+b = Book("Python", 300)
+print(b, len(b))
+---
+Python (300 pages) 300
+~prob Shopping cart class
+add(name, price) and total()
+---
+Keep a list in self.
+---
+class Cart:
+    def __init__(self):
+        self.items = []
+    def add(self, name, price):
+        self.items.append((name, price))
+    def total(self):
+        return sum(p for _, p in self.items)
+c = Cart()
+c.add("heel", 3000)
+c.add("flat", 1200)
+print(c.total(), len(c.items))
+---
+4200 2
 === Inheritance | I | 10
 ~def Inheritance lets a **child class** reuse and extend a **parent class**.
 ~why It avoids repeating code when things have an **is-a** relationship: a Customer is a Person.
@@ -1088,6 +2377,44 @@ MRO decides the search order
 ~quiz
 Customer has no info(), but its parent Person does. c.info() runs :: Person's version :: Nothing :: An error :: Both versions :: Python follows the MRO to the parent.
 A Car and its Engine are best modelled with :: Composition :: Inheritance :: A global variable :: Overloading :: A car has an engine, it is not an engine.
+~fact
+Every Python class without a parent secretly inherits from `object`.
+~ex python|Child gets everything from the parent
+
+---
+class Animal:
+    def __init__(self, name):
+        self.name = name
+    def eat(self):
+        return f"{self.name} eats"
+class Cat(Animal):                       ## Cat is an Animal.
+    def __init__(self, name, colour):
+        super().__init__(name)           ## Let the parent do its part first.
+        self.colour = colour
+    def speak(self):
+        return f"{self.colour} {self.name} says meow"
+c = Cat("Mimi", "white")
+print(c.eat())                           ## Not written in Cat. Found in Animal.
+print(c.speak(), isinstance(c, Animal))
+---
+Mimi eats
+white Mimi says meow True
+~prob Employee and manager
+A manager's salary includes a bonus of 10%.
+---
+Call super().salary() and add.
+---
+class Employee:
+    def __init__(self, pay):
+        self.pay = pay
+    def salary(self):
+        return self.pay
+class Manager(Employee):
+    def salary(self):
+        return super().salary() * 1.1
+print(Employee(1000).salary(), round(Manager(1000).salary()))
+---
+1000 1100
 
 === Polymorphism | I | 8
 ~def Polymorphism means **one name, many behaviours**. The same call does the right thing for different objects.
@@ -1134,6 +2461,36 @@ Duck typing: ability matters, not type
 ~quiz
 Two methods with the same name in one Python class. Which stays? :: The last one :: The first one :: Both :: Neither :: The later definition replaces the earlier.
 len() works on lists and strings. This shows :: Polymorphism :: Encapsulation :: Inheritance :: Recursion :: One function, different types.
+~fact
+**Duck typing:** “If it walks like a duck and quacks like a duck, it is a duck.” Python only asks if the method exists.
+~ex python|Same word, different action
+
+---
+class Cat:
+    def speak(self): return "meow"
+class Robot:
+    def speak(self): return "beep"
+for x in [Cat(), Robot()]:       ## No common parent is needed.
+    print(x.speak())             ## Each one answers in its own way.
+print(len("abc"), len([1, 2]))   ## len is polymorphic too.
+---
+meow
+beep
+3 2
+~prob Area of any shape
+Add the areas of a square (3) and a rectangle (2, 5).
+---
+Both classes need a method with the same name.
+---
+class Square:
+    def __init__(self, a): self.a = a
+    def area(self): return self.a ** 2
+class Rect:
+    def __init__(self, a, b): self.a, self.b = a, b
+    def area(self): return self.a * self.b
+print(sum(s.area() for s in [Square(3), Rect(2, 5)]))
+---
+19
 
 === Encapsulation | I | 8
 ~def Encapsulation means keeping data and methods together and **controlling access** to the data.
@@ -1186,6 +2543,52 @@ Hide data, expose behaviour
 ~quiz
 Inside class A, __x is stored as :: _A__x :: A.x :: __A_x :: x :: Name mangling adds _ClassName in front.
 What does @property let you do? :: Run a method when an attribute is read :: Make a class private :: Copy an object :: Speed up loops :: It looks like an attribute but runs your code.
+~fact
+Python has no real private. `__pin` is only renamed inside to `_ClassName__pin`. This is called name mangling.
+~ex python|Protect a value with property
+From outside it looks like a normal value, but your check always runs.
+---
+class Account:
+    def __init__(self):
+        self._balance = 0
+    @property
+    def balance(self):               ## Reading: acc.balance
+        return self._balance
+    @balance.setter
+    def balance(self, value):        ## Writing: acc.balance = 50
+        if value < 0:
+            raise ValueError("no negative balance")
+        self._balance = value
+acc = Account()
+acc.balance = 50
+print(acc.balance)
+try:
+    acc.balance = -1
+except ValueError as e:
+    print("Blocked:", e)
+---
+50
+Blocked: no negative balance
+~prob Temperature that can't go below −273
+
+---
+Use a setter that raises ValueError.
+---
+class Temp:
+    def __init__(self, c): self.c = c
+    @property
+    def c(self): return self._c
+    @c.setter
+    def c(self, v):
+        if v < -273:
+            raise ValueError("too cold")
+        self._c = v
+try:
+    Temp(-300)
+except ValueError as e:
+    print(e)
+---
+too cold
 
 === Abstraction | I | 8
 ~def Abstraction means showing **what** something does and hiding **how** it does it.
@@ -1235,6 +2638,43 @@ Contract first, details later
 ~quiz
 Creating an object of a class with an unimplemented abstract method gives :: TypeError :: None :: A warning only :: SyntaxError :: Python refuses to create it.
 Which hides complexity rather than data? :: Abstraction :: Encapsulation :: Mangling :: Recursion :: Encapsulation is about protecting data.
+~fact
+You use abstraction all day. You press the brake without knowing how the hydraulics work.
+~ex python|A contract with ABC
+The parent says **what** must exist. The child says **how**.
+---
+from abc import ABC, abstractmethod
+class Payment(ABC):
+    @abstractmethod
+    def pay(self, amount): ...           ## No code: only a promise.
+class Upi(Payment):
+    def pay(self, amount): return f"UPI paid {amount}"
+print(Upi().pay(500))
+try:
+    Payment()                            ## The contract itself can't be used.
+except TypeError:
+    print("abstract class: no object possible")
+---
+UPI paid 500
+abstract class: no object possible
+~prob Notification by mail and SMS
+One abstract class, two children, one loop.
+---
+The loop only knows send().
+---
+from abc import ABC, abstractmethod
+class Notify(ABC):
+    @abstractmethod
+    def send(self, text): ...
+class Mail(Notify):
+    def send(self, text): return "mail: " + text
+class Sms(Notify):
+    def send(self, text): return "sms: " + text
+for n in (Mail(), Sms()):
+    print(n.send("hi"))
+---
+mail: hi
+sms: hi
 
 === Lambda Functions | A | 8
 ~def A lambda is a small **anonymous function** written in one line: `lambda x: x * 2`.
@@ -1270,6 +2710,50 @@ map and filter return iterators
 ~quiz
 What can a lambda body contain? :: One expression :: Many statements :: A loop and a return :: A class :: Only a single expression is allowed.
 sorted(["bb", "a"], key=lambda s: len(s)) gives :: ['a', 'bb'] :: ['bb', 'a'] :: [1, 2] :: None :: It sorts by length.
+~fact
+The name comes from **lambda calculus**, invented by the mathematician Alonzo Church in the 1930s, before computers existed.
+~ex python|A tiny function without a name
+
+---
+double = lambda x: x * 2            ## The same as def double(x): return x * 2
+print(double(4))
+words = ["banana", "fig", "apple"]
+print(sorted(words, key=lambda w: len(w)))        ## Its best use: a small rule for sort.
+print(max(words, key=lambda w: w.count("a")))
+---
+8
+['fig', 'apple', 'banana']
+banana
+~ex python|map, filter, reduce
+
+---
+from functools import reduce
+nums = [1, 2, 3, 4]
+print(list(map(lambda n: n * 10, nums)))        ## Change every item.
+print(list(filter(lambda n: n > 2, nums)))      ## Keep some items.
+print(reduce(lambda a, b: a * b, nums))         ## Melt all into one: ((1*2)*3)*4
+---
+[10, 20, 30, 40]
+[3, 4]
+24
+~guess Lambdas in a loop
+fs = [lambda: i for i in range(3)]
+print([f() for f in fs])
+fs = [lambda i=i: i for i in range(3)]
+print([f() for f in fs])
+---
+[2, 2, 2]
+[0, 1, 2]
+---
+A lambda looks up i when it is **called**. By then i is 2. With i=i each one keeps its own number.
+~prob Sort by last letter
+["cat", "sea", "job"] → by a, b, t
+---
+key=lambda w: w[-1]
+---
+print(sorted(["cat", "sea", "job"], key=lambda w: w[-1]))
+---
+['sea', 'job', 'cat']
 
 === Iterators and Generators | A | 12
 ~def An **iterator** gives items one at a time with `next()`. A **generator** is the easy way to make one, using `yield`.
@@ -1318,6 +2802,217 @@ StopIteration marks the end
 ~quiz
 What happens when you call a generator function? :: You get a generator object :: Its body runs fully :: It returns a list :: It raises StopIteration :: The body starts only at the first next().
 Which signals that an iterator is finished? :: StopIteration :: IndexError :: None :: EOFError :: A for loop catches it for you.
+~fact
+A generator can describe an endless list, because it makes only the next value.
+~ex python|yield: hand out one value, then wait
+A normal function gives everything at once. A generator is a vending machine: one per push.
+---
+def count_up(n):
+    i = 1
+    while i <= n:
+        yield i            ## Give one value and pause here.
+        i += 1             ## Continue here on the next call.
+g = count_up(3)
+print(next(g), next(g))    ## Two pushes.
+print(list(g))             ## The rest.
+---
+1 2
+[3]
+~ex python|Endless, but safe
+
+---
+from itertools import islice
+def even():
+    n = 0
+    while True:            ## Never ends, but only runs when asked.
+        yield n
+        n += 2
+print(list(islice(even(), 5)))
+print(sum(x * x for x in range(4)))   ## A generator expression needs no list.
+---
+[0, 2, 4, 6, 8]
+14
+~guess A generator is empty after use
+g = (x for x in range(3))
+print(sum(g), sum(g))
+---
+3 0
+---
+The first sum uses up all values. The second finds nothing.
+~prob Fibonacci generator
+First 7: [0, 1, 1, 2, 3, 5, 8]
+---
+Keep two numbers and yield the first one.
+---
+def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        yield a
+        a, b = b, a + b
+print(list(fib(7)))
+---
+[0, 1, 1, 2, 3, 5, 8]
+
+=== Regular Expressions | I | 11
+~def A regular expression (regex) is a **pattern** that finds text: a phone number, an email, a date.
+~detail
+`\d` a digit. `\w` a letter, digit or _. `\s` a space. `.` any character.
+`+` one or more. `*` zero or more. `?` maybe. `{10}` exactly ten.
+`^` start. `$` end. `[abc]` one of these. `( )` keeps a part.
+Write patterns as `r"…"`, so Python leaves the backslash alone.
+`findall` gives all hits, `search` the first one, `sub` replaces, `fullmatch` checks the whole text.
+~how
+Text :: “Call 98765 or 12345”
+Pattern r"\d+" :: One or more digits.
+findall :: ['98765', '12345']
+~dia split Read a pattern: ^[6-9]\d{9}$
+A mobile number
+^ :: From the start…
+[6-9] :: …first digit 6, 7, 8 or 9…
+\d{9} :: …then exactly nine digits…
+$ :: …and nothing after it.
+~world A metal detector. You don't say which coin. You say “anything that is metal and round”.
+~code python
+import re
+text = "Order 45 on 2026-12-25, mail asha@shop.in"
+print(re.findall(r"\d+", text))                     ## All groups of digits.
+print(re.search(r"(\d{4})-(\d{2})-(\d{2})", text).groups())   ## Year, month, day.
+print(re.findall(r"[\w.]+@[\w.]+", text))           ## A simple mail pattern.
+print(re.sub(r"\s+", " ", "too    many   spaces"))  ## Many spaces → one.
+~out
+['45', '2026', '12', '25']
+('2026', '12', '25')
+['asha@shop.in']
+too many spaces
+~ex python|Check a mobile number
+
+---
+import re
+def ok(n):
+    return bool(re.fullmatch(r"[6-9]\d{9}", n))   ## fullmatch: the whole text must fit.
+print(ok("9876543210"), ok("1234567890"), ok("98765"))
+---
+True False False
+~prob Hide the digits of a card
+"Card 1234 5678" → "Card **** ****"
+---
+Replace each digit.
+---
+import re
+print(re.sub(r"\d", "*", "Card 1234 5678"))
+---
+Card **** ****
+~iq
+What is the difference between search and match? :: match looks only at the start of the text. search looks everywhere.
+What is greedy matching? :: `.*` takes as much as possible. `.*?` takes as little as possible.
+When would you not use regex? :: For simple checks such as `in` or `startswith`, and for complex formats such as HTML, where a parser is better.
+~mis
+Forgetting the r before the quotes
+Using search for a check and accepting text with rubbish around it
+~rev
+\d digit, \w word, \s space
++ many, ? maybe, {n} exactly n
+~quiz
+r"\d{3}" finds :: Three digits :: Three letters :: The text d3 :: Up to three digits :: {3} means exactly three.
+The whole text must fit. Use :: fullmatch :: search :: findall :: split :: From start to end.
+=== Collections: Counter, defaultdict, deque | I | 12
+~def `collections` has **smarter versions** of list and dict. They make coding-round answers shorter and faster.
+~why With Counter, “most common letter” is one line. With deque, taking from the front is O(1), not O(n).
+~detail
+**Counter:** counts for you. `Counter("banana")`.
+**defaultdict:** a dictionary that makes a start value for new keys by itself.
+**deque:** say “deck”. A list that is fast at **both** ends.
+**heapq:** always gives you the smallest item quickly.
+**namedtuple:** a tuple whose places have names.
+~how
+Need to count? :: Counter
+Need to group? :: defaultdict(list)
+Take from the front? :: deque
+Smallest again and again? :: heapq
+~dia split Which one do I need?
+collections
+Counter :: How many of each?
+defaultdict :: Groups without checking the key.
+deque :: Fast at the front and at the end.
+heapq :: Smallest first.
+~world Kitchen tools. A knife can do everything, but a peeler peels faster.
+~code python
+from collections import Counter, defaultdict, deque
+c = Counter("banana")
+print(c.most_common(2))                 ## The two most common letters.
+groups = defaultdict(list)              ## New keys start with an empty list.
+for w in ["ant", "bee", "axe"]:
+    groups[w[0]].append(w)              ## No “is the key there?” needed.
+print(dict(groups))
+q = deque([1, 2, 3])
+q.appendleft(0)                         ## Fast at the front.
+q.append(4)
+print(q.popleft(), list(q))
+~out
+[('a', 3), ('n', 2)]
+{'a': ['ant', 'axe'], 'b': ['bee']}
+0 [1, 2, 3, 4]
+~ex python|heapq: smallest first
+
+---
+import heapq
+h = [5, 1, 8, 3]
+heapq.heapify(h)                    ## Order it so that the smallest is on top.
+print(heapq.heappop(h), heapq.heappop(h))
+heapq.heappush(h, 2)
+print(h[0])                         ## Look without taking.
+print(heapq.nlargest(2, [5, 1, 8, 3]))
+---
+1 3
+2
+[8, 5]
+~ex python|Compare two words with Counter
+
+---
+from collections import Counter
+print(Counter("listen") == Counter("silent"))      ## Same letters, same counts.
+print(Counter("aabbc") - Counter("abc"))           ## What is left over?
+---
+True
+Counter({'a': 1, 'b': 1})
+~ex python|deque as a window of the last 3
+
+---
+from collections import deque
+last = deque(maxlen=3)            ## Old items fall out by themselves.
+for x in [1, 2, 3, 4, 5]:
+    last.append(x)
+print(list(last), last[0])
+---
+[3, 4, 5] 3
+~prob Top k words
+["a", "b", "a", "c", "b", "a"], 2 → ['a', 'b']
+---
+Counter(...).most_common(k)
+---
+from collections import Counter
+def top(words, k):
+    return [w for w, _ in Counter(words).most_common(k)]
+print(top(["a", "b", "a", "c", "b", "a"], 2))
+---
+['a', 'b']
+~table List or deque?
+Action | list | deque
+append at the end | O(1) | O(1)
+pop(0) / popleft | O(n) | O(1)
+a[i] in the middle | O(1) | O(n)
+~iq
+Why is deque better than a list for a queue? :: list.pop(0) moves every other item, O(n). deque.popleft() is O(1).
+What is the difference between dict and defaultdict? :: A normal dict raises KeyError for a missing key. A defaultdict makes a default value.
+How does heapq give the largest item? :: It is a min-heap. Push negative numbers, or use nlargest.
+~mis
+Using list.pop(0) in a loop with much data
+Thinking a heap list is fully sorted. Only the first item is sure
+~rev
+Count, group, both ends, smallest first
+~quiz
+Best tool for a queue :: deque :: list :: tuple :: Counter :: popleft is O(1).
+Counter("aab")["z"] gives :: 0 :: KeyError :: None :: "" :: A missing item counts 0.
 
 === Decorators | A | 12
 ~def A decorator is a function that **wraps another function** to add behaviour without changing its code.
@@ -1366,6 +3061,112 @@ functools.wraps keeps the name
 ~quiz
 @log above def f is the same as :: f = log(f) :: log = f(log) :: f() = log :: log(f()) :: The function object is passed, not its result.
 Why use functools.wraps? :: To keep the original name and docstring :: To run faster :: To catch errors :: To make it private :: Without it, the function's name becomes wrapper.
+~fact
+You already know decorators: `@app.get("/")` in FastAPI and `@property` are decorators.
+~ex python|Wrap a gift
+The gift stays the same. The paper adds something around it.
+---
+def loud(func):                       ## Takes a function…
+    def wrapper(*args):
+        result = func(*args)          ## …calls it…
+        return result.upper() + "!"   ## …and changes what comes back.
+    return wrapper
+@loud                                 ## Same as: hello = loud(hello)
+def hello(name):
+    return "hello " + name
+print(hello("asha"))
+---
+HELLO ASHA!
+~ex python|A useful one: remember results
+
+---
+from functools import lru_cache
+calls = 0
+@lru_cache(maxsize=None)              ## Keeps old answers.
+def fib(n):
+    global calls
+    calls += 1
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+print(fib(30), "with only", calls, "calls")
+---
+832040 with only 31 calls
+~prob Count how often a function is called
+
+---
+Keep the number as an attribute of the wrapper.
+---
+def counted(f):
+    def w(*a):
+        w.n += 1
+        return f(*a)
+    w.n = 0
+    return w
+@counted
+def hi(): return "hi"
+hi(); hi()
+print(hi.n)
+---
+2
+
+=== Threads, Processes and async | A | 12
+~def Three ways to do more than one thing: **threads** (for waiting), **processes** (for heavy calculating) and **async** (for thousands of waiting jobs).
+~detail
+**The GIL:** in normal CPython only one thread runs Python code at a time. So threads don't make calculations faster.
+**Waiting is different.** While one thread waits for the internet, another one can work. This is called I/O-bound.
+**Processes** each have their own Python and their own memory, so they really calculate at the same time. This is CPU-bound.
+**async/await:** one thread that switches at each `await`. FastAPI uses it.
+Newer Python versions also have a special build without the GIL, but the normal one still has it.
+~how
+Is it slow because it waits? :: Yes → threads or async.
+Is it slow because it calculates? :: Yes → processes.
+Thousands of connections? :: async.
+~dia split Choose by the problem
+My program is slow
+Waiting for network or disk :: Threads, async
+Calculating :: Processes
+Neither :: A better algorithm!
+~world One cook (the GIL) can watch three pots, because pots mostly wait. But one cook can't chop three onions at once. For that you need three cooks (processes).
+~code python
+import asyncio, time
+async def order(name, seconds):
+    await asyncio.sleep(seconds)          ## Waiting. Others may work now.
+    return name
+async def main():
+    start = time.time()
+    got = await asyncio.gather(order("tea", 0.1), order("cake", 0.1), order("soup", 0.1))
+    print(got, "about", round(time.time() - start, 1), "seconds, not 0.3")
+asyncio.run(main())
+~out
+['tea', 'cake', 'soup'] about 0.1 seconds, not 0.3
+~ex python|Threads for waiting jobs
+
+---
+from concurrent.futures import ThreadPoolExecutor
+import time
+def load(n):
+    time.sleep(0.1)                       ## Like waiting for a website.
+    return n * 10
+start = time.time()
+with ThreadPoolExecutor(max_workers=5) as pool:
+    print(list(pool.map(load, range(5))))      ## Results keep their order.
+print("faster than one by one:", time.time() - start < 0.4)
+---
+[0, 10, 20, 30, 40]
+faster than one by one: True
+~iq
+What is the GIL? :: A lock in CPython, so only one thread runs Python code at a time. It makes memory handling simple, but threads don't speed up calculations.
+Thread or process? :: Threads share memory and are good for waiting. Processes have their own memory and are good for calculating.
+What does await do? :: It says: I'm waiting here, others may run.
+What is a race condition? :: Two threads change the same data and the result depends on luck. A Lock solves it.
+~mis
+Using threads to speed up a calculation
+Using time.sleep inside async code. It stops everybody. Use asyncio.sleep
+~rev
+Wait → threads or async
+Calculate → processes
+~quiz
+Download 100 files faster with :: Threads or async :: More RAM :: Recursion :: A bigger list :: Downloads mostly wait.
+The GIL limits :: Threads that calculate :: Processes :: Files :: Dictionaries :: Processes each have their own.
 
 === Shallow Copy and Deep Copy | A | 10
 ~def A **shallow copy** makes a new outer object but shares the inner ones. A **deep copy** copies everything inside too.
@@ -1405,6 +3206,36 @@ Nested mutable data needs deepcopy
 ~quiz
 a = [[0]*2]*2; a[0][0] = 5. What is a? :: [[5, 0], [5, 0]] :: [[5, 0], [0, 0]] :: [[5, 5], [0, 0]] :: An error :: Both rows are the same list object.
 For a flat list of ints, which is enough? :: A shallow copy :: Only deepcopy :: b = a :: pickle :: Ints are immutable, so sharing them is safe.
+~fact
+`a[:]`, `list(a)`, `a.copy()` and `copy.copy(a)` all make **shallow** copies.
+~ex python|See the difference
+A shallow copy is a new folder with the **same** papers. A deep copy also photocopies the papers.
+---
+import copy
+a = [1, [2, 3]]
+s, d = copy.copy(a), copy.deepcopy(a)
+a[0] = 100                  ## Changes only a's own place.
+a[1].append(4)              ## Changes the shared inner list.
+print("a      ", a)
+print("shallow", s)
+print("deep   ", d)
+---
+a       [100, [2, 3, 4]]
+shallow [1, [2, 3, 4]]
+deep    [1, [2, 3]]
+~prob Change a grid safely
+Return a new grid with the corner set to 0. The old one must stay the same.
+---
+Copy each row.
+---
+def clear_corner(g):
+    new = [row[:] for row in g]
+    new[0][0] = 0
+    return new
+g = [[5, 6], [7, 8]]
+print(clear_corner(g), g)
+---
+[[0, 6], [7, 8]] [[5, 6], [7, 8]]
 
 === Memory Management | A | 10
 ~def Python manages memory for you. It frees an object when nothing refers to it any more.
@@ -1441,6 +3272,30 @@ Small ints are cached
 ~quiz
 What handles two objects that refer only to each other? :: The cyclic garbage collector :: Reference counting alone :: The compiler :: Nothing, ever :: Their counts never reach zero, so gc is needed.
 Threads in CPython help most with :: Waiting for network or disk :: Heavy calculations :: Saving memory :: Sorting lists :: The GIL is released while waiting for input or output.
+~fact
+CPython keeps the small numbers −5 to 256 ready all the time, so `a is b` can be True for them. Never rely on it.
+~ex python|How many names point to it?
+When nobody points to an object any more, Python deletes it.
+---
+import sys
+a = [1, 2]
+before = sys.getrefcount(a)
+b = a                                    ## One more name.
+print(sys.getrefcount(a) - before)
+del b                                    ## Removes the name, not the list.
+print(sys.getrefcount(a) - before, a)
+---
+1
+0 [1, 2]
+~ex python|List or generator?
+
+---
+import sys
+lst = [x for x in range(10000)]
+gen = (x for x in range(10000))
+print(sys.getsizeof(lst) > 80000, sys.getsizeof(gen) < 500)   ## Big list, tiny generator.
+---
+True True
 
 === Time and Space Complexity | A | 12
 ~def Complexity tells how the **work** (time) and **memory** (space) grow when the input grows. We write it with **Big O**.
@@ -1478,6 +3333,51 @@ Set or dict often removes the inner loop
 ~quiz
 for x in a: if x in b (b is a list). The time is :: O(n × m) :: O(n + m) :: O(n) :: O(log n) :: Each check walks through b.
 O(3n + 100) simplifies to :: O(n) :: O(3n) :: O(100) :: O(n²) :: Constants are dropped.
+~fact
+A slow idea on a fast computer still loses. For 1 million items, n² means a trillion steps, but n log n only about 20 million.
+~ex python|Count the steps yourself
+
+---
+def pairs(n):                 ## A loop in a loop: n × n
+    steps = 0
+    for i in range(n):
+        for j in range(n):
+            steps += 1
+    return steps
+def halves(n):                ## Half each time: log n
+    steps = 0
+    while n > 1:
+        n //= 2
+        steps += 1
+    return steps
+for n in (10, 100):
+    print(n, pairs(n), halves(n))
+---
+10 100 3
+100 10000 6
+~ex python|The same task, slow and fast
+
+---
+def has_double_slow(a):               ## Compare each with each: O(n²)
+    steps = 0
+    for i in range(len(a)):
+        for j in range(i + 1, len(a)):
+            steps += 1
+            if a[i] == a[j]:
+                return True, steps
+    return False, steps
+def has_double_fast(a):               ## Remember what you saw: O(n)
+    seen, steps = set(), 0
+    for x in a:
+        steps += 1
+        if x in seen:
+            return True, steps
+        seen.add(x)
+    return False, steps
+a = list(range(50))
+print(has_double_slow(a), has_double_fast(a))
+---
+(False, 1225) (False, 50)
 
 === Python Coding Interview Problems | A | 20
 ~def Most campus coding questions use a few repeating **patterns**. Learn to spot the pattern, and the code becomes short.
@@ -2192,6 +4092,506 @@ print(list(evens(10)))
 ~rev
 Attributes = what it keeps, methods = what it does
 Catch only the error you expect
+
+=== Python Practice: 40 Coding Round Programs | B | 45
+~def The programs that companies ask freshers again and again. **Write each one yourself first.** Then compare.
+~detail
+Do four each day and you are through in ten days. Say aloud what each line does.
+~world A singer practises the same scales every day. That is why the song is easy on the stage.
+~prob 1. Factorial
+5 → 120
+---
+Multiply 1 × 2 × 3 × …
+---
+def fact(n):
+    r = 1
+    for i in range(2, n + 1):
+        r *= i
+    return r
+print(fact(5), fact(0))
+---
+120 1
+~prob 2. Fibonacci up to n numbers
+6 → 0 1 1 2 3 5
+---
+a, b = b, a + b
+---
+def fib(n):
+    a, b, out = 0, 1, []
+    for _ in range(n):
+        out.append(a)
+        a, b = b, a + b
+    return out
+print(*fib(6))
+---
+0 1 1 2 3 5
+~prob 3. Reverse a number
+1230 → 321
+---
+result = result * 10 + last digit
+---
+def rev(n):
+    r = 0
+    while n:
+        r = r * 10 + n % 10
+        n //= 10
+    return r
+print(rev(1230))
+---
+321
+~prob 4. Armstrong number
+153 = 1³ + 5³ + 3³ → True
+---
+Each digit to the power of the number of digits.
+---
+def armstrong(n):
+    s = str(n)
+    return n == sum(int(d) ** len(s) for d in s)
+print(armstrong(153), armstrong(154))
+---
+True False
+~prob 5. Perfect number
+6 = 1 + 2 + 3 → True
+---
+Add all divisors smaller than n.
+---
+def perfect(n):
+    return n > 1 and n == sum(d for d in range(1, n // 2 + 1) if n % d == 0)
+print(perfect(6), perfect(28), perfect(10))
+---
+True True False
+~prob 6. GCD and LCM
+12, 18 → 6, 36
+---
+Euclid: gcd(a, b) = gcd(b, a % b). LCM = a × b ÷ gcd.
+---
+def gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+print(gcd(12, 18), 12 * 18 // gcd(12, 18))
+---
+6 36
+~prob 7. Decimal to binary without bin()
+10 → 1010
+---
+Collect the remainders of % 2, then turn them around.
+---
+def to_bin(n):
+    if n == 0:
+        return "0"
+    s = ""
+    while n:
+        s = str(n % 2) + s
+        n //= 2
+    return s
+print(to_bin(10), to_bin(0))
+---
+1010 0
+~prob 8. Binary to decimal
+"1010" → 10
+---
+value = value * 2 + digit
+---
+def to_dec(s):
+    v = 0
+    for d in s:
+        v = v * 2 + int(d)
+    return v
+print(to_dec("1010"))
+---
+10
+~prob 9. Strong number
+145 = 1! + 4! + 5! → True
+---
+Add the factorial of each digit.
+---
+from math import factorial
+def strong(n):
+    return n == sum(factorial(int(d)) for d in str(n))
+print(strong(145), strong(123))
+---
+True False
+~prob 10. Pyramid of stars
+3 rows
+---
+Row i has n − i spaces and 2i − 1 stars.
+---
+n = 3
+for i in range(1, n + 1):
+    print(" " * (n - i) + "*" * (2 * i - 1))
+---
+  *
+ ***
+*****
+~prob 11. Floyd's triangle
+1 / 2 3 / 4 5 6
+---
+Keep one counter for all rows.
+---
+k = 1
+for row in range(1, 4):
+    print(*range(k, k + row))
+    k += row
+---
+1
+2 3
+4 5 6
+~prob 12. Reverse each word
+"hello big world" → "olleh gib dlrow"
+---
+split, reverse each, join
+---
+print(" ".join(w[::-1] for w in "hello big world".split()))
+---
+olleh gib dlrow
+~prob 13. Reverse the order of the words
+"hello big world" → "world big hello"
+---
+Reverse the list, not the letters.
+---
+print(" ".join("hello big world".split()[::-1]))
+---
+world big hello
+~prob 14. Remove duplicate letters
+"programming" → "progamin"
+---
+Remember seen letters, keep the order.
+---
+def unique(s):
+    seen, out = set(), ""
+    for c in s:
+        if c not in seen:
+            seen.add(c)
+            out += c
+    return out
+print(unique("programming"))
+---
+progamin
+~prob 15. Compress a string
+"aaabbc" → "a3b2c1"
+---
+Count while the letter stays the same.
+---
+def compress(s):
+    out, i = "", 0
+    while i < len(s):
+        j = i
+        while j < len(s) and s[j] == s[i]:
+            j += 1
+        out += s[i] + str(j - i)
+        i = j
+    return out
+print(compress("aaabbc"))
+---
+a3b2c1
+~prob 16. Expand it again
+"a3b2c1" → "aaabbc"
+---
+Letter, then number. The number may have two digits.
+---
+import re
+def expand(s):
+    return "".join(c * int(n) for c, n in re.findall(r"([a-z])(\d+)", s))
+print(expand("a3b2c1"), expand("x12"))
+---
+aaabbc xxxxxxxxxxxx
+~prob 17. Longest word
+"I love programming a lot" → programming
+---
+max with key=len
+---
+print(max("I love programming a lot".split(), key=len))
+---
+programming
+~prob 18. Capital letter for each word, without title()
+"learn python" → "Learn Python"
+---
+First letter up, plus the rest.
+---
+print(" ".join(w[0].upper() + w[1:] for w in "learn python".split()))
+---
+Learn Python
+~prob 19. Swap capital and small letters
+"PyThon" → "pYtHON"
+---
+isupper()
+---
+print("".join(c.lower() if c.isupper() else c.upper() for c in "PyThon"))
+---
+pYtHON
+~prob 20. Is one word a rotation of the other?
+"abcd", "cdab" → True
+---
+Look inside the word written twice.
+---
+def rotation(a, b):
+    return len(a) == len(b) and b in a + a
+print(rotation("abcd", "cdab"), rotation("abcd", "acbd"))
+---
+True False
+~prob 21. Biggest and smallest without max and min
+[4, 9, 2] → 9 2
+---
+Start with the first item.
+---
+def big_small(a):
+    b = s = a[0]
+    for x in a:
+        if x > b: b = x
+        if x < s: s = x
+    return b, s
+print(*big_small([4, 9, 2]))
+---
+9 2
+~prob 22. Move zeros to the end
+[0, 1, 0, 3] → [1, 3, 0, 0]
+---
+Write the non-zeros first.
+---
+def zeros(a):
+    j = 0
+    for x in a:
+        if x != 0:
+            a[j] = x
+            j += 1
+    a[j:] = [0] * (len(a) - j)
+    return a
+print(zeros([0, 1, 0, 3]))
+---
+[1, 3, 0, 0]
+~prob 23. Common items of two lists
+[1, 2, 2, 3], [2, 2, 4] → [2, 2]
+---
+Count the first list, then use up the counts.
+---
+from collections import Counter
+def common(a, b):
+    c, out = Counter(a), []
+    for x in b:
+        if c[x] > 0:
+            out.append(x)
+            c[x] -= 1
+    return out
+print(common([1, 2, 2, 3], [2, 2, 4]))
+---
+[2, 2]
+~prob 24. Leaders in a list
+A leader is bigger than everything to its right. [16, 17, 4, 3, 5, 2] → [17, 5, 2]
+---
+Walk from the right and remember the biggest.
+---
+def leaders(a):
+    out, big = [], float("-inf")
+    for x in reversed(a):
+        if x > big:
+            out.append(x)
+            big = x
+    return out[::-1]
+print(leaders([16, 17, 4, 3, 5, 2]))
+---
+[17, 5, 2]
+~prob 25. Item that appears more than n/2 times
+[2, 2, 1, 2, 3, 2] → 2
+---
+Boyer–Moore: same → +1, other → −1, at 0 choose a new one.
+---
+def majority(a):
+    count = 0
+    for x in a:
+        if count == 0:
+            cand = x
+        count += 1 if x == cand else -1
+    return cand
+print(majority([2, 2, 1, 2, 3, 2]))
+---
+2
+~prob 26. The number that appears only once
+All others appear twice. [4, 1, 2, 1, 2] → 4
+---
+x ^ x = 0, so pairs disappear with XOR.
+---
+r = 0
+for x in [4, 1, 2, 1, 2]:
+    r ^= x
+print(r)
+---
+4
+~prob 27. Merge two sorted lists
+[1, 4], [2, 3, 9] → [1, 2, 3, 4, 9]
+---
+Always take the smaller first item.
+---
+def merge(a, b):
+    i = j = 0
+    out = []
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            out.append(a[i]); i += 1
+        else:
+            out.append(b[j]); j += 1
+    return out + a[i:] + b[j:]
+print(merge([1, 4], [2, 3, 9]))
+---
+[1, 2, 3, 4, 9]
+~prob 28. Sort 0, 1 and 2 without sort()
+[2, 0, 1, 0] → [0, 0, 1, 2]
+---
+Counting is enough.
+---
+a = [2, 0, 1, 0]
+print([v for v in (0, 1, 2) for _ in range(a.count(v))])
+---
+[0, 0, 1, 2]
+~prob 29. Diagonal sum of a square
+[[1, 2], [3, 4]] → 5 and 5
+---
+g[i][i] and g[i][n − 1 − i]
+---
+g = [[1, 2], [3, 4]]
+n = len(g)
+print(sum(g[i][i] for i in range(n)), sum(g[i][n - 1 - i] for i in range(n)))
+---
+5 5
+~prob 30. Multiply two matrices
+
+---
+Row times column, then add.
+---
+A, B = [[1, 2], [3, 4]], [[5, 6], [7, 8]]
+print([[sum(x * y for x, y in zip(r, c)) for c in zip(*B)] for r in A])
+---
+[[19, 22], [43, 50]]
+~prob 31. Turn a square by 90°
+[[1, 2], [3, 4]] → [[3, 1], [4, 2]]
+---
+Turn the rows upside down, then rows become columns.
+---
+print([list(r) for r in zip(*[[1, 2], [3, 4]][::-1])])
+---
+[[3, 1], [4, 2]]
+~prob 32. Correct brackets
+"{[()]}" → True, "(]" → False
+---
+Stack: open → push, close → must fit the top.
+---
+def ok(s):
+    st, pair = [], {")": "(", "]": "[", "}": "{"}
+    for c in s:
+        if c in "([{":
+            st.append(c)
+        elif not st or st.pop() != pair[c]:
+            return False
+    return not st
+print(ok("{[()]}"), ok("(]"), ok("("))
+---
+True False False
+~prob 33. Largest sum of neighbours (Kadane)
+[-2, 1, -3, 4, -1, 2, 1] → 6
+---
+Is it better to go on, or to start again here?
+---
+def kadane(a):
+    best = cur = a[0]
+    for x in a[1:]:
+        cur = max(x, cur + x)
+        best = max(best, cur)
+    return best
+print(kadane([-2, 1, -3, 4, -1, 2, 1]))
+---
+6
+~prob 34. Best day to buy and sell
+[7, 1, 5, 3, 6] → 5
+---
+Remember the cheapest day so far.
+---
+def profit(p):
+    low, best = p[0], 0
+    for x in p:
+        low = min(low, x)
+        best = max(best, x - low)
+    return best
+print(profit([7, 1, 5, 3, 6]), profit([5, 4]))
+---
+5 0
+~prob 35. Roman to number
+"XIV" → 14
+---
+If a smaller sign stands before a bigger one, subtract it.
+---
+def roman(s):
+    v = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    t = 0
+    for i, c in enumerate(s):
+        t += -v[c] if i + 1 < len(s) and v[c] < v[s[i + 1]] else v[c]
+    return t
+print(roman("XIV"), roman("MCMXC"))
+---
+14 1990
+~prob 36. Caesar cipher
+"xyz", 2 → "zab"
+---
+(position + k) % 26
+---
+def caesar(s, k):
+    return "".join(chr((ord(c) - 97 + k) % 26 + 97) for c in s)
+print(caesar("xyz", 2))
+---
+zab
+~prob 37. Longest common beginning
+["flower", "flow", "flight"] → "fl"
+---
+Compare letter by letter with zip.
+---
+def prefix(ws):
+    out = ""
+    for cs in zip(*ws):
+        if len(set(cs)) > 1:
+            break
+        out += cs[0]
+    return out
+print(prefix(["flower", "flow", "flight"]))
+---
+fl
+~prob 38. Tower of Hanoi: number of moves
+3 discs → 7
+---
+Move n − 1 away, move the big one, move n − 1 back.
+---
+def hanoi(n):
+    return 0 if n == 0 else 2 * hanoi(n - 1) + 1
+print(hanoi(3), hanoi(10))
+---
+7 1023
+~prob 39. All arrangements of a word
+"abc" → 6 words
+---
+Take each letter as the first one, arrange the rest.
+---
+def perms(s):
+    if len(s) < 2:
+        return [s]
+    return [s[i] + p for i in range(len(s)) for p in perms(s[:i] + s[i + 1:])]
+print(perms("abc"))
+---
+['abc', 'acb', 'bac', 'bca', 'cab', 'cba']
+~prob 40. FizzBuzz
+1 to 15: 3 → Fizz, 5 → Buzz, both → FizzBuzz
+---
+Check both first.
+---
+print(*["FizzBuzz" if i % 15 == 0 else "Fizz" if i % 3 == 0 else "Buzz" if i % 5 == 0 else i for i in range(1, 16)])
+---
+1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz
+~iq
+Which of these should I know by heart? :: None. Know the **pattern**: digit loop, seen-set, count dictionary, two pointers, stack, best-so-far. Most of the 40 are one of these six.
+~mis
+Reading the solution first and thinking “I know it”
+~rev
+Six patterns: digits, seen, count, two pointers, stack, best so far
+~quiz
+Last digit of n :: n % 10 :: n // 10 :: n / 10 :: n - 10 :: The remainder.
+Brackets problem uses a :: Stack :: Queue :: Set :: Heap :: The last opened must close first.
 
 === Practice: Guess the Output | I | 25
 ~def Output questions are common in online tests. **Say your guess aloud**, then open the answer.

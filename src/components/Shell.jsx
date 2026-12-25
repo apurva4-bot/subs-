@@ -4,13 +4,15 @@ import * as I from 'lucide-react'
 import { useStore, set, streak } from '../lib/store.js'
 import { CHAPTERS, doneCount, pct, search } from '../lib/data.js'
 import { Ring } from './ui.jsx'
+import { NewBadge, Shield } from './Badges.jsx'
+import { league, points } from '../lib/badges.js'
 
 const NAV = [
-  ['/', 'Dashboard', I.LayoutDashboard], ['/my-learning', 'My Learning', I.BookOpen],
-  ['/questions', 'Question Bank', I.MessageCircleQuestionMark, 'java'], ['/dictionary', 'AI Dictionary', I.BookA, 'ai'], ['/code', 'Code Practice', I.Dumbbell, 'python'],
-  ['/learn/python', 'Python', I.Code, 'python'], ['/learn/java', 'Java', I.Coffee, 'java'], ['/learn/sql', 'SQL & DBMS', I.Database, 'sql'], ['/learn/nosql', 'NoSQL Databases', I.DatabaseZap, 'nosql'], ['/learn/web', 'Web Development', I.Globe, 'web'], ['/learn/ai', 'AI & Machine Learning', I.BrainCircuit, 'ai'], ['/learn/nlp', 'NLP & RAG', I.MessageSquareText, 'nlp'], ['/learn/dsa', 'Data Structures & Algorithms', I.Network, 'dsa'], ['/learn/oop', 'OOP (Python & Java)', I.Boxes, 'oop'], ['/learn/os', 'Operating Systems', I.Cpu, 'os'],
-  ['/learn/node', 'Node.js & Express.js', I.Server, 'node'], ['/learn/ds', 'Data Science', I.FlaskConical, 'ds'], ['/learn/ir', 'Information Retrieval', I.FileSearch, 'ir'], ['/learn/data', 'Data Analytics', I.ChartPie, 'data'], ['/learn/stats', 'Probability & Statistics', I.Sigma, 'stats'], ['/learn/dl', 'Deep Learning', I.Waypoints, 'dl'], ['/learn/cv', 'Computer Vision', I.ScanEye, 'cv'], ['/learn/cloud', 'Cloud, MLOps & Tools', I.Cloud, 'cloud'],
-  ['/interview', 'Interview Preparation', I.Mic], ['/aptitude', 'Aptitude & Reasoning', I.Calculator, 'apt'], ['/communication', 'Communication & HR', I.Users, 'hr'], ['/revision', 'Revision Centre', I.Layers], ['/progress', 'Progress Tracker', I.ChartColumn],
+  ['', [['/', 'Dashboard', I.LayoutDashboard], ['/badges', 'Leagues & Badges', I.Trophy, 'java'], ['/my-learning', 'All Subjects', I.BookOpen]]],
+  ['Coding round', [['/learn/python', 'Python', I.Code, 'python'], ['/learn/dsa', 'Data Structures & Algorithms', I.Network, 'dsa'], ['/learn/oop', 'OOP (Python & Java)', I.Boxes, 'oop'], ['/learn/sql', 'SQL & DBMS', I.Database, 'sql'], ['/learn/git', 'Git & GitHub', I.GitBranch, 'git'], ['/code', 'Code Practice', I.Dumbbell, 'python']]],
+  ['AI and data', [['/learn/ai', 'AI & Machine Learning', I.BrainCircuit, 'ai'], ['/learn/dl', 'Deep Learning', I.Waypoints, 'dl'], ['/learn/nlp', 'NLP & RAG', I.MessageSquareText, 'nlp'], ['/learn/ir', 'Information Retrieval', I.FileSearch, 'ir'], ['/learn/cv', 'Computer Vision', I.ScanEye, 'cv'], ['/learn/ds', 'Data Science', I.FlaskConical, 'ds'], ['/learn/data', 'Data Analytics', I.ChartPie, 'data'], ['/learn/stats', 'Probability & Statistics', I.Sigma, 'stats'], ['/dictionary', 'AI Dictionary', I.BookA, 'ai']]],
+  ['Development and core', [['/learn/web', 'Web Development', I.Globe, 'web'], ['/learn/node', 'Node.js & Express.js', I.Server, 'node'], ['/learn/nosql', 'NoSQL Databases', I.DatabaseZap, 'nosql'], ['/learn/cloud', 'Cloud, MLOps & Tools', I.Cloud, 'cloud'], ['/learn/os', 'Operating Systems', I.Cpu, 'os'], ['/learn/java', 'Java', I.Coffee, 'java']]],
+  ['Interview', [['/questions', 'Question Bank', I.MessageCircleQuestionMark, 'java'], ['/interview', 'Interview Preparation', I.Mic], ['/aptitude', 'Aptitude & Reasoning', I.Calculator, 'apt'], ['/communication', 'Communication & HR', I.Users, 'hr'], ['/revision', 'Revision Centre', I.Layers], ['/progress', 'Progress Tracker', I.ChartColumn]]],
 ]
 export const Logo = () => <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="8" height="25" rx="2.5" fill="#a78bf0" /><rect x="13" y="9" width="8" height="21" rx="2.5" fill="#7fcfae" /><rect x="23.5" y="6" width="8" height="24" rx="2.5" fill="#f59cbb" transform="rotate(8 27 18)" /></svg>
 
@@ -35,7 +37,7 @@ export default function Shell({ children }) {
   useEffect(() => { document.documentElement.dataset.mode = mode }, [mode])
   useEffect(() => { setDrawer(false); setFind(false) }, [loc])
   useEffect(() => { const f = e => e.key === 'Escape' && setDrawer(false); addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
-  const nav = small => <nav aria-label="Main" className="flex flex-col gap-0.5 p-3">{NAV.map(([to, name, Icon, a]) => <NavLink key={to} to={to} end={to === '/'} title={small ? name : undefined} className={({ isActive }) => `a-${a || 'ai'} flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold leading-tight ${isActive ? 'bg-tint text-deep' : 'hover:bg-tint/40'} ${small ? 'justify-center' : ''}`}><Icon size={20} className="flex-none text-deep" aria-hidden="true" /><span className={small ? 'sr-only' : ''}>{name}</span></NavLink>)}</nav>
+  const nav = small => <nav aria-label="Main" className="flex flex-col gap-0.5 p-3">{NAV.map(([title, items], g) => <div key={g} role="group" aria-label={title || 'Start'} className="flex flex-col gap-0.5">{title && (small ? <hr className="my-2 border-line" /> : <h2 className="px-3 pb-1 pt-4 font-display text-[15px] font-bold text-soft">{title}</h2>)}{items.map(([to, name, Icon, a]) => <NavLink key={to} to={to} end={to === '/'} title={small ? name : undefined} className={({ isActive }) => `a-${a || 'ai'} flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold leading-tight ${isActive ? 'bg-tint text-deep' : 'hover:bg-tint/40'} ${small ? 'justify-center' : ''}`}><Icon size={20} className="flex-none text-deep" aria-hidden="true" /><span className={small ? 'sr-only' : ''}>{name}</span></NavLink>)}</div>)}</nav>
   return <div className="min-h-screen">
     <a href="#main" onClick={e => { e.preventDefault(); document.getElementById('main').focus() }} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-xl focus:bg-card focus:p-3">Skip to content</a>
     <header className="sticky top-0 z-30 border-b border-line bg-card">
@@ -45,6 +47,7 @@ export default function Shell({ children }) {
         <div className="mx-auto hidden max-w-lg flex-1 md:block"><SearchBox /></div>
         <div className="ml-auto flex flex-none items-center gap-1 sm:gap-3">
           <button className="grid h-11 w-11 place-items-center rounded-xl md:hidden" aria-label="Search" aria-expanded={find} onClick={() => setFind(!find)}><I.Search size={21} /></button>
+          <Link to="/badges" className="grid h-11 w-9 place-items-center" title="My league"><Shield i={league(points(s)).i} size={28} /></Link>
           <Link to="/progress" title="Learning streak" aria-label={`Learning streak: ${days} days`} className="a-java flex min-h-11 items-center gap-1 px-1 font-bold text-deep"><I.Flame size={21} aria-hidden="true" />{days}</Link>
           <Link to="/progress" className="hidden sm:block" aria-label={`Overall progress ${done}%`}><Ring value={done}>{done}%</Ring></Link>
           <button className="grid h-11 w-11 place-items-center rounded-xl hover:bg-tint/50" aria-label={mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}>{mode === 'dark' ? <I.Sun size={21} /> : <I.Moon size={21} />}</button>
@@ -61,5 +64,6 @@ export default function Shell({ children }) {
       {drawer && <div className="fixed inset-0 z-40 lg:hidden"><button className="absolute inset-0 bg-black/45" aria-label="Close menu" onClick={() => setDrawer(false)} /><div role="dialog" aria-label="Menu" className="absolute inset-y-0 left-0 w-[290px] max-w-[85vw] overflow-y-auto bg-card"><div className="flex items-center justify-between p-3 font-display text-lg font-bold"><span className="pl-2">Menu</span><button autoFocus className="grid h-11 w-11 place-items-center" aria-label="Close" onClick={() => setDrawer(false)}><I.X /></button></div>{nav(false)}</div></div>}
       <main id="main" tabIndex="-1" className="mx-auto w-full max-w-[1180px] flex-1 px-4 py-6 outline-none sm:px-8 sm:py-8">{children}</main>
     </div>
+    <NewBadge />
   </div>
 }

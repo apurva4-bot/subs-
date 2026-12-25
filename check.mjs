@@ -9,7 +9,7 @@ for (const f of fs.readdirSync('src/content')) {
     if (seen.has(p.slug)) say(f + ' duplicate ' + p.slug); seen.add(p.slug)
     const has = k => p.blocks.some(b => b.k === k)
     if (!has('def')) p.id.startsWith('questions.txt') || say(p.id + ' no def')
-    if (!p.title.startsWith('Practice: ') && /^(python|java|sql|web|ai|nlp|dsa|os|node|data|stats|dl|cv|cloud|oop|ds|nosql|ir)/.test(f)) for (const k of ['iq', 'mis', 'rev', 'quiz','world']) if (!has(k)) say(p.id + ' missing ' + k)
+    if (!p.title.startsWith('Practice: ') && /^(python|java|sql|web|ai|nlp|dsa|os|node|data|stats|dl|cv|cloud|oop|ds|nosql|ir|git)/.test(f)) for (const k of ['iq', 'mis', 'rev', 'quiz','world']) if (!has(k)) say(p.id + ' missing ' + k)
     iq += questions(p).length
     for (const x of questions(p)) if (!x.a) say(p.id + ' no answer: ' + x.q)
     for (const x of quizOf(p)) { q++; if (x.opts.length < 3 || new Set(x.opts).size !== x.opts.length || !x.why) say(p.id + ' bad quiz ' + x.q) }
@@ -26,6 +26,7 @@ for (const f of fs.readdirSync('src/content')) {
     if (code && out && code.arg === 'js') { ran++; let r; try { const f = /^import |^(const .*= )?await /m.test(code.text) ? '/tmp/chk.mjs' : '/tmp/chk.cjs'; fs.writeFileSync(f, code.text); r = execFileSync('node', [f], { encoding: 'utf8', timeout: 20000, stdio: ['pipe', 'pipe', 'pipe'] }) } catch (e) { r = 'ERR ' + e.stderr.slice(-300) } if (norm(r) !== norm(out.text)) say(p.id + ' JS OUTPUT\n--got\n' + r + '\n--want\n' + out.text) }
     p.blocks.forEach((b, i) => { if (b.k === 'code' && b !== code && p.blocks[i + 1]?.k === 'out' && (b.arg || 'python') === 'python') { ran++; const r = run(b.text); if (norm(r) !== norm(p.blocks[i + 1].text)) say(p.id + ' OUTPUT ' + r) } })
     for (const b of p.blocks) {
+      if (b.k === 'ex' && b.lang === 'python' && !/seed|sleep/.test(b.text)) { ran++; const r = run(b.text); if (norm(r) !== norm(b.out)) say(p.id + ' EX ' + b.arg + ' got ' + r) }
       if (b.k === 'guess') { ran++; const [c, a] = b.text.split(/^---$/m); const r = run(c); if (norm(r) !== norm(a)) say(b.arg + ' OUTPUT got ' + r) }
       if (b.k === 'prob') { ran++; const r = run(b.text.split(/^---$/m)[2]); console.log('  ', b.arg, '=>', r.replace(/\n/g, ' ; ')) }
     }

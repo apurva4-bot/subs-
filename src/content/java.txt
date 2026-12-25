@@ -37,6 +37,8 @@ Statically typed, class-based
 ~quiz
 What does javac produce? :: Bytecode :: Machine code :: Python code :: HTML :: The JVM turns bytecode into machine code.
 Which part is platform dependent? :: The JVM :: The bytecode :: The .java file :: The main method :: Each operating system needs its own JVM.
+~fact
+Java was first called Oak, after a tree in front of James Gosling's office. Later it got its name from a kind of coffee.
 
 === JDK, JRE and JVM | B | 8
 ~def **JVM** runs bytecode. **JRE** is the JVM plus libraries. **JDK** is the JRE plus tools such as the compiler.
@@ -69,6 +71,8 @@ JIT makes hot code fast
 ~quiz
 You want to compile Java code. You need :: JDK :: JRE :: JVM :: JIT :: javac comes with the JDK.
 What frees unused objects? :: The garbage collector :: The class loader :: javac :: The programmer with free() :: It runs automatically inside the JVM.
+~fact
+“Write once, run anywhere” was the famous promise of Java. The JVM makes it possible.
 
 === Data Types | B | 7
 ~def Java has **8 primitive types** that hold simple values, and **reference types** that point to objects.
@@ -114,6 +118,8 @@ Narrowing needs a cast
 ~quiz
 What is 7 / 2 in Java? :: 3 :: 3.5 :: 4 :: An error :: Two ints give an int.
 Which is not a primitive? :: String :: int :: char :: boolean :: String is a class.
+~fact
+Java has exactly 8 primitive types. Everything else is an object.
 
 === Variables | B | 6
 ~def A variable is a named place with a **fixed type**. You must declare it before using it.
@@ -330,6 +336,8 @@ StringBuilder for loops
 ~quiz
 String s = "a"; s.concat("b"); What is s? :: "a" :: "ab" :: "b" :: null :: concat returns a new String that was not saved.
 Which is thread-safe and changeable? :: StringBuffer :: StringBuilder :: String :: char :: Its methods are synchronised.
+~fact
+`==` compares addresses for strings in Java. Use equals. This is one of the most asked Java traps.
 
 === Methods | B | 6
 ~def A method is a named block of code inside a class, with a return type and parameters.

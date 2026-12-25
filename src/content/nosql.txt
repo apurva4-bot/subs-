@@ -58,6 +58,8 @@ Document, key-value, wide-column, graph
 ~quiz
 NoSQL stands for :: Not only SQL :: No queries at all :: New SQL :: Number of SQL :: SQL can live next to it.
 Which one is a graph database? :: Neo4j :: Redis :: MongoDB :: Cassandra :: It stores nodes and relations.
+~fact
+The hashtag #NoSQL became popular in 2009 for a small meeting in San Francisco.
 
 === SQL vs NoSQL | B | 11 | Start from zero
 ~def SQL stores **connected tables with strict rules**. NoSQL stores **flexible data that is easy to spread**. The choice depends on your data and your questions.
@@ -278,6 +280,8 @@ $set, $push, $inc
 ~quiz
 A row in SQL is in MongoDB a :: Document :: Collection :: Field :: Cursor :: A table is a collection.
 Add 1 to a counter :: $inc :: $push :: $set only :: $lookup :: Increment.
+~fact
+The name comes from “humongous”, which means huge.
 
 === Queries and Aggregation | I | 13 | Document databases
 ~def **Operators** make flexible filters. The **aggregation pipeline** sends documents through steps, one after another, to count, group and calculate.
@@ -441,7 +445,6 @@ Few → embed, many → reference
 ~quiz
 Millions of comments for a video :: Reference :: Embed :: One field :: A cache only :: They grow without end.
 Delivery address of one order :: Embed :: Reference :: Graph :: Own database :: It belongs to this order.
-
 === Key-Value Stores and Redis | I | 11 | Other types
 ~def A key-value store is a **giant, very fast dictionary**. Redis keeps it in memory, so an answer often takes less than a millisecond.
 ~why “How do you make a slow API faster?” The usual answer is a cache, and the usual tool is Redis.
@@ -532,6 +535,8 @@ Change data → delete the key
 ~quiz
 The item isn't in the cache. This is a :: Miss :: Hit :: TTL :: Shard :: Then the database is asked.
 Best Redis structure for a top-10 list? :: Sorted set :: String :: List :: Hash :: It is sorted by score.
+~fact
+Redis means **Re**mote **Di**ctionary **S**erver.
 
 === Wide-Column Stores and Cassandra | A | 9 | Other types
 ~def A wide-column store saves rows by a **partition key** and sorts them inside by a **clustering key**. Cassandra does this over many equal servers.
@@ -599,6 +604,8 @@ Question first, table second
 ~quiz
 QUORUM with 5 copies needs :: 3 :: 2 :: 5 :: 1 :: More than half.
 Newest messages of one chat. Clustering key is :: The time :: The chat :: The sender :: The text :: It gives the order.
+~fact
+Cassandra was built at Facebook for searching the inbox. The name comes from a prophetess in Greek myth.
 
 === Graph Databases and Neo4j | I | 9 | Other types
 ~def A graph database stores **nodes** (things) and **relationships** (how they are connected). It follows connections very quickly.
@@ -747,6 +754,8 @@ CP bank, AP likes
 ~quiz
 Seat booking should be :: CP :: AP :: Neither :: Only BASE :: Two people mustn't get one seat.
 “Correct after a short time” is :: Eventual consistency :: Atomicity :: Isolation :: Partitioning :: The E in BASE.
+~fact
+Eric Brewer presented the CAP idea in 2000. The proof came in 2002.
 
 === Replication and Sharding | I | 12 | How NoSQL works inside
 ~def **Replication** keeps the **same** data on several servers. **Sharding** puts **different parts** of the data on different servers.

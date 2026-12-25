@@ -59,6 +59,8 @@ Offline index, online answer
 ~quiz
 The whole collection of documents is the :: Corpus :: Query :: Index :: Token :: One text is a document.
 IR results are sorted by :: Relevance :: Alphabet :: File size :: Date only :: The most useful first.
+~fact
+The first web search engines were simple lists. One of the earliest, Archie, is from 1990 and searched only file names.
 
 === IR, Data Mining, NLP and RAG Compared | B | 7 | Start from zero
 ~def IR **finds**, data mining **discovers patterns**, NLP **understands language**, and RAG **finds and then writes an answer**.
@@ -252,6 +254,8 @@ Dictionary + postings
 ~quiz
 “shoes → 1, 2, 5” is a :: Postings list :: Query :: Forward index :: Corpus :: For the word shoes.
 For phrase search the index needs :: Positions :: Only document numbers :: Colours :: Nothing more :: Words must stand side by side.
+~fact
+The idea is older than computers. In the 13th century, monks made word lists of the Bible with the place of every word.
 
 === Text Processing for Search | B | 9 | Finding documents
 ~def Documents and queries must be cleaned **in the same way**, so “Running Shoes!” also finds “shoe for runs”.
@@ -442,6 +446,8 @@ TF with a brake + length penalty + IDF
 ~quiz
 Writing “shoes” 100 times in BM25 :: Helps only a little :: Wins always :: Gives 0 :: Breaks the index :: The TF part has a limit.
 b = 0 means :: Length is ignored :: TF is ignored :: IDF is 0 :: No ranking :: b is for the length.
+~fact
+BM stands for “best matching”. It was the 25th try.
 
 === Measuring Search Quality | I | 14 | Ranking
 ~def You need numbers to say that search got better. **Precision** and **recall** look at the set, **MRR, MAP and nDCG** also look at the **order**.
@@ -606,7 +612,6 @@ Phrase → positions, typo → edit distance, half word → trie
 ~quiz
 Edit distance of “cat” and “cart”? :: 1 :: 2 :: 0 :: 3 :: Insert one r.
 Phrase search needs :: Positions :: IDF only :: PageRank :: A cache :: Side by side.
-
 === Web Search, Crawling and PageRank | I | 12 | Better search
 ~def A web search engine **crawls** pages, **indexes** them, and ranks them by the words **and by how trusted the page is**. PageRank measures trust with links.
 ~detail
@@ -680,6 +685,8 @@ A link is a vote
 ~quiz
 Page A has 4 outgoing links. Each target gets :: A quarter of A's value :: All of it :: Nothing :: Four times :: Equal parts.
 The file for crawler rules is :: robots.txt :: index.html :: crawl.json :: sitemap.css :: At the top level of a website.
+~fact
+Page isn't only the web page. It is also the name of Larry Page, who started Google with Sergey Brin.
 
 === Semantic and Hybrid Search | I | 12 | Better search
 ~def **Keyword search** looks for the same words. **Semantic search** looks for the same **meaning** with embeddings. **Hybrid search** uses both.

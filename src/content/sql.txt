@@ -147,6 +147,91 @@ NULL needs IS NULL
 A table has 5 columns and 200 rows. Its degree is :: 5 :: 200 :: 1000 :: 205 :: Degree counts columns.
 Which finds rows with no email? :: WHERE email IS NULL :: WHERE email = NULL :: WHERE email = 0 :: WHERE NOT email = '' :: Comparing with = NULL is never true.
 
+=== The Practice Shop: Four Tables | B | 8
+~def All small queries in this subject use **one little shop** with four tables. Learn them once, and every example becomes easy.
+~detail
+**customers:** who buys. **products:** what we sell. **orders:** who ordered when. **order_items:** what is inside each order.
+One customer has many orders. One order has many items. So order_items joins orders with products.
+Meena has no order, and the boot was never sold. That is on purpose, for LEFT JOIN questions.
+~how
+customers.id :: ← orders.customer_id
+orders.id :: ← order_items.order_id
+products.id :: ← order_items.product_id
+~dia chain How the tables hold hands
+customers :: id, name, city
+orders :: id, customer_id, day, status
+order_items :: order_id, product_id, qty
+products :: id, name, category, price
+~world A shop with four notebooks: people, things, bills, and the lines on each bill.
+~code sql
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT);
+CREATE TABLE products  (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price INTEGER CHECK (price > 0));
+CREATE TABLE orders    (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), day DATE, status TEXT);
+CREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, PRIMARY KEY (order_id, product_id));
+
+INSERT INTO customers VALUES (1,'Asha','Pune'), (2,'Ravi','Nagpur'), (3,'Tara','Pune'), (4,'Meena',NULL);
+INSERT INTO products VALUES (1,'Heel','party',3000), (2,'Flat','casual',1200), (3,'Sandal','casual',900), (4,'Boot','winter',4500);
+INSERT INTO orders VALUES (10,1,'2026-11-02','paid'), (11,2,'2026-11-20','paid'), (12,1,'2026-12-05','paid'), (13,3,'2026-12-10','cancelled'), (14,2,'2026-12-18','paid');
+INSERT INTO order_items VALUES (10,1,1), (10,2,2), (11,3,1), (12,2,1), (13,1,1), (14,1,2), (14,3,3);
+~ex sql|Look at all customers
+`*` means every column.
+---
+SELECT * FROM customers;
+---
+id | name  | city
+---+-------+-------
+1  | Asha  | Pune
+2  | Ravi  | Nagpur
+3  | Tara  | Pune
+4  | Meena | NULL
+~ex sql|Look at all products
+
+---
+SELECT * FROM products;
+---
+id | name   | category | price
+---+--------+----------+------
+1  | Heel   | party    | 3000
+2  | Flat   | casual   | 1200
+3  | Sandal | casual   | 900
+4  | Boot   | winter   | 4500
+~ex sql|Look at all orders
+
+---
+SELECT * FROM orders;
+---
+id | customer_id | day        | status
+---+-------------+------------+----------
+10 | 1           | 2026-11-02 | paid
+11 | 2           | 2026-11-20 | paid
+12 | 1           | 2026-12-05 | paid
+13 | 3           | 2026-12-10 | cancelled
+14 | 2           | 2026-12-18 | paid
+~ex sql|Look at the lines of the orders
+
+---
+SELECT * FROM order_items;
+---
+order_id | product_id | qty
+---------+------------+----
+10       | 1          | 1
+10       | 2          | 2
+11       | 3          | 1
+12       | 2          | 1
+13       | 1          | 1
+14       | 1          | 2
+14       | 3          | 3
+~iq
+Why is there an order_items table? :: One order can have many products, and one product can be in many orders. That is many-to-many, so we need a table in between.
+What is the primary key of order_items? :: Both columns together, a composite key: one product appears once per order.
+~mis
+Saving “heel, flat” as one text in orders. Then you can't count or join
+~rev
+customers → orders → order_items ← products
+~quiz
+Which table joins orders and products? :: order_items :: customers :: products :: None :: It holds both ids.
+Meena's city is :: NULL :: 'NULL' :: 0 :: '' :: Unknown, not empty text.
+
 === Primary Keys | B | 8
 ~def A primary key is a column (or a set of columns) that **uniquely identifies** each row. It can't repeat and can't be NULL.
 ~why Two students can be called Priya Sharma. Without a unique id, you may update the wrong person.
@@ -247,6 +332,14 @@ RESTRICT, CASCADE, SET NULL
 ~quiz
 Which rule stops an order for a customer who doesn't exist? :: Referential integrity :: Normalisation :: Atomicity :: Indexing :: The foreign key must exist in the parent table.
 ON DELETE CASCADE does what? :: Deletes the child rows too :: Blocks the delete :: Sets the link to NULL :: Copies the rows :: The delete flows from parent to child.
+~ex sql|The database protects you
+There is no customer 99, so the order is refused.
+---
+INSERT INTO orders VALUES (20, 99, '2026-12-25', 'paid');
+---
+Error: FOREIGN KEY constraint failed
+~fact
+In SQLite, foreign keys are only checked after `PRAGMA foreign_keys = ON`.
 
 === Candidate and Composite Keys | B | 10
 ~def A **candidate key** is any smallest set of columns that could identify a row. A **composite key** is a key made of two or more columns.
@@ -348,6 +441,18 @@ The database is the last line of defence
 ~quiz
 Which constraint blocks a negative price? :: CHECK :: DEFAULT :: UNIQUE :: NOT NULL :: CHECK (price >= 0).
 You insert a row without a status and status has DEFAULT 'active'. You get :: active :: NULL :: An error :: An empty string :: The default fills in.
+~ex sql|CHECK stops wrong prices
+
+---
+INSERT INTO products VALUES (9, 'Gift', 'casual', -5);
+---
+Error: CHECK constraint failed: price > 0
+~ex sql|PRIMARY KEY stops doubles
+
+---
+INSERT INTO customers VALUES (1, 'Copy', 'Goa');
+---
+Error: UNIQUE constraint failed: customers.id
 
 === Relationships | B | 8
 ~def A relationship describes **how many** rows of one table connect to rows of another: one-to-one, one-to-many, or many-to-many.
@@ -598,6 +703,21 @@ Parameters stop injection
 ~quiz
 DELETE FROM users; does what? :: Removes every row :: Removes the table :: Gives an error :: Removes one row :: No WHERE means all rows.
 The best protection from SQL injection is :: Parameterised queries :: Longer passwords :: Using UPDATE :: Hiding the page :: The input is treated as data, never as SQL.
+~fact
+DELETE without WHERE removes every row, and many people have learned this the hard way. Run it as SELECT first.
+~ex sql|Add, change, remove
+
+---
+CREATE TABLE notes (id INTEGER PRIMARY KEY, text TEXT, done INTEGER DEFAULT 0);
+INSERT INTO notes (text) VALUES ('learn joins'), ('sleep'), ('old note');
+UPDATE notes SET done = 1 WHERE text = 'learn joins';
+DELETE FROM notes WHERE text = 'old note';
+SELECT * FROM notes;
+---
+id | text        | done
+---+-------------+-----
+1  | learn joins | 1
+2  | sleep       | 0
 
 === SELECT Queries | B | 12
 ~def SELECT **reads** data. You choose the columns, the table and which rows you want.
@@ -655,6 +775,46 @@ Alias works in ORDER BY, not in WHERE
 ~quiz
 Which runs first, logically? :: FROM :: SELECT :: ORDER BY :: HAVING :: The database needs the rows before anything else.
 Where can you use a column alias? :: ORDER BY :: WHERE :: FROM :: ON :: SELECT has already run by then.
+~fact
+SQL was born at IBM in the 1970s as **SEQUEL**. The name had to change because of a trademark.
+You write SELECT first, but the database does FROM first and SELECT much later.
+~ex sql|Choose columns and give new names
+
+---
+SELECT name, price, price * 0.9 AS sale_price
+FROM products;
+---
+name   | price | sale_price
+-------+-------+-----------
+Heel   | 3000  | 2700.0
+Flat   | 1200  | 1080.0
+Sandal | 900   | 810.0
+Boot   | 4500  | 4050.0
+~ex sql|Each city only once
+
+---
+SELECT DISTINCT city FROM customers;
+---
+city
+------
+Pune
+Nagpur
+NULL
+~ex sql|Make groups with CASE
+CASE is the if / else of SQL.
+---
+SELECT name,
+       CASE WHEN price >= 3000 THEN 'premium'
+            WHEN price >= 1000 THEN 'normal'
+            ELSE 'budget' END AS level
+FROM products;
+---
+name   | level
+-------+--------
+Heel   | premium
+Flat   | normal
+Sandal | budget
+Boot   | premium
 
 === WHERE and ORDER BY | B | 10
 ~def **WHERE** keeps only the rows that match a condition. **ORDER BY** sorts the result.
@@ -703,6 +863,46 @@ No ORDER BY means no guaranteed order
 ~quiz
 LIKE '_a%' matches :: Rahul :: Arun :: Priya :: Om :: The second letter must be a.
 a OR b AND c is read as :: a OR (b AND c) :: (a OR b) AND c :: An error :: Left to right :: AND has higher priority.
+~fact
+`NULL = NULL` isn't true in SQL. Unknown compared with unknown is still unknown.
+~ex sql|Filter rows
+
+---
+SELECT name, price FROM products
+WHERE category = 'casual' AND price < 1000;
+---
+name   | price
+-------+------
+Sandal | 900
+~ex sql|BETWEEN, IN and LIKE
+`%` stands for any letters. `_` stands for exactly one.
+---
+SELECT name FROM products
+WHERE price BETWEEN 900 AND 3000 AND name LIKE '%a%';
+---
+name
+------
+Flat
+Sandal
+~ex sql|Find the unknown
+Never write `= NULL`.
+---
+SELECT name FROM customers WHERE city IS NULL;
+---
+name
+-----
+Meena
+~ex sql|The two most expensive products
+
+---
+SELECT name, price FROM products
+ORDER BY price DESC
+LIMIT 2;
+---
+name | price
+-----+------
+Boot | 4500
+Heel | 3000
 
 === GROUP BY and HAVING | B | 12
 ~def **GROUP BY** puts rows with the same value into one group, so you can calculate one result per group. **HAVING** filters those groups.
@@ -751,6 +951,143 @@ Duplicates: GROUP BY + HAVING COUNT(*) > 1
 ~quiz
 Which clause can use COUNT(*) > 5? :: HAVING :: WHERE :: FROM :: ON :: Groups exist only after GROUP BY.
 A table has 100 rows and 4 cities. GROUP BY city returns :: 4 rows :: 100 rows :: 1 row :: 25 rows :: One row per group.
+~fact
+A good way to remember: WHERE throws away **rows**, HAVING throws away **groups**.
+~ex sql|Count in each category
+Make piles, then count each pile.
+---
+SELECT category, COUNT(*) AS items, AVG(price) AS average
+FROM products
+GROUP BY category;
+---
+category | items | average
+---------+-------+--------
+casual   | 2     | 1050.0
+party    | 1     | 3000.0
+winter   | 1     | 4500.0
+~ex sql|Only groups with more than one
+
+---
+SELECT customer_id, COUNT(*) AS orders
+FROM orders
+WHERE status = 'paid'      -- first: throw away cancelled rows
+GROUP BY customer_id
+HAVING COUNT(*) > 1;       -- then: throw away small groups
+---
+customer_id | orders
+------------+-------
+1           | 2
+2           | 2
+~ex sql|Orders per month
+
+---
+SELECT substr(day, 1, 7) AS month, COUNT(*) AS orders
+FROM orders
+GROUP BY month
+ORDER BY month;
+---
+month   | orders
+--------+-------
+2026-11 | 2
+2026-12 | 3
+
+=== Window Functions | I | 16
+~def A window function calculates over a **group of rows**, but **keeps every row**. GROUP BY melts rows together, a window doesn't.
+~why “Top 2 per category”, “running total” and “compare with last month” are the hard SQL questions in interviews. All need window functions.
+~detail
+Form: `FUNCTION() OVER (PARTITION BY … ORDER BY …)`.
+**PARTITION BY** = make groups. **ORDER BY** = order inside the group.
+**ROW_NUMBER:** 1, 2, 3, 4. **RANK:** 1, 2, 2, 4 (gap). **DENSE_RANK:** 1, 2, 2, 3 (no gap).
+**LAG** = value of the row before. **LEAD** = the next one. **SUM() OVER (ORDER BY …)** = running total.
+You can't use a window function in WHERE. Put it into a CTE first.
+~how
+Rows of one category :: 1200, 900
+ORDER BY price DESC :: 1200 first
+ROW_NUMBER() :: 1, 2
+Every row stays :: Now with a rank.
+~dia versus GROUP BY or window?
+GROUP BY | Window
+One row per group | All rows stay
+“Average of each class” | “Each student next to the class average”
+HAVING filters | CTE, then WHERE
+~world A race. GROUP BY tells you only the best time of each school. A window function gives every runner his place.
+~code sql
+SELECT name, category, price,
+       ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS place,
+       AVG(price)   OVER (PARTITION BY category) AS category_average
+FROM products
+ORDER BY category, place;
+~out
+name   | category | price | place | category_average
+-------+----------+-------+-------+-----------------
+Flat   | casual   | 1200  | 1     | 1050.0
+Sandal | casual   | 900   | 2     | 1050.0
+Heel   | party    | 3000  | 1     | 3000.0
+Boot   | winter   | 4500  | 1     | 4500.0
+~ex sql|ROW_NUMBER, RANK and DENSE_RANK side by side
+Look at the two people with 90.
+---
+WITH marks(name, m) AS (VALUES ('A', 95), ('B', 90), ('C', 90), ('D', 80))
+SELECT name, m,
+       ROW_NUMBER() OVER (ORDER BY m DESC, name) AS row_no,
+       RANK()       OVER (ORDER BY m DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY m DESC) AS dense
+FROM marks;
+---
+name | m  | row_no | rnk | dense
+-----+----+--------+-----+------
+A    | 95 | 1      | 1   | 1
+B    | 90 | 2      | 2   | 2
+C    | 90 | 3      | 2   | 2
+D    | 80 | 4      | 4   | 3
+~ex sql|Top 1 in each category
+The pattern: number the rows in a CTE, then filter.
+---
+WITH r AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS n FROM products
+)
+SELECT category, name, price FROM r WHERE n = 1;
+---
+category | name | price
+---------+------+------
+casual   | Flat | 1200
+party    | Heel | 3000
+winter   | Boot | 4500
+~ex sql|Running total
+
+---
+WITH d(day, amount) AS (VALUES ('2026-12-01', 100), ('2026-12-02', 50), ('2026-12-03', 70))
+SELECT day, amount, SUM(amount) OVER (ORDER BY day) AS total_so_far FROM d;
+---
+day        | amount | total_so_far
+-----------+--------+-------------
+2026-12-01 | 100    | 100
+2026-12-02 | 50     | 150
+2026-12-03 | 70     | 220
+~ex sql|Compare with the row before
+
+---
+WITH m(month, sales) AS (VALUES ('2026-10', 200), ('2026-11', 260), ('2026-12', 240))
+SELECT month, sales, sales - LAG(sales) OVER (ORDER BY month) AS change FROM m;
+---
+month   | sales | change
+--------+-------+-------
+2026-10 | 200   | NULL
+2026-11 | 260   | 60
+2026-12 | 240   | -20
+~iq
+What is the difference between RANK and DENSE_RANK? :: After a tie, RANK leaves a gap (1, 2, 2, 4). DENSE_RANK doesn't (1, 2, 2, 3).
+How do you get the second highest salary with a window function? :: DENSE_RANK() OVER (ORDER BY salary DESC) in a CTE, then WHERE rank = 2.
+What is the difference between GROUP BY and PARTITION BY? :: GROUP BY gives one row per group. PARTITION BY only makes groups for the calculation and keeps all rows.
+How do you delete doubles? :: ROW_NUMBER() OVER (PARTITION BY the equal columns ORDER BY id), then delete the rows with a number above 1.
+~mis
+Using ROW_NUMBER in WHERE directly
+~rev
+PARTITION BY = groups, ORDER BY = inside order
+ROW 1234, RANK 1224, DENSE 1223
+~quiz
+90, 90, 80 with RANK :: 1, 1, 3 :: 1, 1, 2 :: 1, 2, 3 :: 2, 2, 3 :: A gap after the tie.
+Value of the previous row :: LAG :: LEAD :: FIRST :: PREV :: LEAD is the next one.
 
 === Aggregate Functions | B | 8
 ~def Aggregate functions take **many values** and return **one**: COUNT, SUM, AVG, MIN and MAX.
@@ -794,6 +1131,72 @@ COALESCE turns NULL into 0
 ~quiz
 Values are 10, NULL, 20. AVG gives :: 15 :: 10 :: 30 :: NULL :: NULL is ignored, so 30 ÷ 2.
 SUM over zero rows gives :: NULL :: 0 :: An error :: 1 :: Use COALESCE to show 0.
+~fact
+`COUNT(*)` counts rows. `COUNT(city)` counts only rows where city isn't NULL.
+~ex sql|One table, one line
+
+---
+SELECT COUNT(*) AS products, MIN(price) AS cheapest, MAX(price) AS dearest, AVG(price) AS average
+FROM products;
+---
+products | cheapest | dearest | average
+---------+----------+---------+--------
+4        | 900      | 4500    | 2400.0
+~ex sql|The NULL difference
+
+---
+SELECT COUNT(*) AS people, COUNT(city) AS with_city, COUNT(DISTINCT city) AS cities
+FROM customers;
+---
+people | with_city | cities
+-------+-----------+-------
+4      | 3         | 2
+
+=== Working with NULL and Text | B | 10
+~def **NULL** means “unknown”. It isn't 0 and not an empty text. Small functions help you to clean values inside a query.
+~detail
+NULL in a calculation makes the result NULL. `5 + NULL` is NULL.
+**COALESCE(a, b)** takes the first value that isn't NULL.
+**NULLIF(a, b)** gives NULL if both are equal. Good against division by zero.
+Text: UPPER, LOWER, TRIM, LENGTH, SUBSTR, REPLACE, and `||` to join (MySQL uses CONCAT).
+~how
+city is NULL :: COALESCE(city, 'unknown') → unknown
+city is Pune :: COALESCE(city, 'unknown') → Pune
+~dia versus NULL and empty text
+NULL | ''
+Unknown | Known, but empty
+IS NULL | = ''
+COUNT(col) skips it | COUNT(col) counts it
+~world A form without an answer. It isn't “no”. We simply don't know.
+~code sql
+SELECT name, COALESCE(city, 'unknown') AS city, UPPER(name) AS big, LENGTH(name) AS letters
+FROM customers;
+~out
+name  | city    | big   | letters
+------+---------+-------+--------
+Asha  | Pune    | ASHA  | 4
+Ravi  | Nagpur  | RAVI  | 4
+Tara  | Pune    | TARA  | 4
+Meena | unknown | MEENA | 5
+~ex sql|NULL is sticky
+
+---
+SELECT 5 + NULL AS a, COALESCE(NULL, NULL, 7) AS b, 10 / NULLIF(0, 0) AS c, 'Hi ' || 'Asha' AS d;
+---
+a    | b | c    | d
+-----+---+------+--------
+NULL | 7 | NULL | Hi Asha
+~iq
+What is the difference between NULL and 0? :: 0 is a known number. NULL means the value is unknown.
+How do you replace NULL? :: COALESCE(column, value). MySQL also has IFNULL.
+Why does `WHERE city <> 'Pune'` not show Meena? :: Her city is NULL, and NULL <> 'Pune' isn't true, it is unknown. Add OR city IS NULL.
+~mis
+Writing = NULL
+~rev
+IS NULL, COALESCE, NULLIF
+~quiz
+COALESCE(NULL, 3, 5) :: 3 :: NULL :: 5 :: 8 :: The first known value.
+5 + NULL :: NULL :: 5 :: 0 :: An error :: Unknown stays unknown.
 
 === Joins | B | 18
 ~def A join **combines rows from two tables** using a matching column.
@@ -861,7 +1264,74 @@ Find missing: LEFT JOIN + IS NULL
 Which join keeps all rows of the left table? :: LEFT JOIN :: INNER JOIN :: Only a self join :: NATURAL JOIN :: Unmatched rows get NULL on the right.
 3 rows CROSS JOIN 4 rows gives :: 12 :: 7 :: 4 :: 3 :: Every pair is produced.
 To find customers with no orders, use LEFT JOIN and :: WHERE o.id IS NULL :: WHERE o.id = 0 :: HAVING o.id > 0 :: ORDER BY o.id :: No match means NULL on the right side.
+~fact
+A JOIN without ON gives every combination. Two tables with 10,000 rows give 100 million rows.
+~ex sql|INNER JOIN: only pairs that fit
 
+---
+SELECT o.id, c.name, o.day
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+ORDER BY o.id;
+---
+id | name | day
+---+------+-----------
+10 | Asha | 2026-11-02
+11 | Ravi | 2026-11-20
+12 | Asha | 2026-12-05
+13 | Tara | 2026-12-10
+14 | Ravi | 2026-12-18
+~ex sql|LEFT JOIN: keep everybody on the left
+Meena stays, with 0 orders.
+---
+SELECT c.name, COUNT(o.id) AS orders
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id, c.name;
+---
+name  | orders
+------+-------
+Asha  | 2
+Ravi  | 2
+Tara  | 1
+Meena | 0
+~ex sql|Who has never ordered?
+The famous trick: LEFT JOIN, then look for NULL.
+---
+SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;
+---
+name
+-----
+Meena
+~ex sql|Four tables: how much did each person pay?
+Go from table to table, one ON at a time.
+---
+SELECT c.name, SUM(p.price * oi.qty) AS paid
+FROM customers c
+JOIN orders o       ON o.customer_id = c.id
+JOIN order_items oi ON oi.order_id = o.id
+JOIN products p     ON p.id = oi.product_id
+WHERE o.status = 'paid'
+GROUP BY c.id, c.name
+ORDER BY paid DESC;
+---
+name | paid
+-----+-----
+Ravi | 9600
+Asha | 6600
+~ex sql|SELF JOIN: people from the same city
+One table, two names.
+---
+SELECT a.name AS one, b.name AS two, a.city
+FROM customers a
+JOIN customers b ON a.city = b.city AND a.id < b.id;
+---
+one  | two  | city
+-----+------+-----
+Asha | Tara | Pune
 === Subqueries | I | 12
 ~def A subquery is a **query inside another query**.
 ~why It lets you use an answer you don't know yet, like “more than the average”.
@@ -910,6 +1380,110 @@ Nth highest: DENSE_RANK
 ~quiz
 A subquery that uses a column of the outer query is :: Correlated :: Scalar :: Independent :: Recursive :: It depends on the current outer row.
 For 90, 90, 80, DENSE_RANK of 80 is :: 2 :: 3 :: 1 :: 80 :: DENSE_RANK leaves no gaps.
+~fact
+`NOT IN` with a list that has a NULL gives **no rows at all**. `NOT EXISTS` is safer.
+~ex sql|More expensive than the average
+The inner query runs first and gives one number.
+---
+SELECT name, price FROM products
+WHERE price > (SELECT AVG(price) FROM products);
+---
+name | price
+-----+------
+Heel | 3000
+Boot | 4500
+~ex sql|Second highest price
+Asked in almost every SQL interview.
+---
+SELECT MAX(price) AS second FROM products
+WHERE price < (SELECT MAX(price) FROM products);
+---
+second
+------
+3000
+~ex sql|Products that were never sold
+
+---
+SELECT name FROM products p
+WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id);
+---
+name
+----
+Boot
+~ex sql|Dearest product in each category
+The inner query looks at the row outside. This is called correlated.
+---
+SELECT category, name, price FROM products p
+WHERE price = (SELECT MAX(price) FROM products q WHERE q.category = p.category)
+ORDER BY price DESC;
+---
+category | name | price
+---------+------+------
+winter   | Boot | 4500
+party    | Heel | 3000
+casual   | Flat | 1200
+
+=== CTE: WITH | I | 10
+~def A CTE gives a query a **name**, so you can use it in the next step like a table. It makes long SQL readable.
+~detail
+`WITH name AS (SELECT …) SELECT … FROM name`. You can write several, separated by commas.
+It lives only for this one statement. A view stays.
+**Recursive CTE:** calls itself. For numbers, dates and trees such as manager → employee.
+~how
+Step 1: paid :: Total of each order.
+Step 2: per_person :: Total of each customer.
+Step 3 :: Show the best.
+~dia versus The same thing, two styles
+Subquery | CTE
+Inside the query | Before the query, with a name
+Read from inside to outside | Read from top to bottom
+Used once | Can be used again
+~world Cooking with small bowls. First you cut and put things in bowls (names), then you cook.
+~code sql
+WITH order_total AS (
+  SELECT o.id, o.customer_id, SUM(p.price * oi.qty) AS total
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.id
+  JOIN products p ON p.id = oi.product_id
+  WHERE o.status = 'paid'
+  GROUP BY o.id, o.customer_id
+)
+SELECT c.name, COUNT(*) AS orders, MAX(t.total) AS biggest
+FROM order_total t JOIN customers c ON c.id = t.customer_id
+GROUP BY c.id, c.name;
+~out
+name | orders | biggest
+-----+--------+--------
+Asha | 2      | 5400
+Ravi | 2      | 8700
+~ex sql|Count from 1 to 5 with a recursive CTE
+
+---
+WITH RECURSIVE n(x) AS (
+  SELECT 1
+  UNION ALL
+  SELECT x + 1 FROM n WHERE x < 5
+)
+SELECT x, x * x AS square FROM n;
+---
+x | square
+--+-------
+1 | 1
+2 | 4
+3 | 9
+4 | 16
+5 | 25
+~iq
+What is a CTE? :: A named query at the start of a statement with WITH. It makes complex queries easier to read.
+CTE or temporary table? :: A CTE lives for one statement. A temporary table lives for the session and can have an index.
+Where do you need a recursive CTE? :: For trees, such as all employees under a manager, or to make a list of dates.
+~mis
+Thinking a CTE is saved in the database
+~rev
+WITH name AS ( … ) SELECT …
+~quiz
+A CTE lives for :: One statement :: One day :: For ever :: One user :: Then it is gone.
+Org chart (boss of boss of …) :: Recursive CTE :: DISTINCT :: LIMIT :: UNION only :: Unknown depth.
 
 === Views | I | 6
 ~def A view is a **saved SELECT query** that you can use like a table. It normally stores no data.
@@ -941,6 +1515,22 @@ Materialized view stores data
 ~quiz
 A normal view stores :: Only the query :: A copy of the rows :: An index :: Nothing at all :: It runs the query each time.
 Which one must be refreshed? :: A materialized view :: A normal view :: A primary key :: A subquery :: It holds a saved copy of the result.
+~fact
+A view stores the **question**, not the answer. So it always shows fresh data.
+~ex sql|Save a long query under a name
+
+---
+CREATE VIEW sales AS
+SELECT o.id AS order_id, o.day, p.name, p.price * oi.qty AS amount
+FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id
+WHERE o.status = 'paid';
+SELECT name, SUM(amount) AS total FROM sales GROUP BY name ORDER BY total DESC;
+---
+name   | total
+-------+------
+Heel   | 9000
+Sandal | 3600
+Flat   | 3600
 
 === Indexes | I | 10
 ~def An index is an extra structure that helps the database **find rows quickly**, without scanning the whole table.
@@ -977,6 +1567,25 @@ Leftmost prefix for composite indexes
 ~quiz
 An index mainly slows down :: INSERT and UPDATE :: SELECT by key :: Sorting on that column :: Joins on that column :: Each write may have to update the index too.
 A table can have how many clustered indexes? :: One :: Two :: Any number :: Exactly zero :: Rows can be stored in only one physical order.
+~fact
+Most database indexes are **B-trees**, invented at Boeing around 1970.
+~ex sql|Ask the database how it searches
+SCAN = reads everything. SEARCH = uses an index.
+---
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 2;
+---
+id | parent | notused | detail
+---+--------+---------+------------
+2  | 0      | 216     | SCAN orders
+~ex sql|The same question with an index
+
+---
+CREATE INDEX idx_customer ON orders (customer_id);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 2;
+---
+id | parent | notused | detail
+---+--------+---------+-------------------------------------------------------
+3  | 0      | 61      | SEARCH orders USING INDEX idx_customer (customer_id=?)
 
 === Transactions | I | 8
 ~def A transaction is a **group of operations** that must succeed **together** or not at all.
@@ -1008,6 +1617,22 @@ Higher isolation: safer, slower
 ~quiz
 Power fails after the debit but before COMMIT. After restart :: The debit is undone :: The debit stays :: Both accounts are empty :: The table is lost :: Uncommitted work is rolled back.
 Which isolation level is the strictest? :: Serializable :: Read Committed :: Repeatable Read :: Read Uncommitted :: It behaves as if transactions ran one after another.
+~fact
+Turing Award winner Jim Gray shaped the idea of transactions. His work is the reason a bank transfer never stops halfway.
+~ex sql|All or nothing
+Send 500, but something goes wrong. ROLLBACK brings everything back.
+---
+CREATE TABLE acc (name TEXT, money INTEGER);
+INSERT INTO acc VALUES ('Asha', 1000), ('Ravi', 200);
+BEGIN;
+UPDATE acc SET money = money - 500 WHERE name = 'Asha';
+ROLLBACK;                      -- the power went out before Ravi got it
+SELECT * FROM acc;
+---
+name | money
+-----+------
+Asha | 1000
+Ravi | 200
 
 === ACID Properties | I | 8
 ~def ACID is four promises about transactions: **Atomicity, Consistency, Isolation, Durability**.
@@ -1223,6 +1848,240 @@ UNION ALL is faster
 ~quiz
 Which keeps duplicates? :: UNION ALL :: UNION :: DISTINCT :: INTERSECT :: UNION removes them.
 PARTITION BY dept_id in ROW_NUMBER means :: Numbering restarts for each department :: Rows are deleted per department :: The table is split on disk :: Only one department is shown :: Each partition is numbered separately.
+
+=== SQL Coding Round: 20 Questions | I | 35
+~def Twenty questions on the practice shop, from easy to hard. **Write first, then open.**
+~detail
+Before you type, answer three questions: Which tables? What is one row of the result? Do I filter rows or groups?
+~world Twenty small locks. After ten you feel which key fits.
+~prob 1. All customers from Pune
+
+---
+WHERE
+---
+SELECT name FROM customers WHERE city = 'Pune';
+---
+name
+----
+Asha
+Tara
+~prob 2. How many orders are paid?
+
+---
+COUNT with WHERE
+---
+SELECT COUNT(*) FROM orders WHERE status = 'paid';
+---
+COUNT(*)
+--------
+4
+~prob 3. Third highest price
+
+---
+ORDER BY … LIMIT 1 OFFSET 2
+---
+SELECT DISTINCT price FROM products ORDER BY price DESC LIMIT 1 OFFSET 2;
+---
+price
+-----
+1200
+~prob 4. Name and total quantity of each product, also 0
+
+---
+LEFT JOIN and COALESCE
+---
+SELECT p.name, COALESCE(SUM(oi.qty), 0) AS sold FROM products p LEFT JOIN order_items oi ON oi.product_id = p.id GROUP BY p.id, p.name;
+---
+name   | sold
+-------+-----
+Heel   | 4
+Flat   | 3
+Sandal | 4
+Boot   | 0
+~prob 5. Customers with two or more orders
+
+---
+GROUP BY + HAVING
+---
+SELECT c.name, COUNT(*) AS n FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name HAVING COUNT(*) >= 2;
+---
+name | n
+-----+--
+Asha | 2
+Ravi | 2
+~prob 6. The most sold product (if two are equal, the first by name)
+
+---
+SUM, sort by two things, LIMIT 1
+---
+SELECT p.name, SUM(oi.qty) AS sold FROM order_items oi JOIN products p ON p.id = oi.product_id GROUP BY p.id, p.name ORDER BY sold DESC, p.name LIMIT 1;
+---
+name | sold
+-----+-----
+Heel | 4
+~prob 7. Paid money for each month
+
+---
+substr(day, 1, 7)
+---
+SELECT substr(o.day, 1, 7) AS month, SUM(p.price * oi.qty) AS money FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE o.status = 'paid' GROUP BY month ORDER BY month;
+---
+month   | money
+--------+------
+2026-11 | 6300
+2026-12 | 9900
+~prob 8. The last order of each customer
+
+---
+MAX(day)
+---
+SELECT c.name, MAX(o.day) AS last_order FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name;
+---
+name | last_order
+-----+-----------
+Asha | 2026-12-05
+Ravi | 2026-12-18
+Tara | 2026-12-10
+~prob 9. Who bought a heel AND a sandal?
+
+---
+Two names in IN, then count both.
+---
+SELECT c.name FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE p.name IN ('Heel', 'Sandal') GROUP BY c.id, c.name HAVING COUNT(DISTINCT p.name) = 2;
+---
+name
+----
+Ravi
+~prob 10. Order with the highest value
+
+---
+One CTE for the order totals.
+---
+WITH t AS (SELECT oi.order_id, SUM(p.price * oi.qty) AS total FROM order_items oi JOIN products p ON p.id = oi.product_id GROUP BY oi.order_id) SELECT * FROM t WHERE total = (SELECT MAX(total) FROM t);
+---
+order_id | total
+---------+------
+14       | 8700
+~prob 11. Share of cancelled orders in percent
+
+---
+AVG of 0 and 1
+---
+SELECT ROUND(100.0 * AVG(status = 'cancelled'), 1) AS percent FROM orders;
+---
+percent
+-------
+20.0
+~prob 12. Count paid and cancelled in one row
+
+---
+SUM(CASE …)
+---
+SELECT SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid, SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled FROM orders;
+---
+paid | cancelled
+-----+----------
+4    | 1
+~prob 13. Products dearer than their category average
+
+---
+Correlated subquery
+---
+SELECT name FROM products p WHERE price > (SELECT AVG(price) FROM products q WHERE q.category = p.category);
+---
+name
+----
+Flat
+~prob 14. First order of each customer with a window
+
+---
+ROW_NUMBER, PARTITION BY customer
+---
+WITH r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY day) AS n FROM orders) SELECT customer_id, id, day FROM r WHERE n = 1;
+---
+customer_id | id | day
+------------+----+-----------
+1           | 10 | 2026-11-02
+2           | 11 | 2026-11-20
+3           | 13 | 2026-12-10
+~prob 15. Days between two orders of the same customer
+
+---
+LAG and julianday (in MySQL: DATEDIFF)
+---
+SELECT customer_id, day, CAST(julianday(day) - julianday(LAG(day) OVER (PARTITION BY customer_id ORDER BY day)) AS INTEGER) AS gap FROM orders;
+---
+customer_id | day        | gap
+------------+------------+-----
+1           | 2026-11-02 | NULL
+1           | 2026-12-05 | 33
+2           | 2026-11-20 | NULL
+2           | 2026-12-18 | 28
+3           | 2026-12-10 | NULL
+~prob 16. Rank customers by money
+
+---
+DENSE_RANK over a sum
+---
+WITH t AS (SELECT o.customer_id, SUM(p.price * oi.qty) AS money FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE o.status = 'paid' GROUP BY o.customer_id) SELECT customer_id, money, DENSE_RANK() OVER (ORDER BY money DESC) AS place FROM t;
+---
+customer_id | money | place
+------------+-------+------
+2           | 9600  | 1
+1           | 6600  | 2
+~prob 17. Cities with their customers in one line
+
+---
+GROUP_CONCAT
+---
+SELECT city, GROUP_CONCAT(name, ', ') AS people FROM customers WHERE city IS NOT NULL GROUP BY city;
+---
+city   | people
+-------+-----------
+Nagpur | Ravi
+Pune   | Asha, Tara
+~prob 18. Find doubles in a column
+
+---
+GROUP BY and HAVING COUNT(*) > 1
+---
+SELECT city, COUNT(*) AS n FROM customers GROUP BY city HAVING COUNT(*) > 1;
+---
+city | n
+-----+--
+Pune | 2
+~prob 19. Customers who ordered in December but not in November
+
+---
+EXCEPT, or NOT EXISTS
+---
+SELECT customer_id FROM orders WHERE day LIKE '2026-12%' EXCEPT SELECT customer_id FROM orders WHERE day LIKE '2026-11%';
+---
+customer_id
+-----------
+3
+~prob 20. Share of each product in the total money
+
+---
+SUM(…) OVER () is the total of all rows.
+---
+WITH t AS (SELECT p.name, SUM(p.price * oi.qty) AS money FROM order_items oi JOIN products p ON p.id = oi.product_id GROUP BY p.id, p.name) SELECT name, money, ROUND(100.0 * money / SUM(money) OVER (), 1) AS percent FROM t ORDER BY money DESC;
+---
+name   | money | percent
+-------+-------+--------
+Heel   | 12000 | 62.5
+Flat   | 3600  | 18.8
+Sandal | 3600  | 18.8
+~iq
+In which order does SQL work? :: FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.
+Your query is slow. What do you do? :: Look at the plan with EXPLAIN, add an index on the join and filter columns, take only the needed columns, and filter early.
+~mis
+Joining before you know what one row means. Then sums are counted twice
+~rev
+Which tables? What is one row? Rows or groups?
+~quiz
+Which runs first? :: FROM :: SELECT :: ORDER BY :: HAVING :: First it needs the rows.
+Customers without orders :: LEFT JOIN + IS NULL :: INNER JOIN :: HAVING 1 :: UNION :: INNER JOIN loses them.
 
 === MySQL | B | 10
 ~def MySQL is one of the most used **open-source relational databases**. It runs as a server that many apps connect to.

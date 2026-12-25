@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Trash2, CalendarPlus } from 'lucide-react'
+import { ArrowRight, Trash2, CalendarPlus, Sparkles, Shuffle } from 'lucide-react'
 import { useStore, set, streak, keys, daysAgo, today } from '../lib/store.js'
-import { SUBJECTS, CHAPTERS, TRACKS, doneCount, pct, pageById, recommend, CODES, dueCodes, QUESTIONS } from '../lib/data.js'
-import { Bar, Empty, SubjectBar } from '../components/ui.jsx'
+import { SUBJECTS, CHAPTERS, TRACKS, doneCount, pct, pageById, recommend, CODES, dueCodes, QUESTIONS, FACTS } from '../lib/data.js'
+import { Today } from '../components/Badges.jsx'
+import { Bar, Empty, Rich, SubjectBar } from '../components/ui.jsx'
 
 /** Books lying flat in a pile, one per subject. Longer books have more chapters; the cover fills from the left as you finish them. */
 function Shelf({ s }) {
@@ -26,6 +27,11 @@ function Interviews({ s }) {
       <input id="iv-name" className="field" placeholder="Company and role" aria-label="Company and role" value={name} onChange={e => setName(e.target.value)} /><input id="iv-date" type="date" min={today()} className="field" aria-label="Interview date" value={date} onChange={e => setDate(e.target.value)} /><button className="btn"><CalendarPlus size={17} />Add</button></form>
     <div className="mt-4 flex flex-wrap gap-2">{TRACKS.slice(0, 2).map(t => <Link key={t.id} className="chip" to={'/interview/' + t.id}>{t.name}</Link>)}<Link className="chip" to="/interview/mock">Mock interview</Link></div></section>
 }
+/** One surprising fact each day, with the way to its chapter. */
+function Fact() {
+  const [i, setI] = useState(() => Math.floor(Date.now() / 864e5) * 37 % FACTS.length), f = FACTS[i]
+  return <section className="a-nlp rounded-[18px] bg-tint/70 p-5"><h2 className="mb-2 flex items-center gap-2 text-lg font-bold text-deep"><Sparkles size={20} aria-hidden="true" />Did you know?</h2><p className="text-[18px] leading-snug" aria-live="polite"><Rich>{f.t}</Rich></p><div className="mt-3 flex flex-wrap items-center gap-x-5"><Link className="min-h-11 content-center font-semibold text-deep underline" to={'/' + f.page.id}>Read {f.page.title}</Link><button className="flex min-h-11 items-center gap-2 font-semibold text-deep" onClick={() => setI((i + 1 + Math.floor(Math.random() * (FACTS.length - 1))) % FACTS.length)}><Shuffle size={17} />Another one</button></div></section>
+}
 export function Week({ s, days = 14 }) {
   const d = Array.from({ length: days }, (_, i) => daysAgo(days - 1 - i)), v = d.map(x => s['day:' + x]?.v || 0), m = Math.max(5, ...v)
   return <div role="img" aria-label={`Study actions per day for ${days} days: ${v.join(', ')}`}><div className="flex h-32 items-end gap-1.5">{v.map((x, i) => <div key={i} className="flex h-full flex-1 flex-col justify-end text-center text-[13px]" title={`${d[i]}: ${x}`}>{x > 0 && <span>{x}</span>}<div className={'rounded-t-md ' + (x ? 'bg-deep' : 'bg-tint')} style={{ height: x ? Math.max(6, x / m * 82) + '%' : 5 }} /></div>)}</div><div className="mt-1 flex justify-between text-[13px] text-soft"><span>{days} days ago</span><span>Today</span></div></div>
@@ -38,10 +44,13 @@ export default function Dashboard() {
   const known = CODES.filter(c => s[c.key]?.v?.lv >= 2).length
   const Next = ({ title, page, note, cta }) => <Link to={'/' + page.id} className={`a-${page.accent} flex flex-col rounded-[18px] bg-tint p-5 text-deep`}><h2 className="text-base font-semibold">{title}</h2><strong className="mt-1 font-display text-2xl font-bold leading-tight text-ink">{page.title}</strong><span className="mb-4 mt-1 text-[15px] text-ink">{note}</span><span className="mt-auto flex items-center gap-2 font-bold">{cta}<ArrowRight size={18} /></span></Link>
   return <div className="space-y-6">
+    <h1 className="text-[32px] font-bold sm:text-[44px]">Good {h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}</h1>
+    <Today />
     <section className="overflow-hidden rounded-[24px] bg-gradient-to-br from-[#e5d9ff] via-[#ffe0ea] to-[#ffeccb] pt-6 text-[#2a2042] in-data-[mode=dark]:from-[#35285c] in-data-[mode=dark]:via-[#4a2a46] in-data-[mode=dark]:to-[#4a3a20] in-data-[mode=dark]:text-[#f0ebfb] sm:pt-8">
-      <div className="mb-6 px-4 sm:px-8"><h1 className="text-[32px] font-bold sm:text-[44px]">Good {h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}</h1><p className="mt-1 max-w-[52ch] text-[17px]">{done ? `${done} of ${total} chapters finished. Your books fill up as you go.` : 'This is your shelf. Pick a book, finish a chapter, and it starts to fill up.'}</p></div>
+      <div className="mb-6 px-4 sm:px-8"><h2 className="text-[26px] font-bold">My bookshelf</h2><p className="mt-1 max-w-[52ch] text-[17px]">{done ? `${done} of ${total} chapters finished. Your books fill up as you go.` : 'This is your shelf. Pick a book, finish a chapter, and it starts to fill up.'}</p></div>
       <Shelf s={s} />
     </section>
+    <Fact />
     <dl className="card grid grid-cols-3 gap-y-4 px-3 py-5 lg:grid-cols-6">{[['Progress', pct(done, total) + '%'], ['Subjects', SUBJECTS.length], ['Chapters done', done], ['Chapters left', total - done], ['Quiz accuracy', all ? pct(right, all) + '%' : 'None yet'], ['Streak', `${days} day${days === 1 ? '' : 's'}`]].map(([k, v]) => <div key={k} className="flex flex-col-reverse justify-end px-2"><dt className="text-sm leading-tight text-soft">{k}</dt><dd className="font-display text-[22px] sm:text-[28px] font-bold leading-tight">{v}</dd></div>)}</dl>
     <div className="grid gap-5 md:grid-cols-2">
       {cont ? <Next title="Continue learning" page={cont} note={cont.subjectName} cta="Pick up where you left" /> : <Next title="Start here" page={SUBJECTS[0].pages[0]} note="The first chapter of your first interview language." cta="Open the chapter" />}

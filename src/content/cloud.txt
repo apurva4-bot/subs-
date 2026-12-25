@@ -26,6 +26,8 @@ IaaS machine, PaaS code, SaaS app
 Region contains zones
 ~quiz
 Render is an example of :: PaaS :: IaaS :: SaaS :: On-premise :: You give code, it runs it.
+~fact
+“The cloud is just someone else's computer” is a joke, and quite a good definition.
 
 === AWS Core Services | I | 14 | Cloud
 ~def AWS (Amazon Web Services) is the largest cloud provider. A few services cover most beginner questions.
@@ -112,6 +114,8 @@ Dockerfile → image → container
 Share the kernel, start fast
 ~quiz
 docker run -p 8080:80. You open port :: 8080 :: 80 :: 8000 :: 443 :: Host port first, container port second.
+~fact
+Docker's logo is a whale with containers. The idea comes from shipping: one box size for every ship.
 
 === Kubernetes | A | 14 | Containers
 ~def Kubernetes (**K8s**) runs and looks after **many containers** on many machines: starts them, replaces broken ones, and scales them.
@@ -174,6 +178,8 @@ Desired state in YAML
 The smallest unit in Kubernetes is a :: Pod :: Node :: Cluster :: Service :: It holds one or more containers.
 Pods change their IP. What gives a stable address? :: A Service :: A Secret :: etcd :: A Volume :: It sends traffic to healthy pods.
 Which saves the cluster's state? :: etcd :: kubelet :: Ingress :: ConfigMap :: It is a key-value store.
+~fact
+The name is Greek for helmsman. People write K8s, because there are 8 letters between K and s.
 
 === MLflow and MLOps | I | 12 | MLOps
 ~def **MLOps** means running ML models reliably in real life. **MLflow** is a tool that **records your experiments** and manages models.
@@ -300,6 +306,8 @@ Vercel: frontend. Render: backend
 VITE_ is public
 ~quiz
 VITE_SECRET_KEY is :: Visible in the browser :: Safe :: Encrypted :: Only on the server :: Vite puts it into the JavaScript file.
+~fact
+The makers of Next.js are the same company: Vercel.
 
 === Git and GitHub | B | 11 | Tools
 ~def **Git** saves the history of your code. **GitHub** hosts it online, so teams can work together.

@@ -18,14 +18,14 @@
 .a-web{--tint:#ffd0e1;--deep:#a92460}.a-ai{--tint:#ddd0ff;--deep:#6238c4}.a-nlp{--tint:#ffe99f;--deep:#7b5700}
 .a-dsa{--tint:#bfebf5;--deep:#0b6177}.a-os{--tint:#f1ccf4;--deep:#8a2b93}.a-apt{--tint:#d9efb9;--deep:#466a0d}
 .a-hr{--tint:#ffd3cc;--deep:#a93527}
-.a-nosql{--tint:#d9edb0;--deep:#4c6010}.a-ds{--tint:#c4eedd;--deep:#0c5f4c}.a-ir{--tint:#e3d3fb;--deep:#6a2fa0}.a-oop{--tint:#f0dcbc;--deep:#6f4a12}.a-node{--tint:#cdeec0;--deep:#2f6b1f}.a-data{--tint:#ffdfa8;--deep:#8a4700}.a-stats{--tint:#c9e4f7;--deep:#1b5a80}
+.a-git{--tint:#ffd6c2;--deep:#9a3412}.a-nosql{--tint:#d9edb0;--deep:#4c6010}.a-ds{--tint:#c4eedd;--deep:#0c5f4c}.a-ir{--tint:#e3d3fb;--deep:#6a2fa0}.a-oop{--tint:#f0dcbc;--deep:#6f4a12}.a-node{--tint:#cdeec0;--deep:#2f6b1f}.a-data{--tint:#ffdfa8;--deep:#8a4700}.a-stats{--tint:#c9e4f7;--deep:#1b5a80}
 .a-dl{--tint:#d3d6ff;--deep:#3a3eae}.a-cv{--tint:#ffc9d6;--deep:#a02040}.a-cloud{--tint:#cbe5ea;--deep:#235767}
 [data-mode=dark] .a-python{--tint:#25406f;--deep:#a9c8ff}[data-mode=dark] .a-java{--tint:#65361e;--deep:#ffbd96}
 [data-mode=dark] .a-sql{--tint:#1c533e;--deep:#93e3bf}[data-mode=dark] .a-web{--tint:#662943;--deep:#ffaecb}
 [data-mode=dark] .a-ai{--tint:#40316b;--deep:#c9b5ff}[data-mode=dark] .a-nlp{--tint:#594516;--deep:#ffdc79}
 [data-mode=dark] .a-dsa{--tint:#1b4c59;--deep:#98dfef}[data-mode=dark] .a-os{--tint:#5a2b60;--deep:#efb1f5}
 [data-mode=dark] .a-apt{--tint:#3c4f1d;--deep:#c5e591}[data-mode=dark] .a-hr{--tint:#672f28;--deep:#ffb5aa}
-[data-mode=dark] .a-nosql{--tint:#3d4c16;--deep:#d3ea9c}[data-mode=dark] .a-ds{--tint:#1a4d40;--deep:#9fe6cd}[data-mode=dark] .a-ir{--tint:#46306a;--deep:#d9bffa}[data-mode=dark] .a-oop{--tint:#4d3a1c;--deep:#f0cf98}[data-mode=dark] .a-node{--tint:#2b4f22;--deep:#b2e59f}[data-mode=dark] .a-data{--tint:#5c3c12;--deep:#ffcf85}[data-mode=dark] .a-stats{--tint:#214a63;--deep:#a6d6f5}
+[data-mode=dark] .a-git{--tint:#5a2a18;--deep:#ffc2a3}[data-mode=dark] .a-nosql{--tint:#3d4c16;--deep:#d3ea9c}[data-mode=dark] .a-ds{--tint:#1a4d40;--deep:#9fe6cd}[data-mode=dark] .a-ir{--tint:#46306a;--deep:#d9bffa}[data-mode=dark] .a-oop{--tint:#4d3a1c;--deep:#f0cf98}[data-mode=dark] .a-node{--tint:#2b4f22;--deep:#b2e59f}[data-mode=dark] .a-data{--tint:#5c3c12;--deep:#ffcf85}[data-mode=dark] .a-stats{--tint:#214a63;--deep:#a6d6f5}
 [data-mode=dark] .a-dl{--tint:#333777;--deep:#bfc4ff}[data-mode=dark] .a-cv{--tint:#642639;--deep:#ffb0c4}[data-mode=dark] .a-cloud{--tint:#234a55;--deep:#a8dbe6}
 
 @layer base { * { min-width: 0; } }

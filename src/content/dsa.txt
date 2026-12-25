@@ -47,6 +47,72 @@ Index O(1), insert in the middle O(n)
 Two pointers, window, prefix sum
 ~quiz
 Deleting the first item of an array costs :: O(n) :: O(1) :: O(log n) :: O(n²) :: All others shift left.
+~fact
+The first place is number 0, because the number says **how far from the start** you are. Zero steps = first item.
+~ex python|Walk, change, add up
+
+---
+a = [5, 2, 9, 1]
+total = 0
+for i in range(len(a)):      ## i is the place: 0, 1, 2, 3.
+    total += a[i]            ## a[i] is the value there.
+    a[i] *= 2                ## Change it directly in the list.
+print(total, a)
+---
+17 [10, 4, 18, 2]
+~ex python|Reverse in place with two fingers
+No second list. One finger left, one finger right, swap, move to the middle.
+---
+a = [1, 2, 3, 4, 5]
+i, j = 0, len(a) - 1
+while i < j:                  ## Stop when the fingers meet.
+    a[i], a[j] = a[j], a[i]   ## Swap.
+    i += 1
+    j -= 1
+print(a)
+---
+[5, 4, 3, 2, 1]
+~ex python|Insert in the middle: why it is slow
+Everybody to the right must move one seat.
+---
+def insert(a, pos, x):
+    a.append(None)                         ## One more seat at the end.
+    moves = 0
+    for i in range(len(a) - 1, pos, -1):   ## From the back to the front.
+        a[i] = a[i - 1]                    ## Move one seat to the right.
+        moves += 1
+    a[pos] = x
+    return a, moves
+print(insert([1, 2, 4, 5], 2, 3))
+print(insert([1, 2, 4, 5], 0, 9))          ## At the front, all must move.
+---
+([1, 2, 3, 4, 5], 2)
+([9, 1, 2, 4, 5], 4)
+~prob Is the list sorted?
+[1, 2, 2, 5] → True
+---
+Compare each item with the next one.
+---
+def is_sorted(a):
+    return all(a[i] <= a[i + 1] for i in range(len(a) - 1))
+print(is_sorted([1, 2, 2, 5]), is_sorted([3, 1]))
+---
+True False
+~prob Balance point
+Find the place where the left sum equals the right sum. [1, 7, 3, 6, 5, 6] → 3
+---
+right = total − left − a[i]
+---
+def balance(a):
+    left, total = 0, sum(a)
+    for i, x in enumerate(a):
+        if left == total - left - x:
+            return i
+        left += x
+    return -1
+print(balance([1, 7, 3, 6, 5, 6]))
+---
+3
 
 === Strings | B | 8 | Linear structures
 ~def A string is an array of characters. In Python and Java it can't be changed in place.
@@ -84,7 +150,62 @@ Compress "aaabb" to "a3b2". :: Walk through, count while the letter is the same,
 Count, two pointers, window
 ~quiz
 Best tool to compare letter counts? :: A hash map :: A stack :: A tree :: Binary search :: Counter is a hash map.
+~fact
+Joining strings in a loop with += can be slow for long texts, because each time a new string may be built. Collect the parts in a list and use `"".join()`.
+~ex python|Two fingers: palindrome
 
+---
+def pal(s):
+    i, j = 0, len(s) - 1
+    while i < j:
+        if s[i] != s[j]:      ## One difference is enough.
+            return False
+        i += 1
+        j -= 1
+    return True
+print(pal("madam"), pal("maddm"))
+---
+True False
+~ex python|Count letters with 26 boxes
+Faster and smaller than a dictionary, if there are only small letters.
+---
+def anagram(a, b):
+    box = [0] * 26
+    for c in a:
+        box[ord(c) - 97] += 1      ## a → box 0, b → box 1, …
+    for c in b:
+        box[ord(c) - 97] -= 1
+    return all(x == 0 for x in box)
+print(anagram("listen", "silent"), anagram("cat", "car"))
+---
+True False
+~prob Group words with the same letters
+["eat", "tea", "tan", "ate"] → [['eat', 'tea', 'ate'], ['tan']]
+---
+The sorted letters are the key.
+---
+def group(ws):
+    d = {}
+    for w in ws:
+        d.setdefault("".join(sorted(w)), []).append(w)
+    return list(d.values())
+print(group(["eat", "tea", "tan", "ate"]))
+---
+[['eat', 'tea', 'ate'], ['tan']]
+~prob Is it a subsequence?
+"ace" in "abcde" → True. The order must stay the same.
+---
+One finger on the short word. Move it only at a hit.
+---
+def subseq(s, t):
+    i = 0
+    for c in t:
+        if i < len(s) and s[i] == c:
+            i += 1
+    return i == len(s)
+print(subseq("ace", "abcde"), subseq("aec", "abcde"))
+---
+True False
 === Linked Lists | I | 10 | Linear structures
 ~def A linked list is a chain of **nodes**. Each node has a value and a link to the next node.
 ~detail
@@ -139,6 +260,123 @@ No index, easy insert at head
 Slow and fast pointers
 ~quiz
 Inserting at the head of a linked list is :: O(1) :: O(n) :: O(log n) :: O(n²) :: Only one link changes.
+~fact
+“Undo” in an editor, the next song in a playlist and blocks of a blockchain all use the idea “each one knows its neighbour”.
+~ex python|Build one by hand
+A treasure hunt: each note has a value and tells you where the next note is.
+---
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+head = Node(1, Node(2, Node(3)))     ## 1 → 2 → 3
+cur, out = head, []
+while cur:                           ## None means: the end.
+    out.append(cur.val)
+    cur = cur.next                   ## Go to the next note.
+print(out)
+---
+[1, 2, 3]
+~ex python|Insert and delete: only change arrows
+
+---
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+def show(h):
+    out = []
+    while h:
+        out.append(h.val)
+        h = h.next
+    return out
+head = Node(1, Node(3))
+head.next = Node(2, head.next)      ## New node 2 points to 3, then 1 points to 2.
+print(show(head))
+head = Node(0, head)                ## New first node.
+print(show(head))
+head.next = head.next.next          ## Jump over node 1. It is gone.
+print(show(head))
+---
+[1, 2, 3]
+[0, 1, 2, 3]
+[0, 2, 3]
+~ex python|Reverse it: the number one question
+Turn each arrow around. You need three names, or you lose the rest of the list.
+---
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+def reverse(head):
+    prev = None
+    while head:
+        nxt = head.next       ## 1. Remember the rest.
+        head.next = prev      ## 2. Turn the arrow.
+        prev = head           ## 3. Move both one step.
+        head = nxt
+    return prev
+h = reverse(Node(1, Node(2, Node(3))))
+print(h.val, h.next.val, h.next.next.val)
+---
+3 2 1
+~prob Middle of a linked list
+1→2→3→4→5 → 3
+---
+Slow makes one step, fast makes two. When fast is at the end, slow is in the middle.
+---
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+def middle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+    return slow.val
+print(middle(Node(1, Node(2, Node(3, Node(4, Node(5)))))))
+---
+3
+~prob Is there a circle?
+The last node points back to an earlier one.
+---
+On a round track the fast runner catches the slow one.
+---
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+def has_cycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+        if slow is fast:
+            return True
+    return False
+a = Node(1); b = Node(2, a); a.next = b
+print(has_cycle(a), has_cycle(Node(1, Node(2))))
+---
+True False
+~prob Merge two sorted linked lists
+1→4 and 2→3 → 1 2 3 4
+---
+A dummy node in front makes it easy.
+---
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+def merge(a, b):
+    dummy = tail = Node(0)
+    while a and b:
+        if a.val <= b.val:
+            tail.next, a = a, a.next
+        else:
+            tail.next, b = b, b.next
+        tail = tail.next
+    tail.next = a or b
+    return dummy.next
+h, out = merge(Node(1, Node(4)), Node(2, Node(3))), []
+while h:
+    out.append(h.val)
+    h = h.next
+print(out)
+---
+[1, 2, 3, 4]
 
 === Stacks | B | 7 | Linear structures
 ~def A stack is **LIFO**: Last In, First Out.
@@ -179,6 +417,71 @@ LIFO, push, pop, peek
 Brackets → stack
 ~quiz
 Push 1, 2, 3, then pop. What comes out? :: 3 :: 1 :: 2 :: Nothing :: Last in, first out.
+~fact
+Your browser's Back button is a stack. So are function calls: a “stack overflow” means too many calls on that stack.
+~ex python|Plates on a table
+Last in, first out. You take the plate from the top.
+---
+stack = []
+stack.append("A")      ## push
+stack.append("B")
+stack.append("C")
+print(stack[-1])       ## peek: look at the top.
+print(stack.pop(), stack.pop(), stack)
+---
+C
+C B ['A']
+~ex python|Calculate 2 3 + 4 *
+Postfix: numbers go on the stack, a sign takes the last two.
+---
+def calc(expr):
+    st = []
+    for t in expr.split():
+        if t.isdigit():
+            st.append(int(t))
+        else:
+            b, a = st.pop(), st.pop()       ## The top one is the second number.
+            st.append(a + b if t == "+" else a - b if t == "-" else a * b)
+    return st[0]
+print(calc("2 3 + 4 *"), calc("9 4 -"))
+---
+20 5
+~prob Stack that knows its smallest item
+min() must be O(1).
+---
+Save the smallest so far together with each item.
+---
+class MinStack:
+    def __init__(self):
+        self.s = []
+    def push(self, x):
+        self.s.append((x, min(x, self.s[-1][1]) if self.s else x))
+    def pop(self):
+        return self.s.pop()[0]
+    def min(self):
+        return self.s[-1][1]
+m = MinStack()
+for x in (5, 2, 7):
+    m.push(x)
+print(m.min(), m.pop(), m.pop(), m.min())
+---
+2 7 2 5
+~prob Remove neighbours that are equal
+"abbaca" → "ca"
+---
+Same as the top? Then pop.
+---
+def clean(s):
+    st = []
+    for c in s:
+        if st and st[-1] == c:
+            st.pop()
+        else:
+            st.append(c)
+    return "".join(st)
+print(clean("abbaca"))
+---
+ca
 
 === Queues | B | 6 | Linear structures
 ~def A queue is **FIFO**: First In, First Out.
@@ -220,6 +523,80 @@ FIFO, use deque
 Priority queue = heap
 ~quiz
 BFS uses a :: Queue :: Stack :: Set only :: Tree :: It visits level by level.
+~fact
+WhatsApp messages wait in a queue while you are offline. First sent, first delivered.
+~ex python|A line at the ticket window
+First in, first out.
+---
+from collections import deque
+line = deque()
+line.append("Asha")        ## Joins at the back.
+line.append("Ravi")
+line.append("Tara")
+print(line.popleft())      ## The first person goes.
+print(list(line), line[0])
+---
+Asha
+['Ravi', 'Tara'] Ravi
+~ex python|A queue made of two stacks
+A favourite interview question. Turning a pile over changes the order.
+---
+class Queue:
+    def __init__(self):
+        self.inn, self.out = [], []
+    def put(self, x):
+        self.inn.append(x)
+    def get(self):
+        if not self.out:                         ## Only when out is empty…
+            while self.inn:
+                self.out.append(self.inn.pop())  ## …turn the whole pile over.
+        return self.out.pop()
+q = Queue()
+q.put(1); q.put(2)
+print(q.get())
+q.put(3)
+print(q.get(), q.get())
+---
+1
+2 3
+~prob Round queue with a fixed size
+put returns False when it is full.
+---
+The next place is (end + 1) % size.
+---
+class Ring:
+    def __init__(self, k):
+        self.a, self.start, self.n = [None] * k, 0, 0
+    def put(self, x):
+        if self.n == len(self.a):
+            return False
+        self.a[(self.start + self.n) % len(self.a)] = x
+        self.n += 1
+        return True
+    def get(self):
+        x = self.a[self.start]
+        self.start = (self.start + 1) % len(self.a)
+        self.n -= 1
+        return x
+r = Ring(2)
+print(r.put(1), r.put(2), r.put(3), r.get(), r.put(3), r.a)
+---
+True True False 1 True [3, 2]
+~prob Hot potato
+5 children, every 3rd one leaves. Who stays? (Josephus)
+---
+Move the first two to the back, then remove one.
+---
+from collections import deque
+def last(n, k):
+    q = deque(range(1, n + 1))
+    while len(q) > 1:
+        q.rotate(-(k - 1))
+        q.popleft()
+    return q[0]
+print(last(5, 3))
+---
+4
 
 === Hash Tables | B | 8 | Lookup and search
 ~def A hash table stores key-value pairs and finds a key in **O(1) on average**.
@@ -255,7 +632,64 @@ Hash → slot
 Average O(1), worst O(n)
 ~quiz
 Two keys in one slot is called a :: Collision :: Rotation :: Deadlock :: Overflow :: It is solved by chaining or probing.
-
+~fact
+In a group of only 23 people, the chance that two share a birthday is already over 50%. That is why hash tables must handle collisions.
+~ex python|Build a small hash table
+The key decides the drawer. Two keys in one drawer? Then the drawer holds a small list.
+---
+class HashMap:
+    def __init__(self, size=4):
+        self.boxes = [[] for _ in range(size)]
+    def _box(self, key):
+        return self.boxes[sum(map(ord, key)) % len(self.boxes)]   ## A very simple hash.
+    def put(self, key, value):
+        box = self._box(key)
+        for pair in box:
+            if pair[0] == key:          ## Key is there: change the value.
+                pair[1] = value
+                return
+        box.append([key, value])        ## New key, maybe next to another one.
+    def get(self, key):
+        for k, v in self._box(key):
+            if k == key:
+                return v
+m = HashMap()
+m.put("ab", 1); m.put("ba", 2); m.put("ab", 9)
+print(m.get("ab"), m.get("ba"), m.boxes)     ## "ab" and "ba" collide.
+---
+9 2 [[], [], [], [['ab', 9], ['ba', 2]]]
+~prob Longest run of numbers
+[100, 4, 200, 1, 3, 2] → 4, because 1 2 3 4
+---
+Put all into a set. Start counting only where x − 1 is missing.
+---
+def longest(a):
+    s, best = set(a), 0
+    for x in s:
+        if x - 1 not in s:
+            n = 1
+            while x + n in s:
+                n += 1
+            best = max(best, n)
+    return best
+print(longest([100, 4, 200, 1, 3, 2]))
+---
+4
+~prob How many parts have the sum k?
+[1, 1, 1], 2 → 2
+---
+Remember how often each running total has appeared. Look for total − k.
+---
+def count(a, k):
+    seen, total, n = {0: 1}, 0, 0
+    for x in a:
+        total += x
+        n += seen.get(total - k, 0)
+        seen[total] = seen.get(total, 0) + 1
+    return n
+print(count([1, 1, 1], 2), count([1, 2, 3], 3))
+---
+2 2
 === Searching | B | 8 | Lookup and search
 ~def Searching means finding an item. **Linear search** checks one by one. **Binary search** halves a **sorted** list each time.
 ~fig binary
@@ -298,6 +732,48 @@ Sorted → binary search
 lo = mid + 1, hi = mid − 1
 ~quiz
 Binary search on 1,000 sorted items needs at most about :: 10 checks :: 500 checks :: 1,000 checks :: 100 checks :: 2 to the power 10 is 1,024.
+~fact
+In a phone book with 1 million names, binary search needs at most 20 looks.
+~ex python|One by one, or half by half
+
+---
+def linear(a, x):
+    for i, v in enumerate(a):
+        if v == x:
+            return i, i + 1             ## Place, and number of looks.
+def binary(a, x):
+    lo, hi, looks = 0, len(a) - 1, 0
+    while lo <= hi:
+        looks += 1
+        mid = (lo + hi) // 2            ## Open the book in the middle.
+        if a[mid] == x:
+            return mid, looks
+        if a[mid] < x:
+            lo = mid + 1                ## Throw the left half away.
+        else:
+            hi = mid - 1                ## Throw the right half away.
+a = list(range(0, 2000, 2))
+print(linear(a, 1500), binary(a, 1500))
+---
+(750, 751) (750, 9)
+~prob Search in a sorted table
+Each row is sorted, and each row starts after the last one ends. Find 11.
+---
+Treat it as one long list: row = mid // columns, column = mid % columns.
+---
+def find(g, x):
+    r, c = len(g), len(g[0])
+    lo, hi = 0, r * c - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        v = g[mid // c][mid % c]
+        if v == x:
+            return True
+        lo, hi = (mid + 1, hi) if v < x else (lo, mid - 1)
+    return False
+print(find([[1, 3, 5], [7, 9, 11]], 11), find([[1, 3, 5], [7, 9, 11]], 4))
+---
+True False
 
 === Sorting | I | 12 | Lookup and search
 ~def Sorting puts items in order. Simple sorts are O(n²). Good ones are O(n log n).
@@ -1637,6 +2113,70 @@ Base case + smaller problem
 Memoization removes repeated work
 ~quiz
 Space used by recursion of depth n is at least :: O(n) :: O(1) :: O(n²) :: Zero :: Each call has a frame on the stack.
+~fact
+Google “recursion”. For years Google has asked: “Did you mean: recursion?”
+Python stops at about 1,000 calls deep, to protect you.
+~ex python|Russian dolls
+Open a doll, and inside is a smaller doll. At the smallest one you stop.
+---
+def open_doll(n):
+    if n == 0:                      ## Base case: nothing inside. Stop.
+        return "empty"
+    return f"doll{n}({open_doll(n - 1)})"   ## The same job, one size smaller.
+print(open_doll(3))
+---
+doll3(doll2(doll1(empty)))
+~ex python|Before and after the call
+Lines before the call run on the way **down**. Lines after it run on the way **up**.
+---
+def walk(n):
+    if n == 0:
+        return
+    print("down", n)
+    walk(n - 1)
+    print("up", n)
+walk(2)
+---
+down 2
+down 1
+up 1
+up 2
+~ex python|Two calls: a tree of calls
+
+---
+def ways(stairs):                    ## 1 or 2 steps at a time. How many ways?
+    if stairs <= 1:
+        return 1
+    return ways(stairs - 1) + ways(stairs - 2)   ## Last step was 1, or it was 2.
+print([ways(n) for n in range(1, 7)])
+---
+[1, 2, 3, 5, 8, 13]
+~prob Power without **
+2, 10 → 1024. Use only about log n steps.
+---
+x^10 = (x^5)², x^5 = x · (x²)²
+---
+def power(x, n):
+    if n == 0:
+        return 1
+    half = power(x, n // 2)
+    return half * half * (x if n % 2 else 1)
+print(power(2, 10), power(3, 5))
+---
+1024 243
+~prob Flatten any list
+[1, [2, [3, 4]], 5] → [1, 2, 3, 4, 5]
+---
+Is the item a list? Then call yourself.
+---
+def flat(a):
+    out = []
+    for x in a:
+        out += flat(x) if isinstance(x, list) else [x]
+    return out
+print(flat([1, [2, [3, 4]], 5]))
+---
+[1, 2, 3, 4, 5]
 
 === Trees | A | 12 | Non-linear structures
 ~def A tree is a structure of nodes with **one root** and children below, with no cycles.
@@ -1679,6 +2219,59 @@ Inorder of a BST is sorted
 Balanced O(log n), skewed O(n)
 ~quiz
 Which traversal gives sorted order in a BST? :: Inorder :: Preorder :: Postorder :: Level order :: Left, root, right.
+~fact
+Folders on your computer, the HTML of a web page and your family are all trees.
+~ex python|Build a tree and measure it
+
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+root = Node(1, Node(2, Node(4), Node(5)), Node(3))
+def size(n):
+    return 0 if not n else 1 + size(n.left) + size(n.right)      ## Me + left + right.
+def height(n):
+    return 0 if not n else 1 + max(height(n.left), height(n.right))
+def leaves(n):
+    if not n:
+        return 0
+    if not n.left and not n.right:       ## No children: a leaf.
+        return 1
+    return leaves(n.left) + leaves(n.right)
+print(size(root), height(root), leaves(root))
+---
+5 3 3
+~prob Mirror a tree
+Swap left and right everywhere.
+---
+Swap, then do the same for both children.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def mirror(n):
+    if n:
+        n.left, n.right = mirror(n.right), mirror(n.left)
+    return n
+r = mirror(Node(1, Node(2), Node(3)))
+print(r.left.val, r.right.val)
+---
+3 2
+~prob Are two trees the same?
+
+---
+Same value, same left, same right.
+---
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+def same(a, b):
+    if not a or not b:
+        return a is b
+    return a.val == b.val and same(a.left, b.left) and same(a.right, b.right)
+print(same(Node(1, Node(2)), Node(1, Node(2))), same(Node(1, Node(2)), Node(1, None, Node(2))))
+---
+True False
 
 === Graphs | A | 12 | Non-linear structures
 ~def A graph is a set of **nodes** connected by **edges**. Unlike a tree, it can have cycles and no root.
@@ -1725,6 +2318,60 @@ BFS queue, DFS stack
 O(V + E)
 ~quiz
 Shortest path without weights? :: BFS :: DFS :: Binary search :: Merge sort :: BFS reaches nearer nodes first.
+~fact
+Graph theory began in 1736, when Leonhard Euler asked if one can cross all seven bridges of Königsberg exactly once. Answer: no.
+~ex python|BFS: like a wave in water
+First all neighbours, then their neighbours. It finds the shortest way.
+---
+from collections import deque
+g = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": ["E"], "E": []}
+def bfs(start):
+    seen, q, order = {start}, deque([start]), []
+    while q:
+        x = q.popleft()              ## The oldest one first.
+        order.append(x)
+        for y in g[x]:
+            if y not in seen:        ## Don't visit twice, or you run in circles.
+                seen.add(y)
+                q.append(y)
+    return order
+print(bfs("A"))
+---
+['A', 'B', 'C', 'D', 'E']
+~ex python|DFS: like a maze
+Go as deep as possible, then come back.
+---
+g = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": ["E"], "E": []}
+def dfs(x, seen):
+    seen.append(x)
+    for y in g[x]:
+        if y not in seen:
+            dfs(y, seen)             ## Go deeper first.
+    return seen
+print(dfs("A", []))
+---
+['A', 'B', 'D', 'E', 'C']
+~prob Count the islands
+1 = land, 0 = water. [[1,1,0],[0,0,0],[0,1,1]] → 2
+---
+Find land, count 1, then sink the whole island with DFS.
+---
+def islands(g):
+    def sink(r, c):
+        if 0 <= r < len(g) and 0 <= c < len(g[0]) and g[r][c] == 1:
+            g[r][c] = 0
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                sink(r + dr, c + dc)
+    n = 0
+    for r in range(len(g)):
+        for c in range(len(g[0])):
+            if g[r][c] == 1:
+                n += 1
+                sink(r, c)
+    return n
+print(islands([[1, 1, 0], [0, 0, 0], [0, 1, 1]]))
+---
+2
 
 === Tree Traversals | I | 13 | Trees
 ~def A traversal visits **every node once**. The name tells you when the **root** is visited.
@@ -2456,6 +3103,28 @@ Giving Big O in seconds
 Drop constants, keep the biggest term
 ~quiz
 O(n² + 5n + 100) is :: O(n²) :: O(5n) :: O(n³) :: O(100) :: The biggest term wins.
+~fact
+The O stands for “Ordnung”, the German word for order. The mathematician Paul Bachmann used it first in 1894.
+~ex python|Watch the numbers grow
+
+---
+import math
+print("n    log n   n log n     n*n")
+for n in (8, 64, 1024):
+    print(f"{n:<5}{int(math.log2(n)):<8}{int(n * math.log2(n)):<12}{n * n}")
+---
+n    log n   n log n     n*n
+8    3       24          64
+64   6       384         4096
+1024 10      10240       1048576
+~prob What is the complexity?
+Say it before you open the answer: `for i in range(n): for j in range(10): …`
+---
+The inner loop is always 10. It doesn't grow.
+---
+print("O(n), because 10 is a constant")
+---
+O(n), because 10 is a constant
 
 === Time Complexity | B | 6 | Complexity
 ~def Time complexity counts **how many steps** an algorithm takes as input grows.
@@ -2486,6 +3155,28 @@ Limits hint at the solution
 Doubling or halving → log n
 ~quiz
 for i in range(n): for j in range(10) is :: O(n) :: O(n²) :: O(10ⁿ) :: O(log n) :: 10 is a constant.
+~ex python|Read the loops
+
+---
+def a(n):                 ## One loop: O(n)
+    c = 0
+    for _ in range(n): c += 1
+    return c
+def b(n):                 ## Two loops one after the other: n + n = O(n)
+    return a(n) + a(n)
+def d(n):                 ## i doubles: O(log n)
+    c, i = 0, 1
+    while i < n:
+        i *= 2
+        c += 1
+    return c
+def e(n):                 ## n times a halving: O(n log n)
+    return sum(d(n) for _ in range(n))
+print([f(16) for f in (a, b, d, e)], [f(32) for f in (a, b, d, e)])
+---
+[16, 32, 4, 64] [32, 64, 5, 160]
+~fact
+In a coding test, about 10⁷ to 10⁸ simple steps fit into one second in C++. In Python plan with about 10⁷.
 
 === Space Complexity | B | 5 | Complexity
 ~def Space complexity is the **extra memory** an algorithm needs as input grows.
@@ -2510,4 +3201,1366 @@ Extra memory only
 Hash map: O(n) space for O(n) time
 ~quiz
 Merge sort's usual extra space is :: O(n) :: O(1) :: O(n²) :: O(log n) only :: It needs a temporary list for merging.
+~ex python|Same result, different memory
 
+---
+def rev_new(a):                 ## A second list: O(n) extra space.
+    return a[::-1]
+def rev_same(a):                ## Only two fingers: O(1) extra space.
+    i, j = 0, len(a) - 1
+    while i < j:
+        a[i], a[j] = a[j], a[i]
+        i, j = i + 1, j - 1
+    return a
+print(rev_new([1, 2, 3]), rev_same([1, 2, 3]))
+---
+[3, 2, 1] [3, 2, 1]
+~fact
+Recursion also needs space. A function that calls itself n deep uses O(n) memory for the call stack.
+
+=== How to Solve Any Coding Question | B | 12 | Coding round patterns
+~def A **six-step plan** for questions you have never seen. Most freshers fail because they type too early, not because they know too little.
+~why When you are nervous, your head is empty. A plan gives your hands something to do.
+~detail
+**1. Repeat** the question in your own words. **2. Example:** do a small one by hand. **3. Simple way first:** say the slow solution and its Big O. **4. Pattern:** which words in the question help you? **5. Write** clean code. **6. Test:** normal, empty, one item, equal items, negative.
+Look at the **size of n** in the question. It tells you which speed is needed.
+~how
+“Find two numbers with sum k in a sorted list” :: The question.
+[1, 3, 4, 6], k = 7 :: By hand: 3 + 4 or 1 + 6.
+Slow way :: All pairs, O(n²).
+Word “sorted” :: → two pointers, O(n).
+Write it :: 6 lines.
+Test :: Empty list, no pair, equal numbers.
+~dia chain The six steps
+Repeat :: In your own words.
+Example :: Small, by hand.
+Slow way :: Say it with Big O.
+Pattern :: Which word helps?
+Write :: Clear names.
+Test :: Strange inputs.
+~world A detective doesn't run out of the door. He first looks at the room.
+~code python
+def pair(a, k):                    # the slow way first: it is always better than nothing
+    for i in range(len(a)):
+        for j in range(i + 1, len(a)):
+            if a[i] + a[j] == k:
+                return a[i], a[j]
+def pair_fast(a, k):               # the list is sorted: two pointers
+    i, j = 0, len(a) - 1
+    while i < j:
+        s = a[i] + a[j]
+        if s == k:
+            return a[i], a[j]
+        if s < k:
+            i += 1                 ## Too small: move the left finger up.
+        else:
+            j -= 1                 ## Too big: move the right finger down.
+print(pair([1, 3, 4, 6], 7), pair_fast([1, 3, 4, 6], 7), pair_fast([], 7))
+~out
+(1, 6) (1, 6) None
+~table The word tells you the pattern
+In the question | Think of
+sorted | Binary search, two pointers
+part of a list, neighbours, “longest … without …” | Sliding window
+sum between i and j, many times | Prefix sum
+seen before, duplicates, pairs | Set or dictionary
+all possible … | Backtracking
+smallest / largest number of …, in how many ways | Dynamic programming
+top k, k-th largest | Heap
+brackets, next bigger | Stack
+shortest way, levels | BFS
+connected, islands | DFS
+~table How fast must it be?
+n up to | Okay
+20 | O(2ⁿ)
+500 | O(n³)
+5,000 | O(n²)
+100,000 or more | O(n log n) or O(n)
+~iq
+What do you do if you have no idea? :: I say the slow solution aloud, try a small example by hand, and watch what I do. Often my hand uses a pattern.
+Is it okay to ask questions? :: Yes, it is good. Is the list sorted? Can it be empty? Negative numbers?
+Should I speak while coding? :: Yes, short sentences. The interviewer can only judge what he hears.
+~mis
+Typing at once
+Being silent for five minutes
+~rev
+Repeat, example, slow, pattern, write, test
+~quiz
+n = 200,000. O(n²) is :: Too slow :: Fine :: Perfect :: Always right :: 40 billion steps.
+“Longest part without repeating letters” :: Sliding window :: Heap :: BFS :: Sorting :: A part of neighbours.
+
+=== Two Pointers | B | 12 | Coding round patterns
+~def Two fingers on one list. They move towards each other or in the same direction. So **one pass** is enough where two loops were needed.
+~detail
+**From both ends:** the list is sorted, or you compare left and right (palindrome, pair with a sum, container with water).
+**Same direction:** one finger reads, one finger writes (remove duplicates, move zeros).
+Each finger only moves forward, so all together it is O(n).
+~how
+[1, 3, 4, 6, 9], sum 10 :: left = 1, right = 9
+1 + 9 = 10 :: Found at once!
+If too small :: left goes right.
+If too big :: right goes left.
+~dia versus Two kinds
+From both ends | Same direction
+← → towards the middle | reader and writer →→
+Sorted list, palindrome | Remove, move, clean
+pair with sum k | remove duplicates
+~world Two people search for a lost ring on a street. One starts at each end, and they meet in the middle.
+~code python
+def remove_doubles(a):              # the list is sorted
+    w = 1                           ## The writer: next free place.
+    for r in range(1, len(a)):      ## The reader looks at everything.
+        if a[r] != a[r - 1]:        ## Something new?
+            a[w] = a[r]             ## Write it down.
+            w += 1
+    return a[:w]
+print(remove_doubles([1, 1, 2, 3, 3, 3, 4]))
+~out
+[1, 2, 3, 4]
+~ex python|Three numbers with sum 0
+Fix one number, then use two pointers for the rest.
+---
+def three(a):
+    a.sort()
+    out = []
+    for i in range(len(a) - 2):
+        if i and a[i] == a[i - 1]:       ## Same start as before: skip.
+            continue
+        l, r = i + 1, len(a) - 1
+        while l < r:
+            s = a[i] + a[l] + a[r]
+            if s < 0: l += 1
+            elif s > 0: r -= 1
+            else:
+                out.append([a[i], a[l], a[r]])
+                l += 1
+                while l < r and a[l] == a[l - 1]:   ## Skip equal numbers.
+                    l += 1
+    return out
+print(three([-1, 0, 1, 2, -1, -4]))
+---
+[[-1, -1, 2], [-1, 0, 1]]
+~prob Most water between two walls
+[1, 8, 6, 2, 5, 4, 8, 3, 7] → 49
+---
+Area = smaller wall × distance. Always move the smaller wall.
+---
+def water(h):
+    i, j, best = 0, len(h) - 1, 0
+    while i < j:
+        best = max(best, min(h[i], h[j]) * (j - i))
+        if h[i] < h[j]:
+            i += 1
+        else:
+            j -= 1
+    return best
+print(water([1, 8, 6, 2, 5, 4, 8, 3, 7]))
+---
+49
+~prob Squares in sorted order
+[-4, -1, 0, 3, 10] → [0, 1, 9, 16, 100]
+---
+The biggest square is always at one of the two ends. Fill from the back.
+---
+def squares(a):
+    i, j, out = 0, len(a) - 1, []
+    while i <= j:
+        if abs(a[i]) > abs(a[j]):
+            out.append(a[i] ** 2); i += 1
+        else:
+            out.append(a[j] ** 2); j -= 1
+    return out[::-1]
+print(squares([-4, -1, 0, 3, 10]))
+---
+[0, 1, 9, 16, 100]
+~iq
+Why does two pointers work for a pair with sum k? :: The list is sorted. If the sum is too small, only a bigger left number can help. So I can throw the old one away safely.
+What is the complexity? :: O(n) time, because each pointer moves at most n steps, and O(1) space.
+~mis
+Using it for pairs in an unsorted list. Sort first, or use a dictionary
+~rev
+Sorted + pair → both ends
+Clean in place → reader and writer
+~quiz
+Pair with sum k in an unsorted list, one pass :: Dictionary :: Two pointers :: Stack :: Heap :: Two pointers needs a sorted list.
+Water problem: which wall moves? :: The smaller one :: The bigger one :: Both :: Always left :: Only a higher small wall can help.
+
+=== Sliding Window | I | 14 | Coding round patterns
+~def A window over **neighbours**. It moves over the list, one item comes in and one goes out. You never calculate everything again.
+~why Very common in tests: “longest”, “shortest” or “maximum” of a **connected part**.
+~detail
+**Fixed size:** always k items. New sum = old sum + new item − item that left.
+**Flexible size:** make it bigger on the right. If a rule is broken, make it smaller from the left, until it is okay again.
+Both ends only move forward, so it is O(n).
+~how
+[2, 1, 5, 1, 3], k = 3 ::
+First window 2 + 1 + 5 :: 8
+Move: + 1 − 2 :: 7
+Move: + 3 − 1 :: 9
+Best :: 9
+~dia chain The flexible window
+Right end goes forward :: Take a new item in.
+Rule broken? :: For example a double letter.
+Left end follows :: Until it is okay again.
+Measure :: Is it the longest so far?
+Repeat :: To the end.
+~world You look out of a train window. New trees come in on one side, old ones leave on the other. You don't rebuild the whole view.
+~code python
+def best_sum(a, k):
+    s = best = sum(a[:k])                ## The first window, calculated once.
+    for i in range(k, len(a)):
+        s += a[i] - a[i - k]             ## One comes in, one goes out.
+        best = max(best, s)
+    return best
+print(best_sum([2, 1, 5, 1, 3], 3))
+~out
+9
+~ex python|Longest part without repeating letters
+The most famous window question.
+---
+def longest(s):
+    seen, left, best = {}, 0, 0
+    for right, c in enumerate(s):
+        if c in seen and seen[c] >= left:   ## c is already inside the window.
+            left = seen[c] + 1              ## Jump behind the old one.
+        seen[c] = right
+        best = max(best, right - left + 1)
+    return best
+print(longest("abcabcbb"), longest("bbbb"), longest("pwwkew"))
+---
+3 1 3
+~prob Shortest part with a sum of at least k
+[2, 3, 1, 2, 4, 3], 7 → 2, because 4 + 3
+---
+Grow until the sum is enough, then shrink as long as it stays enough.
+---
+def shortest(a, k):
+    left = s = 0
+    best = len(a) + 1
+    for right, x in enumerate(a):
+        s += x
+        while s >= k:
+            best = min(best, right - left + 1)
+            s -= a[left]
+            left += 1
+    return best if best <= len(a) else 0
+print(shortest([2, 3, 1, 2, 4, 3], 7))
+---
+2
+~prob Longest part with at most 2 kinds of fruit
+[1, 2, 1, 2, 3] → 4
+---
+A dictionary counts what is in the window.
+---
+def fruits(a):
+    count, left, best = {}, 0, 0
+    for right, x in enumerate(a):
+        count[x] = count.get(x, 0) + 1
+        while len(count) > 2:
+            y = a[left]
+            count[y] -= 1
+            if count[y] == 0:
+                del count[y]
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+print(fruits([1, 2, 1, 2, 3]))
+---
+4
+~iq
+When do you use a sliding window? :: When the question is about a connected part and I can update the result by adding one item and removing one.
+Why is it O(n) although there is a while in the for? :: The left end moves at most n steps in the whole run, not for each right step.
+When does it not work? :: For sums with negative numbers, because growing doesn't always make the sum bigger. Then I use prefix sums with a dictionary.
+~mis
+Calculating sum(window) again in each step
+~rev
+Connected part → window
+One in, one out
+~quiz
+Window from left to right has the length :: right − left + 1 :: right − left :: right + left :: left − right :: Both ends count.
+Sliding window needs items that are :: Neighbours :: Sorted :: Unique :: Positive and even :: A connected part.
+
+=== Prefix Sum | B | 9 | Coding round patterns
+~def Save the **running total** once. Then the sum of any part is just **one subtraction**.
+~detail
+prefix[i] = sum of the first i items. Sum from i to j = prefix[j + 1] − prefix[i].
+Building: O(n). Each question after that: O(1).
+With a dictionary of totals it also finds parts with a certain sum, even with negative numbers.
+~how
+a = [3, 1, 4, 2] ::
+prefix = [0, 3, 4, 8, 10] :: Running totals.
+Sum of 1, 4, 2 :: 10 − 3 = 7
+~dia chain One subtraction
+Total up to the end of the part :: 10
+minus total before the part :: 3
+Sum of the part :: 7
+~world The kilometre counter of a car. To know the way between two cities, subtract the two numbers. You don't drive again.
+~code python
+a = [3, 1, 4, 2]
+p = [0]
+for x in a:
+    p.append(p[-1] + x)              ## Old total + new item.
+print(p)
+def part(i, j):
+    return p[j + 1] - p[i]           ## Everything up to j, minus everything before i.
+print(part(1, 3), part(0, 1), part(2, 2))
+~out
+[0, 3, 4, 8, 10]
+7 4 4
+~prob Product of all others, without division
+[1, 2, 3, 4] → [24, 12, 8, 6]
+---
+Products from the left, then multiply with products from the right.
+---
+def others(a):
+    out, left = [], 1
+    for x in a:
+        out.append(left)
+        left *= x
+    right = 1
+    for i in range(len(a) - 1, -1, -1):
+        out[i] *= right
+        right *= a[i]
+    return out
+print(others([1, 2, 3, 4]))
+---
+[24, 12, 8, 6]
+~prob Longest part with as many 0s as 1s
+[0, 1, 0] → 2
+---
+Count 0 as −1. The same total twice means: sum 0 between them.
+---
+def equal(a):
+    first, total, best = {0: -1}, 0, 0
+    for i, x in enumerate(a):
+        total += 1 if x else -1
+        if total in first:
+            best = max(best, i - first[total])
+        else:
+            first[total] = i
+    return best
+print(equal([0, 1, 0]), equal([0, 0, 1, 1, 0]))
+---
+2 4
+~iq
+Why does the prefix list start with 0? :: So a part that starts at the first item works without a special case.
+When is it better than a sliding window? :: For many questions about different parts, and when there are negative numbers.
+~mis
+Forgetting the + 1 for the end
+~rev
+Build once, subtract often
+~quiz
+Sum of i to j :: p[j+1] − p[i] :: p[j] − p[i] :: p[i] − p[j] :: p[j] + p[i] :: The end is included.
+1,000 sum questions on a list. Best is :: Prefix sum :: A loop each time :: Sorting :: A stack :: Each answer is O(1).
+
+=== Monotonic Stack | I | 11 | Coding round patterns
+~def A stack that stays **sorted**. It answers: “Where is the **next bigger** item?” for all items in one pass.
+~detail
+Go from left to right. As long as the new item is bigger than the top, the top has found its answer: pop it.
+Each item goes in once and out once, so it is O(n).
+Used for: next greater element, daily temperatures, stock span, largest rectangle.
+~how
+[2, 1, 5] ::
+2 :: Stack: 2
+1 is smaller :: Stack: 2, 1
+5 is bigger than 1 :: Answer for 1 is 5. Pop.
+5 is bigger than 2 :: Answer for 2 is 5. Pop.
+5 stays :: No bigger one → −1
+~dia chain For each new item
+New item :: 5
+Bigger than the top? :: 5 > 1, yes.
+Pop the top :: Its answer is 5.
+Ask again :: 5 > 2, yes.
+Push the new one :: It waits for its answer.
+~world People in a queue look forward for someone taller. When a tall person comes, all shorter ones have their answer and can sit down.
+~code python
+def next_bigger(a):
+    out, st = [-1] * len(a), []          ## The stack keeps places that still wait.
+    for i, x in enumerate(a):
+        while st and a[st[-1]] < x:      ## x is the answer for the top.
+            out[st.pop()] = x
+        st.append(i)                     ## Now i waits too.
+    return out
+print(next_bigger([2, 1, 5, 3, 4]))
+~out
+[5, 5, -1, 4, -1]
+~prob How many days until it is warmer?
+[73, 74, 75, 71, 69, 72, 76] → [1, 1, 4, 2, 1, 1, 0]
+---
+Same idea, but save the distance.
+---
+def warmer(t):
+    out, st = [0] * len(t), []
+    for i, x in enumerate(t):
+        while st and t[st[-1]] < x:
+            j = st.pop()
+            out[j] = i - j
+        st.append(i)
+    return out
+print(warmer([73, 74, 75, 71, 69, 72, 76]))
+---
+[1, 1, 4, 2, 1, 1, 0]
+~prob Largest rectangle in a bar chart
+[2, 1, 5, 6, 2, 3] → 10
+---
+When a bar is popped, it can't grow further to the right.
+---
+def largest(h):
+    st, best = [], 0
+    for i, x in enumerate(h + [0]):
+        while st and h[st[-1]] >= x:
+            high = h[st.pop()]
+            wide = i - (st[-1] + 1 if st else 0)
+            best = max(best, high * wide)
+        st.append(i)
+    return best
+print(largest([2, 1, 5, 6, 2, 3]))
+---
+10
+~iq
+Why is it O(n) with a while loop inside? :: Every item is pushed once and popped at most once. So there are at most 2n stack actions.
+Values or places on the stack? :: Usually places, because then I have the value and the distance.
+~mis
+Forgetting the items that stay on the stack. They have no bigger one
+~rev
+Next bigger / smaller → monotonic stack
+~quiz
+Each item is pushed :: Once :: n times :: Twice :: Never :: And popped at most once.
+“Next greater element” needs a :: Stack :: Queue :: Heap :: Trie :: The last waiting one is answered first.
+
+=== Backtracking | I | 13 | Coding round patterns
+~def Try a choice, go on, and if it doesn't work, **take it back** and try the next one. It finds **all** possible answers.
+~detail
+Three words: **choose, explore, un-choose.**
+The template: if finished → save a copy. Otherwise, for each choice: add it, call yourself, remove it.
+**Pruning:** stop early if it can't work any more. That saves most of the time.
+It is slow by nature: 2ⁿ or n!. So n is small in such questions, up to about 20.
+~how
+Subsets of [1, 2] :: Start with []
+Choose 1 :: [1]
+Choose 2 :: [1, 2] → save, take 2 back
+Take 1 back :: []
+Choose 2 :: [2]
+~dia loop Choose, explore, un-choose
+Choose :: Put one item in.
+Explore :: Call yourself.
+Finished? :: Save a copy.
+Un-choose :: Take it out again.
+Next choice :: Until none is left.
+~world A maze with a thread. At a dead end you follow the thread back to the last crossing and take the next way.
+~code python
+def subsets(a):
+    out, cur = [], []
+    def go(i):
+        out.append(cur[:])            ## Save a copy, because cur keeps changing.
+        for j in range(i, len(a)):
+            cur.append(a[j])          ## Choose.
+            go(j + 1)                 ## Explore.
+            cur.pop()                 ## Un-choose.
+    go(0)
+    return out
+print(subsets([1, 2, 3]))
+~out
+[[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]
+~ex python|All correct brackets
+n = 3 → 5 answers
+---
+def brackets(n):
+    out = []
+    def go(s, open_, close):
+        if len(s) == 2 * n:
+            out.append(s)
+            return
+        if open_ < n:                  ## May I still open one?
+            go(s + "(", open_ + 1, close)
+        if close < open_:              ## Close only what is open.
+            go(s + ")", open_, close + 1)
+    go("", 0, 0)
+    return out
+print(brackets(3))
+---
+['((()))', '(()())', '(())()', '()(())', '()()()']
+~prob Which numbers add up to k?
+[2, 3, 6, 7], 7, each may be used many times → [[2, 2, 3], [7]]
+---
+Go on with the same number, and stop when the rest is negative.
+---
+def combos(a, k):
+    out = []
+    def go(i, cur, rest):
+        if rest == 0:
+            out.append(cur)
+        for j in range(i, len(a)):
+            if a[j] <= rest:
+                go(j, cur + [a[j]], rest - a[j])
+    go(0, [], k)
+    return out
+print(combos([2, 3, 6, 7], 7))
+---
+[[2, 2, 3], [7]]
+~prob N queens
+Place 6 queens so that none attacks another. How many ways?
+---
+One queen per row. Remember used columns and both diagonals.
+---
+def queens(n, r=0, cols=(), d1=(), d2=()):
+    if r == n:
+        return 1
+    return sum(queens(n, r + 1, cols + (c,), d1 + (r - c,), d2 + (r + c,))
+               for c in range(n) if c not in cols and r - c not in d1 and r + c not in d2)
+print(queens(4), queens(6))
+---
+2 4
+~iq
+What is the difference between recursion and backtracking? :: Backtracking uses recursion, but it also takes the last choice back to try others.
+Why do you save cur[:]? :: cur is one list that keeps changing. Without a copy, all answers would be the same empty list at the end.
+What is pruning? :: Cutting a way that can't lead to an answer, for example when the sum is already too big.
+~mis
+Forgetting to take the choice back
+Saving the list without a copy
+~rev
+Choose, explore, un-choose
+~quiz
+A list with n items has how many subsets? :: 2ⁿ :: n² :: n! :: 2n :: Each item is in or out.
+out.append(cur) without a copy gives :: Wrong answers :: An error :: Faster code :: Sorted answers :: All point to the same list.
+
+=== Greedy Algorithms | I | 11 | Coding round patterns
+~def Always take the **best choice right now**, and never look back. Fast and simple, but it isn't always correct.
+~detail
+Usually you **sort first**, then walk through once.
+It works if the best small step also leads to the best whole result. You must be able to say **why**.
+If you find one example where it fails, use dynamic programming.
+~how
+Change for ₹93 :: Coins 50, 20, 10, 2, 1
+Take the biggest that fits :: 50 → rest 43
+20, 20 :: rest 3
+2, 1 :: Done, 5 coins.
+Coins 1, 3, 4 and amount 6 :: Greedy: 4 + 1 + 1. Better: 3 + 3!
+~dia versus Greedy or DP?
+Greedy | Dynamic programming
+One choice, never back | Compares all choices
+Usually O(n log n) | Usually O(n × m)
+Needs a proof | Always correct
+Meeting rooms | Coin change with any coins
+~world Eating at a buffet with a small plate: you always take what you like most right now.
+~code python
+def meetings(ms):                       # how many meetings fit into one room?
+    ms.sort(key=lambda m: m[1])         ## The one that ENDS first leaves the most time.
+    count, free = 0, 0
+    for start, end in ms:
+        if start >= free:               ## Is the room free?
+            count += 1
+            free = end
+    return count
+print(meetings([(1, 3), (2, 5), (4, 6), (6, 7), (5, 8)]))
+~out
+3
+~ex python|When greedy fails
+
+---
+def greedy(coins, x):
+    n = 0
+    for c in sorted(coins, reverse=True):   ## The biggest coin first.
+        n += x // c
+        x %= c
+    return n
+print("coins 1, 5, 10 for 15:", greedy([1, 5, 10], 15), "coins, right")
+print("coins 1, 3, 4 for 6:", greedy([1, 3, 4], 6), "coins, but 3 + 3 needs only 2")
+---
+coins 1, 5, 10 for 15: 2 coins, right
+coins 1, 3, 4 for 6: 3 coins, but 3 + 3 needs only 2
+~prob Can you reach the end?
+Each number says how far you may jump. [2, 3, 1, 1, 4] → True, [3, 2, 1, 0, 4] → False
+---
+Remember the furthest place you can reach.
+---
+def reach(a):
+    far = 0
+    for i, x in enumerate(a):
+        if i > far:
+            return False
+        far = max(far, i + x)
+    return True
+print(reach([2, 3, 1, 1, 4]), reach([3, 2, 1, 0, 4]))
+---
+True False
+~prob Join overlapping times
+[[1, 3], [2, 6], [8, 10]] → [[1, 6], [8, 10]]
+---
+Sort by start. Does it begin before the last one ends?
+---
+def merge(iv):
+    out = []
+    for s, e in sorted(iv):
+        if out and s <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return out
+print(merge([[1, 3], [2, 6], [8, 10]]))
+---
+[[1, 6], [8, 10]]
+~prob How many platforms does the station need?
+Arrivals [900, 940, 950], departures [910, 1200, 1120] → 2
+---
+Sort both lists. A train comes before one leaves → one more platform.
+---
+def platforms(arr, dep):
+    arr.sort(); dep.sort()
+    j = now = best = 0
+    for a in arr:
+        while dep[j] < a:
+            j += 1
+            now -= 1
+        now += 1
+        best = max(best, now)
+    return best
+print(platforms([900, 940, 950], [910, 1200, 1120]))
+---
+2
+~iq
+What is a greedy algorithm? :: It takes the best local choice in each step and never changes it.
+Why sort meetings by end and not by start? :: The earliest end leaves the most free time for others. A meeting that starts early may block the whole day.
+Name famous greedy algorithms. :: Dijkstra, Kruskal, Prim, Huffman coding.
+~mis
+Using greedy without checking a counterexample
+~rev
+Sort, take the best now, say why
+~quiz
+Most meetings in one room: sort by :: End time :: Start time :: Length :: Name :: Earliest end leaves most time.
+Coins 1, 3, 4 and amount 6. Greedy gives :: 3 coins :: 2 coins :: 6 coins :: 1 coin :: 4 + 1 + 1.
+=== Bit Manipulation | I | 11 | Coding round patterns
+~def Computers store numbers as **bits**, 0 and 1. With a few bit tricks, some questions become one line.
+~detail
+`&` both 1. `|` at least one 1. `^` exactly one 1 (different). `~` turns around. `<<` times 2. `>>` divided by 2.
+**Tricks:** `n & 1` → odd? `n & (n - 1)` removes the last 1. `x ^ x = 0`, `x ^ 0 = x`. A power of two has exactly one 1.
+~how
+5 = 101, 3 = 011 ::
+5 & 3 :: 001 = 1
+5 | 3 :: 111 = 7
+5 ^ 3 :: 110 = 6
+5 << 1 :: 1010 = 10
+~dia versus & and ^
+AND & | XOR ^
+1 only if both are 1 | 1 only if different
+Test a bit | Pairs disappear
+n & 1: odd? | a ^ a = 0
+~world Light switches in a row. Each switch is a bit: on or off.
+~code python
+print(bin(13), int("1101", 2))        ## 13 = 8 + 4 + 1
+print(13 & 1, 12 & 1)                 ## The last bit: odd or even.
+def ones(n):
+    c = 0
+    while n:
+        n &= n - 1                    ## Deletes the last 1.
+        c += 1
+    return c
+print(ones(13), ones(16))
+print([n for n in range(1, 40) if n & (n - 1) == 0])   ## Powers of two.
+~out
+0b1101 13
+1 0
+3 1
+[1, 2, 4, 8, 16, 32]
+~prob Swap without a third box
+
+---
+XOR three times.
+---
+a, b = 5, 9
+a ^= b
+b ^= a
+a ^= b
+print(a, b)
+---
+9 5
+~prob Missing number from 0 to n
+[3, 0, 1] → 2
+---
+XOR all places and all values. Pairs disappear.
+---
+def missing(a):
+    r = len(a)
+    for i, x in enumerate(a):
+        r ^= i ^ x
+    return r
+print(missing([3, 0, 1]))
+---
+2
+~prob All subsets with bits
+["a", "b"] → 4 subsets
+---
+Count from 0 to 2ⁿ − 1. Each bit says: in or out.
+---
+a = ["a", "b"]
+print([[a[i] for i in range(len(a)) if m >> i & 1] for m in range(1 << len(a))])
+---
+[[], ['a'], ['b'], ['a', 'b']]
+~iq
+How do you check if a number is a power of two? :: n > 0 and n & (n − 1) == 0, because it has only one 1.
+Why does XOR find the single number? :: Equal numbers cancel to 0, and 0 ^ x is x. The order doesn't matter.
+~mis
+Forgetting brackets: == comes before & in many languages. In Python & is stronger than ==, but brackets are still safer
+~rev
+& test, ^ pairs, << times 2
+~quiz
+6 ^ 6 :: 0 :: 6 :: 12 :: 1 :: Equal numbers cancel.
+8 & 7 :: 0 :: 8 :: 15 :: 7 :: 1000 and 0111 share no 1.
+
+=== Matrix Problems | I | 12 | Coding round patterns
+~def A matrix is a table: **row first, then column**. Most questions need only good borders and one trick.
+~detail
+Size: rows = len(g), columns = len(g[0]).
+**Neighbours:** (r+1, c), (r−1, c), (r, c+1), (r, c−1). Always check the border.
+**Turn 90°:** rows ↔ columns (transpose), then reverse each row.
+**Spiral:** four borders that move inwards.
+~how
+1 2 3 / 4 5 6 / 7 8 9 ::
+Transpose :: 1 4 7 / 2 5 8 / 3 6 9
+Reverse each row :: 7 4 1 / 8 5 2 / 9 6 3
+~dia chain Spiral: four borders
+Top row :: left → right, then top + 1
+Right column :: down, then right − 1
+Bottom row :: right → left, then bottom − 1
+Left column :: up, then left + 1
+~world Mowing a lawn from the outside to the inside.
+~code python
+def spiral(g):
+    out = []
+    while g:
+        out += g.pop(0)                       ## Take the first row.
+        g = [list(r) for r in zip(*g)][::-1]  ## Turn the rest to the left.
+    return out
+print(spiral([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))
+~out
+[1, 2, 3, 6, 9, 8, 7, 4, 5]
+~ex python|Turn it in place
+
+---
+g = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+n = len(g)
+for r in range(n):
+    for c in range(r + 1, n):                  ## Only above the diagonal, or you swap twice.
+        g[r][c], g[c][r] = g[c][r], g[r][c]
+for row in g:
+    row.reverse()
+print(g)
+---
+[[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+~prob Set rows and columns to zero
+If a cell is 0, its whole row and column become 0.
+---
+First remember rows and columns, then write.
+---
+def zero(g):
+    rs = {r for r, row in enumerate(g) if 0 in row}
+    cs = {c for c in range(len(g[0])) if any(row[c] == 0 for row in g)}
+    return [[0 if r in rs or c in cs else v for c, v in enumerate(row)] for r, row in enumerate(g)]
+print(zero([[1, 2, 3], [4, 0, 6], [7, 8, 9]]))
+---
+[[1, 0, 3], [0, 0, 0], [7, 0, 9]]
+~prob Search where rows and columns are sorted
+Find 5 in [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
+---
+Start at the top right. Too big → left, too small → down.
+---
+def find(g, x):
+    r, c = 0, len(g[0]) - 1
+    while r < len(g) and c >= 0:
+        if g[r][c] == x:
+            return r, c
+        if g[r][c] > x:
+            c -= 1
+        else:
+            r += 1
+print(find([[1, 4, 7], [2, 5, 8], [3, 6, 9]], 5), find([[1]], 3))
+---
+(1, 1) None
+~iq
+What is the complexity of visiting a matrix? :: O(rows × columns).
+Why start at the top right in a sorted matrix? :: From there, one direction is only bigger and one is only smaller. So each step removes a whole row or column.
+~mis
+Mixing up g[r][c] and g[c][r]
+~rev
+Transpose + reverse = turn
+~quiz
+g[1][2] is :: Row 1, column 2 :: Row 2, column 1 :: Item 3 :: The sum :: Row first.
+Neighbours of an inner cell (no diagonal) :: 4 :: 8 :: 2 :: 6 :: Up, down, left, right.
+
+=== Coding Round Mock Tests | I | 40 | Coding round patterns
+~def Three small tests like in a real drive. **45 minutes for each, no help.** Then open the solutions.
+~detail
+Set a timer on your phone. Write on paper or in an empty file. After the test, write down only one thing you want to do better.
+~world A driving test. You don't practise the theory there, you just drive.
+~prob Test 1, question 1: count and print
+Print each letter with its count in order of appearance: "hello" → h1e1l2o1
+---
+A dictionary keeps the order.
+---
+def f(s):
+    d = {}
+    for c in s:
+        d[c] = d.get(c, 0) + 1
+    return "".join(c + str(n) for c, n in d.items())
+print(f("hello"))
+---
+h1e1l2o1
+~prob Test 1, question 2: sum until one digit
+9875 → 29 → 11 → 2
+---
+Repeat while n > 9.
+---
+def one_digit(n):
+    while n > 9:
+        n = sum(map(int, str(n)))
+    return n
+print(one_digit(9875))
+---
+2
+~prob Test 1, question 3: chocolates for children
+Each child gets one packet. Choose packets so that (biggest − smallest) is as small as possible. [7, 3, 2, 4, 9, 12, 56], 3 children → 2
+---
+Sort, then a window of size m.
+---
+def choc(a, m):
+    a.sort()
+    return min(a[i + m - 1] - a[i] for i in range(len(a) - m + 1))
+print(choc([7, 3, 2, 4, 9, 12, 56], 3))
+---
+2
+~prob Test 2, question 1: next smallest number with the same digits
+1243 → 1324. If there is none, return −1.
+---
+From the right, find the first digit that is smaller than its right neighbour. Swap it with the next bigger one, then turn the rest around.
+---
+def next_num(n):
+    d = list(str(n))
+    i = len(d) - 2
+    while i >= 0 and d[i] >= d[i + 1]:
+        i -= 1
+    if i < 0:
+        return -1
+    j = len(d) - 1
+    while d[j] <= d[i]:
+        j -= 1
+    d[i], d[j] = d[j], d[i]
+    d[i + 1:] = d[i + 1:][::-1]
+    return int("".join(d))
+print(next_num(1243), next_num(321))
+---
+1324 -1
+~prob Test 2, question 2: rain water
+[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1] → 6
+---
+Water above a place = smaller of (highest left, highest right) − own height. Two pointers.
+---
+def rain(h):
+    i, j, lm, rm, w = 0, len(h) - 1, 0, 0, 0
+    while i < j:
+        if h[i] < h[j]:
+            lm = max(lm, h[i])
+            w += lm - h[i]
+            i += 1
+        else:
+            rm = max(rm, h[j])
+            w += rm - h[j]
+            j -= 1
+    return w
+print(rain([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]))
+---
+6
+~prob Test 2, question 3: longest palindrome inside a word
+"babad" → bab
+---
+Each place can be a middle. Grow to both sides, for odd and even length.
+---
+def longest(s):
+    best = ""
+    for m in range(len(s)):
+        for i, j in ((m, m), (m, m + 1)):
+            while i >= 0 and j < len(s) and s[i] == s[j]:
+                i, j = i - 1, j + 1
+            best = max(best, s[i + 1:j], key=len)
+    return best
+print(longest("babad"), longest("cbbd"))
+---
+bab bb
+~prob Test 3, question 1: k-th largest
+[3, 2, 1, 5, 6, 4], 2 → 5
+---
+Keep a heap with only k items.
+---
+import heapq
+def kth(a, k):
+    h = []
+    for x in a:
+        heapq.heappush(h, x)
+        if len(h) > k:
+            heapq.heappop(h)
+    return h[0]
+print(kth([3, 2, 1, 5, 6, 4], 2))
+---
+5
+~prob Test 3, question 2: LRU cache
+get and put in O(1). The oldest one goes when it is full.
+---
+OrderedDict with move_to_end.
+---
+from collections import OrderedDict
+class LRU:
+    def __init__(self, n):
+        self.n, self.d = n, OrderedDict()
+    def get(self, k):
+        if k not in self.d:
+            return -1
+        self.d.move_to_end(k)
+        return self.d[k]
+    def put(self, k, v):
+        self.d[k] = v
+        self.d.move_to_end(k)
+        if len(self.d) > self.n:
+            self.d.popitem(last=False)
+c = LRU(2)
+c.put(1, 1); c.put(2, 2); c.get(1); c.put(3, 3)
+print(c.get(2), c.get(1), c.get(3))
+---
+-1 1 3
+~prob Test 3, question 3: rotten oranges
+2 = rotten, 1 = fresh. Each minute the neighbours rot. How many minutes?
+---
+BFS from all rotten ones at the same time.
+---
+from collections import deque
+def rot(g):
+    q = deque((r, c, 0) for r, row in enumerate(g) for c, v in enumerate(row) if v == 2)
+    fresh, t = sum(row.count(1) for row in g), 0
+    while q:
+        r, c, t = q.popleft()
+        for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= a < len(g) and 0 <= b < len(g[0]) and g[a][b] == 1:
+                g[a][b] = 2
+                fresh -= 1
+                q.append((a, b, t + 1))
+    return t if fresh == 0 else -1
+print(rot([[2, 1, 1], [1, 1, 0], [0, 1, 1]]))
+---
+4
+~iq
+How did you test your solution? :: With the given example, an empty input, one item, equal items and a big input.
+~mis
+Looking at the solution after five minutes
+~rev
+Timer, paper, one lesson
+~quiz
+k-th largest of a stream: use a :: Min-heap with k items :: Stack :: Sorted list each time :: Queue :: The top is the answer.
+Several starting points in BFS: :: Put all into the queue first :: Run BFS for each :: Use DFS :: Sort them :: They spread together.
+
+=== Dynamic Programming from Zero | I | 18 | Dynamic programming
+~def Dynamic programming (DP) is **recursion that remembers**. Solve each small question once, write the answer down, and use it again.
+~why Many students fear it. But it is only one idea: don't do the same work twice.
+~detail
+Use it if: the big question is made of **smaller same questions**, and they **repeat**.
+**Top-down (memoization):** normal recursion + a notebook. **Bottom-up (tabulation):** fill a table from small to big.
+**Four steps:** 1. What does dp[i] mean? (one sentence!) 2. How do I get it from smaller ones? 3. What are the first values? 4. In which order do I fill it?
+Step 1 is the hardest and the most important.
+~how
+Stairs with 1 or 2 steps :: How many ways to stair 5?
+dp[i] :: Ways to reach stair i.
+Last step was 1 or 2 :: dp[i] = dp[i−1] + dp[i−2]
+Start :: dp[0] = 1, dp[1] = 1
+Fill :: 1, 1, 2, 3, 5, 8
+~dia versus Two ways to write it
+Top-down | Bottom-up
+Recursion + dictionary | Loop + table
+Starts with the big question | Starts with the smallest
+Easy to write first | No recursion limit
+@lru_cache | dp = [0] * (n + 1)
+~world Somebody asks: 1 + 1 + 1 + 1 + 1? You say 5. “And one more + 1?” You say 6 at once. You didn't count again, because you remembered the 5.
+~code python
+calls = 0
+def slow(n):                          # plain recursion
+    global calls
+    calls += 1
+    return 1 if n <= 1 else slow(n - 1) + slow(n - 2)
+print(slow(20), "with", calls, "calls")
+
+def fast(n):                          # DP with a table
+    dp = [1, 1]                       ## Ways to stair 0 and stair 1.
+    for i in range(2, n + 1):
+        dp.append(dp[i - 1] + dp[i - 2])   ## Only look at the notebook.
+    return dp[n]
+print(fast(20), "with 19 additions")
+~out
+10946 with 21891 calls
+10946 with 19 additions
+~ex python|Recursion with a notebook
+
+---
+def ways(n, book={}):
+    if n <= 1:
+        return 1
+    if n not in book:                        ## Not solved yet?
+        book[n] = ways(n - 1) + ways(n - 2)  ## Solve once and write it down.
+    return book[n]
+print(ways(50))
+---
+20365011074
+~ex python|The robber
+You can't rob two neighbouring houses. dp[i] = most money from the first i houses.
+---
+def rob(houses):
+    take, skip = 0, 0
+    for h in houses:
+        take, skip = skip + h, max(take, skip)   ## Rob this one, or leave it.
+    return max(take, skip)
+print(rob([2, 7, 9, 3, 1]), rob([5, 1, 1, 5]))
+---
+12 10
+~ex python|Smallest number of coins
+Now the coins 1, 3, 4 for 6 work correctly.
+---
+def coins(cs, x):
+    dp = [0] + [float("inf")] * x            ## dp[a] = fewest coins for the amount a.
+    for a in range(1, x + 1):
+        for c in cs:
+            if c <= a:
+                dp[a] = min(dp[a], dp[a - c] + 1)   ## Use coin c, plus the best rest.
+    return dp[x] if dp[x] < float("inf") else -1
+print(coins([1, 3, 4], 6), coins([5], 3))
+---
+2 -1
+~prob Cheapest way up the stairs
+cost [10, 15, 20] → 15. You may start at 0 or 1 and take 1 or 2 steps.
+---
+dp[i] = cost to stand on i = min(dp[i−1] + cost[i−1], dp[i−2] + cost[i−2])
+---
+def climb(cost):
+    a = b = 0
+    for i in range(2, len(cost) + 1):
+        a, b = b, min(b + cost[i - 1], a + cost[i - 2])
+    return b
+print(climb([10, 15, 20]), climb([1, 100, 1, 1, 1, 100, 1]))
+---
+15 4
+~prob In how many ways can you pay?
+Coins [1, 2, 5], amount 5 → 4
+---
+The coin loop is outside, so 1 + 2 and 2 + 1 count only once.
+---
+def ways(cs, x):
+    dp = [1] + [0] * x
+    for c in cs:
+        for a in range(c, x + 1):
+            dp[a] += dp[a - c]
+    return dp[x]
+print(ways([1, 2, 5], 5))
+---
+4
+~iq
+What is dynamic programming? :: Solving a problem from smaller equal problems and saving each result, so nothing is calculated twice.
+What are the two conditions? :: Overlapping subproblems: the same small question comes again. Optimal substructure: the best whole answer is made of best small answers.
+Memoization or tabulation? :: Memoization is recursion with a cache. Tabulation fills a table with loops and has no recursion limit.
+How do you start a DP question? :: I say in one sentence what dp[i] means. Then I write plain recursion, add a cache, and only then make a table.
+~mis
+Starting with the table before you know what dp[i] means
+~rev
+Meaning, formula, start, order
+Recursion → cache → table
+~quiz
+DP is recursion plus :: Memory :: Sorting :: A stack :: Luck :: Small answers are saved.
+Stairs with 1, 2 steps. Ways for 4? :: 5 :: 4 :: 8 :: 3 :: 1, 1, 2, 3, 5.
+
+=== Dynamic Programming: The Classics | A | 20 | Dynamic programming
+~def Five questions that companies love. If you understand their **tables**, you can solve many others.
+~detail
+**Knapsack:** take it or leave it, with a weight limit. **LCS:** longest common subsequence of two words. **LIS:** longest increasing subsequence. **Edit distance:** fewest changes between two words. **Grid paths:** from the corner to the corner.
+Two words or two limits → a table with **two** sides: dp[i][j].
+~how
+LCS of “ABC” and “AC” :: dp[i][j] = answer for the first i and the first j letters.
+Letters are equal :: 1 + the diagonal
+Not equal :: The bigger one of left and up
+Last cell :: 2 (“AC”)
+~dia split Which table?
+DP question
+One list :: dp[i]: robber, LIS
+Two words :: dp[i][j]: LCS, edit distance
+Items + limit :: dp[w]: knapsack, coins
+Grid :: dp[r][c]: paths
+~world Filling a school table: each cell needs only its neighbours. You never look at the whole page.
+~code python
+def lcs(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]     ## First row and column: empty word → 0.
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1              ## Same letter: diagonal + 1.
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])   ## Leave out one letter.
+    for row in dp:
+        print(row)
+    return dp[-1][-1]
+print(lcs("ABCD", "ACBD"))
+~out
+[0, 0, 0, 0, 0]
+[0, 1, 1, 1, 1]
+[0, 1, 1, 2, 2]
+[0, 1, 2, 2, 2]
+[0, 1, 2, 2, 3]
+3
+~ex python|Knapsack 0/1
+A bag for 5 kg. Each thing only once. Which ones give the most value?
+---
+def knapsack(items, limit):
+    dp = [0] * (limit + 1)                         ## dp[w] = best value with w kg.
+    for weight, value in items:
+        for w in range(limit, weight - 1, -1):     ## Backwards, so each item is used once.
+            dp[w] = max(dp[w], dp[w - weight] + value)   ## Leave it, or take it.
+        print(dp)
+    return dp[limit]
+print(knapsack([(1, 1), (3, 4), (4, 5)], 5))
+---
+[0, 1, 1, 1, 1, 1]
+[0, 1, 1, 4, 5, 5]
+[0, 1, 1, 4, 5, 6]
+6
+~ex python|Longest increasing subsequence
+
+---
+def lis(a):
+    dp = [1] * len(a)                      ## dp[i] = longest one that ends at i.
+    for i in range(len(a)):
+        for j in range(i):
+            if a[j] < a[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return max(dp), dp
+print(lis([10, 9, 2, 5, 3, 7, 101, 18]))
+---
+(4, [1, 1, 1, 2, 2, 3, 4, 4])
+~prob Edit distance
+"horse" → "ros" = 3
+---
+Same letter: diagonal. Otherwise 1 + the smallest of three neighbours.
+---
+def edit(a, b):
+    dp = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            dp[i][j] = dp[i - 1][j - 1] if a[i - 1] == b[j - 1] else 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    return dp[-1][-1]
+print(edit("horse", "ros"))
+---
+3
+~prob Paths in a grid
+3 × 3, only right and down → 6
+---
+ways[r][c] = from above + from the left
+---
+def paths(r, c):
+    row = [1] * c
+    for _ in range(r - 1):
+        for j in range(1, c):
+            row[j] += row[j - 1]
+    return row[-1]
+print(paths(3, 3), paths(3, 7))
+---
+6 28
+~prob Can the word be cut into known words?
+"applepenapple", ["apple", "pen"] → True
+---
+dp[i] = the first i letters can be cut.
+---
+def cut(s, words):
+    dp = [True] + [False] * len(s)
+    for i in range(1, len(s) + 1):
+        dp[i] = any(dp[i - len(w)] and s[:i].endswith(w) for w in words if len(w) <= i)
+    return dp[-1]
+print(cut("applepenapple", ["apple", "pen"]), cut("catsand", ["cat", "san"]))
+---
+True False
+~prob Split into two equal halves
+[1, 5, 11, 5] → True
+---
+Which sums can I reach? Is half of the total among them?
+---
+def halves(a):
+    if sum(a) % 2:
+        return False
+    can = {0}
+    for x in a:
+        can |= {s + x for s in can}
+    return sum(a) // 2 in can
+print(halves([1, 5, 11, 5]), halves([1, 2, 5]))
+---
+True False
+~iq
+Subsequence or substring? :: A substring is connected. A subsequence keeps the order but may leave letters out.
+Why does the knapsack loop go backwards? :: So dp[w − weight] is still the value without this item. Forwards, the item would be used many times.
+How do you make DP use less memory? :: If a row needs only the row before, I keep only one or two rows.
+~mis
+Mixing up i and i − 1 between the table and the word
+~rev
+Take or leave
+Same → diagonal, different → best neighbour
+~quiz
+LCS of "AB" and "BA" :: 1 :: 2 :: 0 :: 4 :: A or B, not both in the same order.
+Knapsack 0/1 has the time :: O(n × limit) :: O(n) :: O(log n) :: O(2) :: Each item with each weight.
+
+=== Shortest Paths: Dijkstra | A | 13 | Graph algorithms
+~def Dijkstra finds the **cheapest way** from one place to all others, when the roads have different lengths (and none is negative).
+~detail
+BFS counts **steps**. Dijkstra counts **cost**.
+Always go on from the nearest place that isn't finished. A **heap** gives it quickly.
+Time: O((V + E) log V). For negative roads use **Bellman–Ford**. For all pairs, **Floyd–Warshall**.
+~how
+Start A :: cost 0, all others ∞
+A→B 4, A→C 1 :: C is nearer. Go on from C.
+C→B 2 :: 1 + 2 = 3 is better than 4!
+B is finished with 3 :: and so on.
+~dia chain Each round
+Take the nearest :: From the heap.
+Already finished? :: Skip it.
+Look at its roads :: cost + road
+Cheaper than before? :: Save it and push it.
+~world A navigation app. It doesn't take the way with the fewest turns, but the one with the least time.
+~code python
+import heapq
+g = {"A": {"B": 4, "C": 1}, "B": {"D": 1}, "C": {"B": 2, "D": 5}, "D": {}}
+def dijkstra(start):
+    dist = {n: float("inf") for n in g}
+    dist[start] = 0
+    heap = [(0, start)]
+    while heap:
+        d, x = heapq.heappop(heap)          ## The nearest place.
+        if d > dist[x]:                     ## An old, worse entry.
+            continue
+        for y, road in g[x].items():
+            if d + road < dist[y]:          ## Found a cheaper way.
+                dist[y] = d + road
+                heapq.heappush(heap, (dist[y], y))
+    return dist
+print(dijkstra("A"))
+~out
+{'A': 0, 'B': 3, 'C': 1, 'D': 4}
+~prob Fewest steps in a maze
+0 = free, 1 = wall. From the top left to the bottom right.
+---
+All steps cost the same, so BFS is enough.
+---
+from collections import deque
+def maze(g):
+    n, m = len(g), len(g[0])
+    q, seen = deque([(0, 0, 1)]), {(0, 0)}
+    while q:
+        r, c, d = q.popleft()
+        if (r, c) == (n - 1, m - 1):
+            return d
+        for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= a < n and 0 <= b < m and g[a][b] == 0 and (a, b) not in seen:
+                seen.add((a, b))
+                q.append((a, b, d + 1))
+    return -1
+print(maze([[0, 0, 0], [1, 1, 0], [0, 0, 0]]))
+---
+5
+~iq
+BFS or Dijkstra? :: BFS if every road costs the same. Dijkstra if the costs are different and not negative.
+Why does Dijkstra fail with negative roads? :: It thinks a finished place can't get cheaper. A negative road can break that.
+~mis
+Using DFS for the shortest way
+~rev
+Same cost → BFS, different → Dijkstra, negative → Bellman–Ford
+~quiz
+Dijkstra uses a :: Heap :: Stack :: Trie :: Set only :: The nearest one first.
+Fewest metro stops :: BFS :: Dijkstra :: Bellman–Ford :: Sorting :: Each stop counts 1.
+
+=== Topological Sort and Union-Find | A | 13 | Graph algorithms
+~def **Topological sort** puts tasks into an order where everything needed comes first. **Union-find** answers quickly: are these two connected?
+~detail
+**Topological sort (Kahn):** count for each task how many others must come before it. Start with the ones that need 0. Works only without a circle.
+**Union-find:** each group has a boss. `find` gives the boss, `union` joins two groups. With path compression it is nearly O(1).
+**Kruskal** uses union-find to connect all cities with the cheapest cables (minimum spanning tree).
+~how
+Courses: Maths → ML → DL, Python → ML ::
+Need nothing :: Maths, Python
+Take them away :: ML needs nothing now.
+Take ML :: DL is free.
+Order :: Maths, Python, ML, DL
+~dia versus Two tools
+Topological sort | Union-find
+In which order? | In the same group?
+Arrows, no circle | No direction
+Courses, build steps | Friends, networks
+~world Getting dressed: socks before shoes. And union-find: “Who is the oldest of your family?” If two people name the same one, they are family.
+~code python
+from collections import deque
+def order(tasks, before):                    # before: (a, b) means a comes before b
+    need = {t: 0 for t in tasks}
+    nxt = {t: [] for t in tasks}
+    for a, b in before:
+        nxt[a].append(b)
+        need[b] += 1                         ## b waits for one more task.
+    q = deque(t for t in tasks if need[t] == 0)
+    out = []
+    while q:
+        t = q.popleft()
+        out.append(t)
+        for b in nxt[t]:
+            need[b] -= 1                     ## One thing less to wait for.
+            if need[b] == 0:
+                q.append(b)
+    return out if len(out) == len(tasks) else "circle!"
+print(order(["DL", "ML", "Maths", "Python"], [("Maths", "ML"), ("Python", "ML"), ("ML", "DL")]))
+print(order(["a", "b"], [("a", "b"), ("b", "a")]))
+~out
+['Maths', 'Python', 'ML', 'DL']
+circle!
+~ex python|Union-find
+
+---
+boss = list(range(6))                 ## At first everybody is his own boss.
+def find(x):
+    while boss[x] != x:
+        boss[x] = boss[boss[x]]       ## Shorten the way for next time.
+        x = boss[x]
+    return x
+def union(a, b):
+    a, b = find(a), find(b)
+    if a == b:
+        return False                  ## Already together.
+    boss[a] = b
+    return True
+union(0, 1); union(1, 2); union(4, 5)
+print(find(0) == find(2), find(0) == find(4), len({find(x) for x in range(6)}), "groups")
+---
+True False 3 groups
+~prob Cheapest network (Kruskal)
+Cables (cost, a, b): connect all 4 cities.
+---
+Sort by cost. Take a cable only if it joins two groups.
+---
+def mst(n, cables):
+    boss = list(range(n))
+    def find(x):
+        while boss[x] != x:
+            x = boss[x]
+        return x
+    total = 0
+    for cost, a, b in sorted(cables):
+        a, b = find(a), find(b)
+        if a != b:
+            boss[a] = b
+            total += cost
+    return total
+print(mst(4, [(1, 0, 1), (4, 0, 2), (3, 1, 2), (2, 2, 3), (5, 1, 3)]))
+---
+6
+~iq
+When is topological sort impossible? :: When there is a circle: a waits for b and b waits for a.
+How do you find a circle in a graph without directions? :: With union-find: if both ends of a new edge already have the same boss, the edge closes a circle.
+~mis
+Using topological sort on a graph with a circle
+~rev
+Order → Kahn, groups → union-find
+~quiz
+Install packages in the right order :: Topological sort :: Binary search :: Union-find :: Heap sort :: What is needed comes first.
+Union-find tells you if two items are :: In the same group :: Sorted :: Neighbours in a list :: Equal :: Same boss.

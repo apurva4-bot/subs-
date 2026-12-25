@@ -48,6 +48,8 @@ Great for waiting work, weak for CPU work
 Node.js is a :: Runtime :: Programming language :: Web framework :: Database :: Express is the framework, JavaScript is the language.
 Which part of Node runs the event loop? :: libuv :: V8 :: npm :: Express :: V8 only executes JavaScript.
 Which task suits Node least? :: Resizing 1,000 videos :: A chat server :: A REST API :: A proxy :: It is heavy CPU work.
+~fact
+Ryan Dahl showed Node.js in 2009. Later he made a talk about ten things he regrets, and built Deno.
 
 === Modules and npm | B | 9 | Core Node.js
 ~def A **module** is a file whose code can be shared. **npm** is the tool and registry for installing other people's modules.
@@ -97,6 +99,8 @@ Commit the lock file, not node_modules
 ~quiz
 Which file keeps exact versions? :: package-lock.json :: package.json :: .env :: .gitignore :: It locks the full dependency tree.
 "^4.19.2" can install :: 4.21.0 :: 5.0.0 :: 4.18.0 :: 3.9.9 :: Same major version, equal or newer.
+~fact
+In 2016 one tiny package with 11 lines, left-pad, was removed, and thousands of projects stopped building.
 
 === The Event Loop | I | 14 | Core Node.js
 ~def The event loop is how Node does **many things with one main thread**: it starts slow work, moves on, and runs the callback when the result is ready.
@@ -156,6 +160,8 @@ Never block the loop
 What runs first after the normal code ends? :: process.nextTick callbacks :: setTimeout 0 :: setImmediate :: Network callbacks :: nextTick is emptied before promises and timers.
 Which blocks the event loop? :: A loop that counts to 5 billion :: await fetch() :: setTimeout :: A MongoDB query :: The others wait without using the thread.
 Default size of libuv's thread pool? :: 4 :: 1 :: 16 :: Same as requests :: It can be changed with UV_THREADPOOL_SIZE.
+~fact
+`setTimeout(f, 0)` doesn't mean “now”. It means “as soon as you have finished everything else”.
 
 === Async Code in Node | B | 10 | Core Node.js
 ~def Three ways to write waiting code: **callbacks** (old), **promises**, and **async/await** (what you should write).
@@ -299,7 +305,6 @@ Order decides behaviour
 ~quiz
 How many parameters does error middleware have? :: 4 :: 2 :: 3 :: 1 :: Express recognises it by the fourth one.
 req.body is undefined. The likely cause? :: express.json() is missing :: CORS is missing :: Wrong port :: No database :: The JSON body was never parsed.
-
 === MongoDB with Mongoose | B | 10 | Express and MongoDB
 ~def **Mongoose** is a library that gives MongoDB **schemas**, validation and easy query methods in Node.js.
 ~why Your store has four Mongoose models: User, Otp, Product and VisitorLog.
@@ -348,7 +353,6 @@ populate swaps ids for documents
 ~quiz
 findByIdAndUpdate without { new: true } returns :: The old document :: The new document :: Only the id :: true :: Mongoose returns the version before the update.
 A field with expires: 300 is a :: TTL index :: Text index :: Unique index :: Compound index :: Documents are removed after that time.
-
 === JWT and bcrypt in Node | I | 13 | Express and MongoDB
 ~def **bcrypt** hashes the password so it can't be read back. **JWT** is a signed token that proves who you are after login.
 ~why Your new resume says “Implemented JWT authentication, bcrypt password hashing and admin-only product management APIs”. Expect three or four questions on this one line.
@@ -414,6 +418,8 @@ JWT: header.payload.signature
 At login, bcrypt :: Hashes the typed password and compares :: Decrypts the saved password :: Sends it to MongoDB :: Compares plain text :: A hash can't be decrypted.
 A logged-in normal user calls the delete product API. Correct status? :: 403 :: 401 :: 404 :: 200 :: We know who it is, but it isn't allowed.
 The JWT payload is :: Readable by anyone :: Encrypted :: Hashed :: Stored in MongoDB :: It is only Base64 encoded.
+~fact
+bcrypt is slow on purpose. For you it is a blink, but for an attacker with a billion guesses it is years.
 
 === Errors, Security and Environment | I | 10 | Production
 ~def Production code must **fail safely**, keep secrets out of Git, and never trust what the browser sends.

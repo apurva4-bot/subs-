@@ -15,9 +15,10 @@ export const hash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++
 /** Every code example, problem solution and output question on a page. */
 export const codesOf = p => p.blocks.flatMap(b => {
   if (b.k === 'code') return [{ text: b.text, lang: b.arg || 'python', name: p.title, notes: b.notes }]
+  if (b.k === 'ex') return [{ text: b.text, lang: b.lang, name: b.arg, notes: b.notes }]
   if (b.k !== 'prob' && b.k !== 'guess') return []
   const t = b.text.split(/^---$/m).map(x => x.trim()), text = b.k === 'prob' ? t[2] : t[0]
-  return [{ text, lang: /SELECT/.test(text) ? 'sql' : 'python', name: b.arg, task: b.k === 'prob' ? t[0] : '', guess: b.k === 'guess' }]
+  return [{ text, out: b.k === 'prob' ? t[3] : undefined, lang: /SELECT/.test(text) ? 'sql' : 'python', name: b.arg, task: b.k === 'prob' ? t[0] : '', guess: b.k === 'guess' }]
 }).map(c => ({ ...c, h: hash(c.text), page: p }))
 
 export function parse(raw, prefix) {
@@ -27,12 +28,20 @@ export function parse(raw, prefix) {
     const blocks = chunk.slice(nl + 1).split(/^~/m).slice(1).map(b => {
       const [, k, arg, text] = b.match(/^(\w+)[ \t]*([^\n]*)\n?([\s\S]*)$/)
       const o = { k, arg: arg.trim(), text: text.replace(/\s+$/, '') }
+      if (k === 'ex') { // small program: "lang|title", then text --- code --- result
+        const [lang, ...ti] = o.arg.split('|'), [intro, code, res] = o.text.split(/^---$/m).map(x => x.replace(/^\n+|\s+$/g, ''))
+        return { ...o, arg: ti.join('|'), lang, intro, out: res || '', ...(lang === 'python' ? splitNotes(code) : { text: code }) }
+      }
+      if (k === 'mine') { const [project, title] = o.arg.split(' | '), [intro, code] = o.text.split(/^---$/m).map(x => x.replace(/^\n+|\s+$/g, '')); return { ...o, arg: title, project, intro, code } }
       return k === 'code' && o.text.includes(' ## ') ? { ...o, ...splitNotes(o.text) } : o
     })
     const slug = slugify((group ? group + ' ' : '') + title)
     return { id: `${prefix}/${slug}`, slug, title, level: LEVEL[lv] || '', mins: +mins || 0, group: group || '', blocks }
   })
 }
+/** Sections in reading order with stable ids: newer kinds don't change the ids of older sections, so bookmarks keep working. */
+const NEW = ['fact', 'ex', 'mine']
+export const withIds = bs => { let i = 0; const c = {}; return bs.map(b => [b, NEW.includes(b.k) ? b.k + (c[b.k] = (c[b.k] || 0) + 1) : b.k + i++]) }
 export const block = (p, k) => p.blocks.find(b => b.k === k)
 export const blockText = (p, k) => { const b = block(p, k); return b ? [b.arg, b.text].filter(Boolean).join('\n') : '' }
 export const questions = p => p.blocks.filter(b => b.k === 'iq').flatMap(b => rows(b.text).map(pair)).map(([q, a]) => ({ q, a, page: p }))

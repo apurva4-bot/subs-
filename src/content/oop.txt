@@ -60,6 +60,28 @@ Problem first, then OOP as the answer
 ~quiz
 What does an object keep together? :: Data and methods :: Only data :: Only functions :: Files and folders :: That is the main idea of OOP.
 Why isn't Java 100% object-oriented? :: It has primitive types :: It has classes :: It has no inheritance :: It is compiled :: int, char and others aren't objects.
+~fact
+The first language with classes was **Simula 67**, made in Norway to simulate ships in a harbour. Alan Kay later invented the words “object-oriented”.
+~ex python|Without and with a class
+First loose pieces, then everything together.
+---
+name1, hp1 = "Leo", 10             # loose pieces: easy to mix up
+name2, hp2 = "Mia", 10
+hp1 -= 3
+print(name1, hp1)
+
+class Player:                      ## One plan for every player.
+    def __init__(self, name):
+        self.name, self.hp = name, 10
+    def hit(self, n):
+        self.hp = max(0, self.hp - n)   ## The rule lives with the data: never below 0.
+a, b = Player("Leo"), Player("Mia")
+a.hit(3)
+b.hit(50)
+print(a.name, a.hp, "|", b.name, b.hp)
+---
+Leo 7
+Leo 7 | Mia 0
 
 === Classes and Objects | B | 11 | Start here
 ~def A **class** is the plan. An **object** is the real thing made from that plan.
@@ -166,6 +188,115 @@ State, behaviour, identity
 ~quiz
 heels.discount(10) is the same as :: Product.discount(heels, 10) :: discount(Product, 10) :: Product(heels, 10) :: heels(discount, 10) :: The object becomes self.
 Two objects with equal values. `a is b` gives :: False :: True :: An error :: None :: They are different objects.
+~fact
+`self` isn't a keyword. You could call it `me`, but please don't. Everybody expects self.
+~ex python|self is the object before the dot
+
+---
+class Dog:
+    def bark(self):
+        return f"{self.name} says wuff"
+d = Dog()
+d.name = "Bruno"
+print(d.bark())          ## Python turns this into…
+print(Dog.bark(d))       ## …this. So self is d.
+---
+Bruno says wuff
+Bruno says wuff
+=== OOP from Zero: Build a Small Game | B | 18 | Start here
+~def You learn all four pillars in one little game. **Five small steps**, and each step adds only one idea.
+~why Definitions disappear after two days. A game that you built stays in your head.
+~detail
+Step 1: a hero (**class and object**). Step 2: protect the life points (**encapsulation**). Step 3: wizard and knight (**inheritance**). Step 4: each attacks in his own way (**polymorphism**). Step 5: a contract for all (**abstraction**).
+Type every step yourself and change something: other names, other numbers.
+~how
+Hero :: name and life
+Protected life :: Only through a method.
+Wizard, Knight :: Get everything from Hero.
+attack() :: Same word, different action.
+Fighter(ABC) :: “Everyone must be able to attack.”
+~dia chain Five steps
+1. Class :: A plan for heroes.
+2. Encapsulation :: Nobody cheats with life points.
+3. Inheritance :: New heroes without copying.
+4. Polymorphism :: attack() for everyone.
+5. Abstraction :: The contract.
+~world Building with bricks: first the floor, then the walls, then the roof.
+~code python
+from abc import ABC, abstractmethod
+class Fighter(ABC):                              ## Step 5: the contract.
+    def __init__(self, name):
+        self.name = name
+        self.__life = 10                         ## Step 2: hidden life points.
+    @property
+    def life(self):                              ## Reading is allowed.
+        return self.__life
+    def hurt(self, n):                           ## The only door to change it.
+        self.__life = max(0, self.__life - n)
+    @abstractmethod
+    def attack(self): ...                        ## Every fighter must have this.
+class Knight(Fighter):                           ## Step 3: gets name, life and hurt.
+    def attack(self): return 3                   ## Step 4: his own way.
+class Wizard(Fighter):
+    def attack(self): return 5
+def fight(a, b):                                 ## Works with every fighter.
+    b.hurt(a.attack())
+    return f"{a.name} hits {b.name}: {b.life} left"
+k, w = Knight("Leo"), Wizard("Mia")
+print(fight(w, k))
+print(fight(k, w))
+print(fight(w, k))
+~out
+Mia hits Leo: 5 left
+Leo hits Mia: 7 left
+Mia hits Leo: 0 left
+~ex python|Step 1 alone: the smallest class
+
+---
+class Hero:
+    def __init__(self, name):     ## Runs once for each new hero.
+        self.name = name
+        self.life = 10
+leo, mia = Hero("Leo"), Hero("Mia")
+leo.life -= 3                     ## Only Leo changes.
+print(leo.name, leo.life, "|", mia.name, mia.life)
+---
+Leo 7 | Mia 10
+~ex python|Step 2: why protect?
+
+---
+class Hero:
+    def __init__(self): self.life = 10
+h = Hero()
+h.life = 9999                     ## Without protection anyone can cheat.
+print(h.life)
+---
+9999
+~prob Add an archer
+He hits with 2, but every third shot hits with 8.
+---
+Count the shots in self.
+---
+class Archer:
+    def __init__(self):
+        self.shots = 0
+    def attack(self):
+        self.shots += 1
+        return 8 if self.shots % 3 == 0 else 2
+a = Archer()
+print([a.attack() for _ in range(6)])
+---
+[2, 2, 8, 2, 2, 8]
+~iq
+Explain the four pillars with this game. :: Encapsulation: life can only change through hurt. Inheritance: Knight gets name and life from Fighter. Polymorphism: attack does something different for each. Abstraction: Fighter only says that attack must exist.
+Why is life a property without a setter? :: So the outside can read it but not change it.
+~mis
+Copying the same code into Knight and Wizard
+~rev
+Hide, inherit, same word, contract
+~quiz
+“Every fighter must have attack()” is :: Abstraction :: Encapsulation :: Inheritance only :: A loop :: The contract.
+Life changes only through hurt(). This is :: Encapsulation :: Polymorphism :: Overloading :: Recursion :: The data is protected.
 
 === Constructors | B | 10 | Start here
 ~def A constructor is the special method that **prepares a new object**. In Python it is `__init__`. In Java it has the name of the class.
@@ -253,6 +384,22 @@ Java: same name as the class, can be overloaded
 ~quiz
 A Java class has only `Product(String n)`. What does `new Product()` do? :: Compile error :: Works with null :: Runs the default one :: Runtime error :: The default constructor isn't added any more.
 Which one creates the object in Python? :: __new__ :: __init__ :: self :: __str__ :: __init__ only fills it.
+~fact
+`__init__` doesn't create the object. `__new__` does. `__init__` only fills it.
+~ex python|Another way to build: @classmethod
+
+---
+class Shoe:
+    def __init__(self, name, price):
+        self.name, self.price = name, price
+    @classmethod
+    def from_text(cls, text):              ## A second “door” into the class.
+        name, price = text.split(",")
+        return cls(name, int(price))
+s = Shoe.from_text("heel,3000")
+print(s.name, s.price + 1)
+---
+heel 3001
 
 === Instance, Class and Static Members | B | 9 | Start here
 ~def **Instance** members belong to one object. **Class** members are shared by all objects. **Static** methods only live in the class for order.
@@ -340,7 +487,25 @@ self → one object, cls → all, nothing → helper
 ~quiz
 Which decorator gives the class as the first argument? :: @classmethod :: @staticmethod :: @property :: @override :: It arrives as cls.
 `a.tax = 0` in Python changes :: Only a :: All products :: The class :: Nothing :: A new attribute is made on a.
+~ex python|The shared list trap
 
+---
+class Bad:
+    items = []                 ## One list for the whole class!
+class Good:
+    def __init__(self):
+        self.items = []        ## One list for each object.
+a, b = Bad(), Bad()
+a.items.append(1)
+print("bad:", b.items)
+c, d = Good(), Good()
+c.items.append(1)
+print("good:", d.items)
+---
+bad: [1]
+good: []
+~fact
+A static method is just a normal function that lives in the class, because it belongs to the topic.
 === Encapsulation in Depth | B | 11 | The four pillars
 ~def Encapsulation means keeping data **inside** the object and changing it only through methods that **check the rules**.
 ~why Interviewers ask: “Is it just private variables?” The better answer: private data **plus** controlled access.
@@ -441,6 +606,20 @@ Java: private. Python: _ and __
 ~quiz
 `__pin` in class Card becomes :: _Card__pin :: Card.pin :: __Card_pin :: private pin :: That is name mangling.
 Which modifier allows children in other packages, but not everyone? :: protected :: private :: default :: public :: Same package and children.
+~ex python|What happens to two underscores?
+
+---
+class Safe:
+    def __init__(self):
+        self.__pin = 1234
+s = Safe()
+print(hasattr(s, "__pin"))          ## Not found under this name…
+print(s._Safe__pin)                 ## …because Python renamed it. It isn't a real lock.
+---
+False
+1234
+~fact
+ATM machines are the classic picture: you get four buttons, not the keys to the money.
 
 === Abstraction in Depth | I | 9 | The four pillars
 ~def Abstraction shows **what** something does and hides **how** it does it.
@@ -523,6 +702,25 @@ Abstract method = promise for children
 ~quiz
 A child doesn't write an abstract method. In Python, what fails? :: Creating an object of the child :: Importing the file :: Defining the child :: Nothing :: TypeError at creation.
 An abstract class can have :: Normal and abstract methods :: Only abstract methods :: No constructor :: No variables :: receipt() above is a normal one.
+~fact
+A car has a steering wheel, no matter if it is petrol or electric. The driver uses the same **interface**.
+~ex python|Half finished parent
+An abstract class may already have normal methods too.
+---
+from abc import ABC, abstractmethod
+class Report(ABC):
+    def make(self):                       ## Finished: the fixed order.
+        return f"[{self.title()}] {self.body()} [end]"
+    @abstractmethod
+    def title(self): ...
+    @abstractmethod
+    def body(self): ...
+class Sales(Report):
+    def title(self): return "Sales"
+    def body(self): return "up by 10%"
+print(Sales().make())
+---
+[Sales] up by 10% [end]
 
 === Inheritance in Depth | B | 11 | The four pillars
 ~def Inheritance lets a new class **take over** attributes and methods from another class and add its own.
@@ -621,6 +819,21 @@ super() first, then your own part
 ~quiz
 Which relation is right for inheritance? :: A Manager is an Employee :: A Car has an Engine :: A Cart has Items :: A Student uses a Book :: Only the first one is “is a”.
 One parent with three children is called :: Hierarchical :: Multilevel :: Multiple :: Single :: Many children, one parent.
+~fact
+A famous rule of design says: **prefer composition over inheritance**. Use inheritance only for a real “is a”.
+~ex python|Is a, or has a?
+
+---
+class Engine:
+    def start(self): return "brumm"
+class Vehicle:
+    def __init__(self, engine): self.engine = engine   ## A vehicle HAS an engine.
+class Car(Vehicle):                                    ## A car IS a vehicle.
+    def go(self): return "car: " + self.engine.start()
+c = Car(Engine())
+print(c.go(), isinstance(c, Vehicle), isinstance(c, Engine))
+---
+car: brumm True False
 
 === Overriding and super | I | 9 | The four pillars
 ~def Overriding means a child writes a method **again** with the same name, and its version is used.
@@ -806,6 +1019,22 @@ Overriding: object, runtime
 ~quiz
 Two methods: `show(int)` and `show(String)`. This is :: Overloading :: Overriding :: Hiding :: Casting :: Same name, different parameters.
 In Python, two methods with the same name in one class :: The last one wins :: Both work :: Error :: The first one wins :: There is no overloading.
+~ex python|Add your own class to old code
+The function never changes. That is the power of polymorphism.
+---
+def show_all(things):
+    return [t.draw() for t in things]
+class Circle:
+    def draw(self): return "()"
+class Box:
+    def draw(self): return "[]"
+class Star:                          ## Written a year later. show_all still works.
+    def draw(self): return "*"
+print(show_all([Circle(), Box(), Star()]))
+---
+['()', '[]', '*']
+~fact
+The word is Greek: poly = many, morph = form.
 
 === Abstract Class and Interface | I | 9 | The four pillars
 ~def An **abstract class** is a half-finished parent. An **interface** is a contract: a list of methods that a class promises to have.
@@ -1134,6 +1363,106 @@ Java: equals and hashCode together
 ~quiz
 A list of your objects is printed. Which method is used? :: __repr__ :: __str__ :: __len__ :: __eq__ :: Lists use repr for their items.
 You override equals() in Java. You should also override :: hashCode() :: main() :: finalize() :: clone() :: Needed for HashMap and HashSet.
+~ex python|Money that can be added and compared
+
+---
+from functools import total_ordering
+@total_ordering                          ## Makes <=, > and >= from == and <.
+class Money:
+    def __init__(self, v): self.v = v
+    def __add__(self, o): return Money(self.v + o.v)     ## a + b
+    def __eq__(self, o): return self.v == o.v            ## a == b
+    def __lt__(self, o): return self.v < o.v             ## a < b
+    def __repr__(self): return f"₹{self.v}"
+a, b = Money(50), Money(20)
+print(a + b, a > b, sorted([a, b]))
+---
+₹70 True [₹20, ₹50]
+~fact
+People call them “dunder” methods: **d**ouble **under**score.
+
+=== Context Managers and Custom Exceptions | I | 11 | OOP in Python and Java
+~def A **context manager** opens and closes something for you (`with`). A **custom exception** gives your errors a clear name.
+~detail
+`with` calls `__enter__` at the start and `__exit__` at the end, **also after an error**.
+The short way: `@contextmanager` with `yield`.
+For exceptions, make one base class for your project. Then others can catch all your errors with one line.
+~how
+with open(…) as f :: __enter__ opens it.
+Your lines :: Work with f.
+End, or an error :: __exit__ closes it.
+~dia chain with
+__enter__ :: Open the door.
+Your work :: Something may break.
+__exit__ :: Always close the door.
+~world A hotel key card: the light goes on when you put it in, and off when you leave. You can't forget it.
+~code python
+class Door:
+    def __enter__(self):
+        print("open")
+        return self
+    def __exit__(self, kind, error, trace):
+        print("close", "after an error" if kind else "")
+        return False                      ## False: don't hide the error.
+try:
+    with Door():
+        print("inside")
+        raise ValueError("ouch")          ## Something goes wrong.
+except ValueError as e:
+    print("caught", e)
+~out
+open
+inside
+close after an error
+caught ouch
+~ex python|A family of errors
+
+---
+class ShopError(Exception): ...
+class OutOfStock(ShopError): ...
+class NotLoggedIn(ShopError): ...
+def buy(user, stock):
+    if not user: raise NotLoggedIn("please log in")
+    if stock == 0: raise OutOfStock("nothing left")
+    return "bought"
+for case in (("", 5), ("Asha", 0), ("Asha", 5)):
+    try:
+        print(buy(*case))
+    except ShopError as e:                ## One line catches the whole family.
+        print(type(e).__name__, "-", e)
+---
+NotLoggedIn - please log in
+OutOfStock - nothing left
+bought
+~prob A timer with @contextmanager
+
+---
+Code before yield = enter, after yield = exit.
+---
+from contextlib import contextmanager
+@contextmanager
+def step(name):
+    print("start", name)
+    try:
+        yield
+    finally:
+        print("end", name)
+with step("cleaning"):
+    print("working")
+---
+start cleaning
+working
+end cleaning
+~iq
+What does with do? :: It calls __enter__, runs the block, and always calls __exit__, even after an error.
+Why your own exceptions? :: The name says what happened, and callers can handle each case separately.
+~mis
+Returning True in __exit__ without thinking. It swallows the error
+~rev
+enter, work, exit always
+~quiz
+After an error in the with block, __exit__ :: Runs :: Doesn't run :: Runs twice :: Opens again :: That is its purpose.
+Own exceptions inherit from :: Exception :: object only :: int :: BaseClass :: So except Exception finds them.
 
 === Dataclasses, final and Immutable Objects | A | 8 | OOP in Python and Java
 ~def An **immutable** object can't change after it is made. It is safe to share. Dataclasses and Java's `final` and `record` help you write such classes.
@@ -1300,6 +1629,8 @@ One job, add not edit, child replaces parent, small promises, depend on abstract
 ~quiz
 A child method raises “not supported”. Which letter is broken? :: L :: S :: D :: O :: The child can't replace the parent.
 A new elif for each payment type breaks :: O :: L :: I :: None :: You edit old code every time.
+~fact
+The principles come from Robert C. Martin, called “Uncle Bob”. Michael Feathers found the word SOLID.
 
 === Design Patterns | A | 14 | Good design
 ~def A design pattern is a **known solution** for a problem that comes again and again.
@@ -1410,6 +1741,24 @@ Singleton one, factory creates, strategy exchanges, observer tells
 ~quiz
 One place decides which class to create. This is :: Factory :: Observer :: Singleton :: Adapter :: Ask by name, get an object.
 React components update when Context changes. This is close to :: Observer :: Builder :: Factory :: Singleton :: Listeners are told.
+~fact
+The classic book of 1994 has four authors. Programmers call them the “Gang of Four”.
+~ex python|Observer: tell everybody
+Like the bell of a channel: when something new comes, all followers hear it.
+---
+class Channel:
+    def __init__(self): self.fans = []
+    def follow(self, f): self.fans.append(f)
+    def post(self, title):
+        for f in self.fans:              ## The channel doesn't know who they are.
+            f(title)
+ch = Channel()
+ch.follow(lambda t: print("Asha sees", t))
+ch.follow(lambda t: print("Ravi sees", t))
+ch.post("New video")
+---
+Asha sees New video
+Ravi sees New video
 
 === UML Class Diagrams | I | 6 | Good design
 ~def A class diagram is a drawing of classes: **name, attributes, methods**, and the lines between them.
@@ -1556,6 +1905,83 @@ Coding at once without asking about the rules
 Ask, nouns, draw, two main methods
 ~quiz
 Which idea lets leave() work for every vehicle? :: Polymorphism :: Overloading :: Singleton :: Recursion :: Each type brings its own rate.
+
+=== Build a Library System Step by Step | I | 20 | Practice and interview
+~def A typical 30-minute design question: books, members, borrow, return, late fee.
+~detail
+**1. Find the nouns:** Book, Member, Library, Loan → classes. **2. Find the verbs:** borrow, return, search → methods. **3. Find the rules:** at most 2 books, one copy only once, fee after 14 days.
+Say aloud what each class is **responsible** for. One class, one job.
+~how
+Nouns → classes :: Book, Member, Loan, Library
+Verbs → methods :: borrow, give_back, search
+Rules → checks :: Limit, available, late
+Try it :: Small scenes: good case, limit, late.
+~dia uml Library
+Book | title, author, free |
+Member | name, loans | can_borrow()
+Loan | book, member, due | fee(today)
+Library | books, members | borrow(), give_back(), search()
+~world Playing shop as a child: who is there, what can they do, and which rules do we have?
+~code python
+from dataclasses import dataclass
+@dataclass
+class Book:
+    title: str
+    free: bool = True
+class Member:
+    LIMIT = 2                                         ## The same rule for all members.
+    def __init__(self, name):
+        self.name, self.loans = name, []
+class Library:
+    DAYS, FEE = 14, 5
+    def __init__(self, titles):
+        self.books = {t: Book(t) for t in titles}     ## Title → book: fast search.
+    def borrow(self, member, title, day):
+        book = self.books.get(title)
+        if not book: return "unknown book"
+        if not book.free: return "already out"
+        if len(member.loans) >= Member.LIMIT: return "limit reached"
+        book.free = False
+        member.loans.append((book, day + self.DAYS))  ## Remember when it is due.
+        return f"due on day {day + self.DAYS}"
+    def give_back(self, member, title, day):
+        for loan in member.loans:
+            book, due = loan
+            if book.title == title:
+                member.loans.remove(loan)
+                book.free = True
+                return max(0, day - due) * self.FEE   ## Late days times the fee.
+lib, asha, ravi = Library(["Python", "SQL", "DSA"]), Member("Asha"), Member("Ravi")
+print(lib.borrow(asha, "Python", 1))
+print(lib.borrow(ravi, "Python", 2))
+print(lib.borrow(asha, "SQL", 2), "|", lib.borrow(asha, "DSA", 3))
+print("fee:", lib.give_back(asha, "Python", 18), "|", lib.borrow(ravi, "Python", 18))
+~out
+due on day 15
+already out
+due on day 16 | limit reached
+fee: 15 | due on day 32
+~prob Search by a part of the title
+"y" in ["Python", "SQL", "History"] → Python, History
+---
+Compare small letters.
+---
+def search(titles, part):
+    return [t for t in titles if part.lower() in t.lower()]
+print(search(["Python", "SQL", "History"], "y"))
+---
+['Python', 'History']
+~iq
+How do you start a design question? :: I ask for the rules, find nouns for classes and verbs for methods, draw the relations, and then write the most important method.
+What if the library has three copies of a book? :: I separate Book (title, author) and Copy (number, free). A loan belongs to a copy.
+Where would you add reservations? :: A queue of members for each book. give_back looks at the queue first.
+~mis
+One huge class that does everything
+~rev
+Nouns, verbs, rules
+~quiz
+“borrow” becomes a :: Method :: Class :: Attribute :: Module :: Verbs are actions.
+Where does LIMIT = 2 belong? :: Class attribute :: In each object :: Global text :: In print :: The same for all members.
 
 === OOP Guess the Output | I | 15 | Practice and interview
 ~def Output questions check if you really understand **who owns the data** and **which method runs**.

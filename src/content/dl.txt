@@ -52,6 +52,36 @@ Dense parameters = in × out + out
 ~quiz
 Dense layer: 20 inputs, 10 neurons. Parameters? :: 210 :: 200 :: 30 :: 220 :: 20 × 10 + 10.
 ANN suits which data best? :: Tables with numbers :: Raw photos :: Long text :: Audio waves :: Images and sequences have better designs.
+~fact
+The idea is from 1943, when McCulloch and Pitts described a simple mathematical neuron. Your brain has about 86 billion real ones.
+~ex python|One neuron is one small sum
+Inputs × weights + bias, then a squash.
+---
+import math
+def neuron(x, w, b):
+    z = sum(a * c for a, c in zip(x, w)) + b     ## Weighted sum + bias.
+    return 1 / (1 + math.exp(-z))                ## Sigmoid: between 0 and 1.
+# Shall I go to the party? friends there, exam tomorrow
+w, b = [4, -6], -1                               ## Friends pull me there, the exam holds me back.
+for x in ([1, 0], [1, 1], [0, 0]):
+    print(x, round(neuron(x, w, b), 2))
+---
+[1, 0] 0.95
+[1, 1] 0.05
+[0, 0] 0.27
+~ex python|A layer is many neurons, a network is many layers
+
+---
+def layer(x, W, b):
+    return [max(0, sum(a * c for a, c in zip(x, w)) + bi) for w, bi in zip(W, b)]   ## ReLU
+x = [1.0, 2.0]
+h = layer(x, [[0.5, -1.0], [1.0, 1.0]], [0.0, -1.0])    ## 2 inputs → 2 hidden.
+y = layer(h, [[1.0, 2.0]], [0.5])                       ## 2 hidden → 1 output.
+print("hidden", h, "output", y)
+print("parameters:", 2 * 2 + 2 + 2 * 1 + 1)
+---
+hidden [0, 2.0] output [4.5]
+parameters: 9
 
 === Loss Functions and Optimizers | I | 10 | Foundations
 ~def The **loss** says how wrong the model is. The **optimizer** decides how to change the weights to lower it.
@@ -91,6 +121,95 @@ Number: MSE. Classes: cross-entropy
 Adam is a good start
 ~quiz
 10 digit classes with labels 0 to 9 in Keras. Loss? :: sparse_categorical_crossentropy :: binary_crossentropy :: mse :: mae :: Labels are integers, not one-hot.
+~fact
+Adam, the most used optimizer, was published in 2014. Its name comes from “adaptive moment estimation”, not from a person.
+~ex python|Walk down a hill in the fog
+You can't see the valley. You feel the slope and take a step down.
+---
+def slope(w): return 2 * (w - 3)          ## The valley of (w − 3)² is at 3.
+for rate in (0.1, 0.5, 1.1):              ## Small, good, too big steps.
+    w = 0
+    for _ in range(8):
+        w -= rate * slope(w)              ## Go against the slope.
+    print("rate", rate, "→", round(w, 2))
+---
+rate 0.1 → 2.5
+rate 0.5 → 3.0
+rate 1.1 → -9.9
+~ex python|Which loss for which job?
+
+---
+import math
+mse = lambda t, p: sum((a - b) ** 2 for a, b in zip(t, p)) / len(t)
+bce = lambda t, p: -sum(a * math.log(b) + (1 - a) * math.log(1 - b) for a, b in zip(t, p)) / len(t)
+print("price:", mse([100, 200], [110, 190]))
+print("sure and right:", round(bce([1], [0.95]), 2))
+print("sure and wrong:", round(bce([1], [0.05]), 2))     ## Being sure and wrong costs a lot.
+---
+price: 100.0
+sure and right: 0.05
+sure and wrong: 3.0
+
+=== Train a Network by Hand: XOR | I | 18 | Foundations
+~def A complete network in plain Python: **forward, loss, backward, update**, again and again, until it solves XOR.
+~why XOR is the smallest problem that one single neuron can't solve. If you can explain this program, you can explain deep learning.
+~detail
+XOR: the answer is 1 if exactly one input is 1. No straight line can separate the points. So we need a **hidden layer**.
+**Forward:** from the inputs to the answer. **Loss:** how wrong? **Backward:** who is guilty, and how much? **Update:** move each weight a little.
+One time through all examples is one **epoch**.
+~how
+Random weights :: Answers are nonsense.
+Forward :: 0.53
+Loss :: It should be 1.
+Backward :: Blame for each weight.
+Update :: A small step.
+Repeat thousands of times :: 0.98
+~fig backprop
+~world Throwing a ball into a basket: throw, see how far off it is, change your arm a little, throw again.
+~code python
+import math, random
+random.seed(3)
+sig = lambda z: 1 / (1 + math.exp(-z))
+data = [([0, 0], 0), ([0, 1], 1), ([1, 0], 1), ([1, 1], 0)]
+H = 3                                                              # hidden neurons
+W = [[random.uniform(-1, 1) for _ in range(3)] for _ in range(H)]  # 2 weights + bias for each
+V = [random.uniform(-1, 1) for _ in range(H + 1)]                  # H weights + bias
+def forward(x):
+    h = [sig(w[0] * x[0] + w[1] * x[1] + w[2]) for w in W]
+    return h, sig(sum(v * a for v, a in zip(V, h)) + V[-1])
+for epoch in range(6000):
+    loss = 0
+    for x, t in data:
+        h, y = forward(x)                                          # 1. forward
+        loss += (y - t) ** 2                                       # 2. loss
+        d = 2 * (y - t) * y * (1 - y)                              # 3. backward: blame of the output
+        for i in range(H):
+            dh = d * V[i] * h[i] * (1 - h[i])                      # blame of hidden neuron i
+            V[i] -= 0.5 * d * h[i]                                 # 4. update
+            W[i][0] -= 0.5 * dh * x[0]
+            W[i][1] -= 0.5 * dh * x[1]
+            W[i][2] -= 0.5 * dh
+        V[-1] -= 0.5 * d
+    if epoch in (0, 1000, 5999):
+        print("epoch", epoch, "loss", round(loss, 3))
+print([(x, round(forward(x)[1])) for x, _ in data])
+~out
+epoch 0 loss 1.198
+epoch 1000 loss 0.012
+epoch 5999 loss 0.001
+[([0, 0], 0), ([0, 1], 1), ([1, 0], 1), ([1, 1], 0)]
+~iq
+Why can't one neuron solve XOR? :: One neuron draws one straight line. XOR needs two lines, so it needs a hidden layer.
+What are the four steps of training? :: Forward pass, loss, backward pass, update.
+Why start with random weights and not zeros? :: With equal weights, all hidden neurons learn the same thing. This is called the symmetry problem.
+Epoch, batch, iteration? :: Epoch: all data once. Batch: the examples for one update. Iteration: one update.
+~mis
+Saying backpropagation updates the weights. It only calculates the gradients. The optimizer updates
+~rev
+Forward, loss, backward, update
+~quiz
+XOR needs :: A hidden layer :: More epochs only :: No bias :: Softmax :: It isn't linearly separable.
+1,000 pictures, batch size 100. Updates per epoch? :: 10 :: 100 :: 1,000 :: 1 :: 1000 / 100.
 
 === Overfitting Control in Deep Learning | I | 9 | Foundations
 ~def Tricks that stop a network from **memorising** the training data.
@@ -130,6 +249,85 @@ Dropout, early stopping, L2, augmentation
 Watch the validation loss
 ~quiz
 Which creates more training images? :: Data augmentation :: Dropout :: Batch normalisation :: Early stopping :: Flips and crops of the same picture.
+~fact
+Dropout was inspired, says Geoffrey Hinton, by a bank that kept moving its staff around so that nobody could plan a fraud together.
+~ex python|Early stopping
+Stop when the validation loss doesn't get better any more.
+---
+val = [0.9, 0.6, 0.5, 0.45, 0.47, 0.50, 0.58]      # loss on unseen data after each epoch
+best, wait, patience = float("inf"), 0, 2
+for epoch, loss in enumerate(val, 1):
+    if loss < best:
+        best, wait, keep = loss, 0, epoch           ## Better: save this model.
+    else:
+        wait += 1                                   ## Not better: be patient…
+        if wait == patience:                        ## …but not for ever.
+            print("stop at epoch", epoch, "and use the model of epoch", keep)
+            break
+---
+stop at epoch 6 and use the model of epoch 4
+
+=== Vanishing Gradients, Weight Start and Batch Norm | I | 12 | Foundations
+~def In deep networks the learning signal can **fade away** (vanish) or **explode** on its way back. Good starting weights, ReLU, normalisation and skip connections repair it.
+~detail
+The gradient is a long multiplication. Many numbers below 1 → almost 0. Many above 1 → gigantic.
+**Sigmoid** has a slope of at most 0.25, so deep sigmoid networks learn slowly. **ReLU** has slope 1 for positive numbers.
+**Starting weights:** Xavier for tanh and sigmoid, He for ReLU.
+**Batch norm:** makes the numbers between layers calm (mean 0, spread 1), then learns the best scale. **Layer norm** does it for each example and is used in transformers.
+**Exploding:** gradient clipping cuts too big steps.
+~how
+Signal at the end :: 1
+After 10 sigmoid layers :: at most 0.25¹⁰ = 0.000001
+First layers :: learn nothing
+With ReLU + skip :: The signal arrives.
+~dia split Repairs
+Bad gradient
+Fades away :: ReLU, He start, batch norm, skip connections, LSTM
+Explodes :: Clipping, smaller learning rate, norm
+~world Whisper a sentence through 20 children. At the end nothing is left. A skip connection is a phone line from the first child to the last.
+~code python
+def through(layers, slope):
+    g = 1.0
+    for _ in range(layers):
+        g *= slope                    ## Each layer multiplies the signal.
+    return g
+print("sigmoid, 10 layers:", through(10, 0.25))
+print("ReLU, 10 layers:   ", through(10, 1.0))
+print("skip, 10 layers:   ", round(through(10, 1 + 0.01), 3))   ## Skip adds 1 to the slope.
+~out
+sigmoid, 10 layers: 9.5367431640625e-07
+ReLU, 10 layers:    1.0
+skip, 10 layers:    1.105
+~ex python|Batch norm by hand
+
+---
+b = [10.0, 20.0, 30.0]
+m = sum(b) / len(b)
+var = sum((x - m) ** 2 for x in b) / len(b)
+print([round((x - m) / (var + 1e-5) ** 0.5, 2) for x in b])      ## Mean 0, spread 1.
+---
+[-1.22, 0.0, 1.22]
+~ex python|Clip a gradient that is too big
+
+---
+g = [30.0, 40.0]
+size = sum(x * x for x in g) ** 0.5
+limit = 5.0
+print("size", size, "→", [x * limit / size for x in g])          ## Same direction, smaller step.
+---
+size 50.0 → [3.0, 4.0]
+~iq
+What is the vanishing gradient problem? :: Going back through many layers, the gradient becomes almost zero, so the first layers don't learn.
+How does ResNet help? :: The input of a block is added to its output. So the gradient has a direct way back.
+Batch norm or layer norm? :: Batch norm uses the batch and is common in CNNs. Layer norm uses one example and is common in transformers.
+What is different in batch norm at test time? :: It uses the saved averages of the training, not the current batch.
+~mis
+Forgetting model.eval() in PyTorch, so dropout and batch norm behave as in training
+~rev
+Vanish → ReLU, He, norm, skip. Explode → clip
+~quiz
+Largest slope of sigmoid :: 0.25 :: 1 :: 0.5 :: 2 :: At z = 0.
+Good start for ReLU :: He :: Zeros :: Ones :: Xavier only :: Made for ReLU.
 
 === TensorFlow and Keras | I | 13 | Frameworks
 ~def **TensorFlow** is Google's deep learning library. **Keras** is its simple high-level API for building models quickly.
@@ -187,6 +385,9 @@ Tensor = array + GPU + gradients
 ~quiz
 1,000 samples, batch size 50, 3 epochs. Weight updates? :: 60 :: 20 :: 150 :: 3 :: 20 per epoch × 3.
 Which step sets the loss? :: compile :: fit :: predict :: Input :: compile takes loss, optimizer, metrics.
+~fact
+TensorFlow comes from Google (2015). Keras was made by François Chollet as a simple way to build networks.
+A tensor is only a number box: 0 dimensions a number, 1 a list, 2 a table, 3 and more a pile of tables.
 
 === PyTorch | I | 13 | Frameworks
 ~def **PyTorch** is a deep learning library started by Meta. It feels like normal Python, and is very popular in research.
@@ -251,6 +452,26 @@ eval() + no_grad() for testing
 ~quiz
 Which line changes the weights? :: optimizer.step() :: loss.backward() :: zero_grad() :: model.eval() :: backward only calculates gradients.
 If you skip zero_grad(), gradients :: Add up :: Become zero :: Are deleted :: Turn negative :: PyTorch accumulates them.
+~fact
+PyTorch comes from Meta AI (Facebook), 2016. Most research papers with code use it today.
+~ex python|What autograd does, in a few lines
+Every number remembers how it was made. Then it can walk back.
+---
+class V:
+    def __init__(self, x, parents=()):
+        self.x, self.grad, self.parents = x, 0.0, parents
+    def __mul__(self, o): return V(self.x * o.x, ((self, o.x), (o, self.x)))   ## d(ab)/da = b
+    def __add__(self, o): return V(self.x + o.x, ((self, 1), (o, 1)))          ## d(a+b)/da = 1
+    def backward(self, g=1.0):
+        self.grad += g
+        for p, d in self.parents:
+            p.backward(g * d)                 ## Chain rule: multiply on the way back.
+w, x, b = V(2.0), V(3.0), V(1.0)
+y = w * x + b
+y.backward()
+print("y", y.x, "dy/dw", w.grad, "dy/dx", x.grad, "dy/db", b.grad)
+---
+y 7.0 dy/dw 3.0 dy/dx 2.0 dy/db 1.0
 
 === CNN in Practice | I | 11 | Networks
 ~def Building an image classifier: **convolution → pooling → dense**.
@@ -285,6 +506,29 @@ Conv 5×5, 32 filters on a colour image. Parameters? :: (5×5×3 + 1) × 32 = 2,
 Pooling halves, has no weights
 ~quiz
 Input 32×32, filter 3×3, padding 1, stride 1. Output? :: 32×32 :: 30×30 :: 16×16 :: 34×34 :: (32 − 3 + 2)/1 + 1.
+~fact
+The first famous CNN, LeNet by Yann LeCun, read handwritten numbers on bank cheques in the 1990s.
+~ex python|A filter finds an edge
+Slide a small window over the picture, multiply and add.
+---
+img = [[0, 0, 9, 9],
+       [0, 0, 9, 9],
+       [0, 0, 9, 9]]                         # dark on the left, bright on the right
+f = [[-1, 1]]                                # looks for: dark → bright
+out = [[sum(img[r][c + k] * f[0][k] for k in range(2)) for c in range(3)] for r in range(3)]
+for row in out:
+    print(row)                               ## High exactly where the edge is.
+---
+[0, 9, 0]
+[0, 9, 0]
+[0, 9, 0]
+~ex python|Max pooling
+Keep only the strongest answer of each 2 × 2 field.
+---
+a = [[1, 3, 2, 0], [4, 2, 1, 1], [0, 1, 5, 6], [2, 2, 7, 8]]
+print([[max(a[r][c], a[r][c + 1], a[r + 1][c], a[r + 1][c + 1]) for c in (0, 2)] for r in (0, 2)])
+---
+[[4, 2], [2, 8]]
 
 === RNN, LSTM and GRU in Practice | A | 9 | Networks
 ~def Networks for **ordered data**: sentences, sensor values, sales by day.
@@ -324,6 +568,30 @@ Shuffling time-series data before splitting
 Forget, input, output gates
 ~quiz
 100 stories, 50 words each, 32 numbers per word. Input shape? :: (100, 50, 32) :: (50, 100, 32) :: (32, 50, 100) :: (100, 32) :: Samples, time steps, features.
+~fact
+LSTM was published in 1997 by Hochreiter and Schmidhuber, long before computers were strong enough to use it widely.
+~ex python|An RNN is a loop with a memory
+
+---
+import math
+def rnn(seq, w_in=0.5, w_mem=0.8):
+    h = 0.0                                          ## Empty memory.
+    for x in seq:
+        h = math.tanh(w_in * x + w_mem * h)          ## New memory = new input + old memory.
+        print("saw", x, "memory", round(h, 2))
+rnn([1, 0, 0])                                       ## The 1 is slowly forgotten.
+---
+saw 1 memory 0.46
+saw 0 memory 0.35
+saw 0 memory 0.28
+~ex python|Why long memory disappears
+
+---
+print("0.8 kept 50 times:", round(0.8 ** 50, 6))     ## Vanishing gradient.
+print("1.2 kept 50 times:", round(1.2 ** 50))        ## Exploding gradient.
+---
+0.8 kept 50 times: 1.4e-05
+1.2 kept 50 times: 9100
 
 === Transfer Learning | I | 8 | Networks
 ~def Taking a model already **trained on huge data** and adapting it to your small task.
@@ -359,3 +627,405 @@ Fine-tuning with a large learning rate, which destroys the learned weights
 Freeze, new head, then fine-tune gently
 ~quiz
 You have only 300 shoe photos. Best start? :: Transfer learning :: Train ResNet from zero :: Linear regression on pixels :: K-Means :: The old model already knows edges and shapes.
+~fact
+ImageNet, the data behind many ready models, has more than 14 million pictures that people labelled by hand.
+~ex python|Freeze the old, train only the new head
+Count what is really trained.
+---
+layers = [("edges", 1000, False), ("shapes", 50000, False), ("new head", 2050, True)]   # name, weights, trainable
+total = sum(n for _, n, _ in layers)
+train = sum(n for _, n, t in layers if t)
+print(f"train {train} of {total} weights = {train / total:.1%}")
+---
+train 2050 of 53050 weights = 3.9%
+
+=== Attention Built from Zero | A | 16 | Advanced deep learning
+~def Attention lets each word **look at all other words** and take more from the important ones.
+~why Attention is the heart of transformers, so of BERT, GPT and every LLM. “Explain attention” is asked in nearly every NLP or LLM interview.
+~detail
+Each word makes three vectors. **Query:** what am I looking for? **Key:** what do I have to offer? **Value:** what do I give?
+**Four steps:** 1. Query · every key = score. 2. Divide by √d, so numbers stay small. 3. Softmax: scores become shares that add up to 1. 4. Mix the values with these shares.
+**Self-attention:** the words of one text look at each other. **Cross-attention:** one text looks at another (translation). **Multi-head:** several attentions at once, each looks for something else.
+**Mask:** GPT may not look at future words.
+~how
+“The cat sat. It was tired.” :: Who is “It”?
+Query of “It” :: Looks for a noun.
+Score with every key :: cat 2.0, sat 0.1, tired 0.8
+Softmax :: cat gets the biggest share
+New “It” :: Contains much of “cat”.
+~fig attention
+~world In a loud room somebody calls your name. You hear many voices, but you give your attention to one.
+~code python
+import math
+def softmax(a):
+    e = [math.exp(x) for x in a]
+    return [x / sum(e) for x in e]                 ## All shares together are 1.
+dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+words = ["cat", "sat", "tired"]
+K = [[2.0, 0.0], [0.0, 1.0], [1.0, 0.5]]           # keys
+V = [[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]]           # values
+q = [2.0, 0.0]                                     # query of "it"
+scores = [dot(q, k) / math.sqrt(2) for k in K]     ## Steps 1 and 2.
+share = softmax(scores)                            ## Step 3.
+new = [sum(s * v[i] for s, v in zip(share, V)) for i in range(2)]   ## Step 4.
+print([(w, round(s, 2)) for w, s in zip(words, share)])
+print("new vector of 'it':", [round(x, 2) for x in new])
+~out
+[('cat', 0.77), ('sat', 0.05), ('tired', 0.19)]
+new vector of 'it': [0.86, 0.14]
+~ex python|The mask of GPT
+A word may only look at itself and at the past.
+---
+import math
+def softmax(a):
+    e = [math.exp(x) for x in a]
+    return [round(x / sum(e), 2) for x in e]
+scores = [[1, 1, 1], [1, 1, 1], [1, 1, 1]]
+for r, row in enumerate(scores):
+    masked = [x if c <= r else -1e9 for c, x in enumerate(row)]   ## Future: almost minus infinity.
+    print("word", r + 1, softmax(masked))
+---
+word 1 [1.0, 0.0, 0.0]
+word 2 [0.5, 0.5, 0.0]
+word 3 [0.33, 0.33, 0.33]
+~iq
+Explain attention simply. :: Each word asks a question (query), compares it with the keys of all words, and takes a mix of their values. Important words give more.
+Why divide by √d? :: For long vectors the scores get big, and softmax would give almost everything to one word. Then the gradient is tiny.
+Why multi-head? :: One head may look at grammar, another at meaning. Together they see more.
+What is the cost of attention? :: Every word with every word: O(n²) in the text length. That is why the context window is limited.
+~mis
+Mixing up key and value: keys are for comparing, values are what you take
+~rev
+Score, scale, softmax, mix
+~quiz
+Softmax shares add up to :: 1 :: 0 :: n :: 100 always :: They are parts of a whole.
+GPT's mask hides :: Future words :: Past words :: Verbs :: Padding only :: It must not copy the answer.
+
+=== Inside a Transformer | A | 17 | Advanced deep learning
+~def A transformer is a **tower of equal blocks**. Each block has attention (look around) and a small network (think), with a skip and a norm around both.
+~detail
+**From the bottom to the top:** tokens → embeddings + **position** → N blocks → a score for each word of the vocabulary → softmax.
+**Position:** attention doesn't know the order. “Dog bites man” and “Man bites dog” would be equal. So we add a position signal.
+**Encoder (BERT):** sees the whole text, good for understanding. **Decoder (GPT):** sees only the past, good for writing. **Both (T5, first translator):** read, then write.
+Transformers replaced RNNs because they work on **all words at the same time** and have a direct way between far words.
+~how
+“I love tea” :: 3 tokens
+Embedding + position :: 3 vectors
+Attention :: Words talk to each other.
+Feed-forward :: Each word thinks alone.
+Repeat N times :: Deeper meaning.
+Last layer :: Next word: “.” 40%, “and” 25%
+~dia chain One block
+Input :: Vectors of the words
+Attention :: Look at others
+Add + norm :: Old input stays (skip)
+Feed-forward :: Think alone
+Add + norm :: Skip again
+Output :: To the next block
+~dia versus BERT or GPT?
+BERT | GPT
+Encoder | Decoder
+Sees left and right | Sees only the left
+Fills gaps | Writes the next word
+Classify, search | Chat, write code
+~world A group project. First everybody talks (attention), then everybody works alone at home (feed-forward). Then they meet again.
+~code python
+import math
+def position(pos, d=4):                      # the classic sine and cosine signal
+    out = []
+    for i in range(0, d, 2):
+        a = pos / 10000 ** (i / d)
+        out += [round(math.sin(a), 2), round(math.cos(a), 2)]
+    return out
+for p in range(3):
+    print("place", p, position(p))           ## Each place has its own pattern.
+d, heads, layers, vocab = 768, 12, 12, 30522                      # sizes of BERT base
+print("size of one head:", d // heads)
+print("word table alone:", d * vocab, "weights")
+~out
+place 0 [0.0, 1.0, 0.0, 1.0]
+place 1 [0.84, 0.54, 0.01, 1.0]
+place 2 [0.91, -0.42, 0.02, 1.0]
+size of one head: 64
+word table alone: 23440896 weights
+~ex python|Greedy or temperature?
+How the next word is chosen.
+---
+import math
+words, scores = ["tea", "milk", "cars"], [3.0, 2.0, 0.5]
+def probs(t):
+    e = [math.exp(s / t) for s in scores]      ## Divide by the temperature first.
+    return [round(x / sum(e), 2) for x in e]
+for t in (0.2, 1.0, 2.0):
+    print("temperature", t, dict(zip(words, probs(t))))
+---
+temperature 0.2 {'tea': 0.99, 'milk': 0.01, 'cars': 0.0}
+temperature 1.0 {'tea': 0.69, 'milk': 0.25, 'cars': 0.06}
+temperature 2.0 {'tea': 0.53, 'milk': 0.32, 'cars': 0.15}
+~iq
+Why are transformers better than RNNs? :: They see all words at once, so training is parallel, and far words are connected directly.
+What is positional encoding? :: A signal for the place of each word, because attention alone doesn't know the order.
+BERT or GPT for classifying reviews? :: BERT-like models fit well, because they read both directions. GPT can do it too, with a prompt.
+What does temperature do? :: Low: almost always the most likely word. High: more variety, but also more nonsense.
+~mis
+Saying “transformers have no order”. They get it from the positions
+~rev
+Look around, think alone, skip and norm, repeat
+~quiz
+Attention needs positions because it :: Doesn't know the order :: Is slow :: Has no weights :: Forgets words :: It sees a bag of words.
+GPT is a :: Decoder :: Encoder :: CNN :: Autoencoder :: It writes from left to right.
+
+=== Fine-Tuning, LoRA and Model Size | A | 13 | Advanced deep learning
+~def **Fine-tuning** trains a ready model a bit more on your data. **LoRA** trains only a few extra weights. **Quantization** makes the model smaller.
+~detail
+**First ask: do I need it?** Order: better prompt → RAG → fine-tuning. RAG gives new **facts**. Fine-tuning gives a new **style or skill**.
+**Full fine-tuning:** all weights, expensive, may forget old things (catastrophic forgetting).
+**LoRA:** the big matrix stays frozen. Two thin matrices A and B are added. Often under 1% of the weights are trained.
+**QLoRA:** LoRA on a quantized model, so it fits on a small GPU.
+**Quantization:** save each number with 8 or 4 bits, not 16 or 32.
+**Distillation:** a small student model learns from a big teacher.
+~how
+Matrix 1000 × 1000 :: 1,000,000 weights, frozen
+LoRA with rank 8 :: 1000 × 8 + 8 × 1000 = 16,000
+Train only these :: 1.6%
+~dia split What does my problem need?
+The model isn't good enough
+Doesn't know my documents :: RAG
+Wrong style or format :: Prompt, then fine-tuning
+Too big or slow :: Quantization, distillation
+~world A cook who learned French cooking for years. To cook Indian, he doesn't start at zero. He only gets a small booklet with extra recipes (LoRA).
+~code python
+d, r = 4096, 8
+full, lora = d * d, 2 * d * r
+print(f"full {full:,}  LoRA {lora:,}  = {lora / full:.2%}")
+for bits in (32, 16, 8, 4):
+    print(f"7 billion weights with {bits} bits: {7e9 * bits / 8 / 1e9:.1f} GB")   ## 8 bits = 1 byte.
+~out
+full 16,777,216  LoRA 65,536  = 0.39%
+7 billion weights with 32 bits: 28.0 GB
+7 billion weights with 16 bits: 14.0 GB
+7 billion weights with 8 bits: 7.0 GB
+7 billion weights with 4 bits: 3.5 GB
+~ex python|Quantization by hand
+
+---
+w = [0.12, -0.5, 0.33, 0.9]
+scale = max(map(abs, w)) / 127            ## The biggest weight becomes 127.
+q = [round(x / scale) for x in w]         ## Small whole numbers: 1 byte each.
+back = [round(x * scale, 3) for x in q]
+print(q, back)                            ## Almost the same, but four times smaller than float32.
+---
+[17, -71, 47, 127] [0.12, -0.503, 0.333, 0.9]
+~iq
+RAG or fine-tuning? :: RAG for facts that change, with a source. Fine-tuning for behaviour, style or a special task.
+What is LoRA? :: The original weights stay frozen, and two small matrices learn the change. It is cheap, and you can swap it.
+What is catastrophic forgetting? :: After training on new data, the model loses old skills.
+What do you lose with quantization? :: A little accuracy, for much less memory and more speed.
+~mis
+Fine-tuning to teach facts that change every week
+~rev
+Prompt → RAG → fine-tune
+~quiz
+New company prices every day :: RAG :: Fine-tuning :: Dropout :: Distillation :: Facts that change.
+7 billion weights with 8 bits need about :: 7 GB :: 28 GB :: 3.5 GB :: 56 GB :: One byte each.
+
+=== Autoencoders and VAE | A | 11 | Advanced deep learning
+~def An autoencoder squeezes data into a **small code** and builds it again. It learns what is important, without labels.
+~detail
+**Encoder** → small **bottleneck** → **decoder**. The loss compares the copy with the original.
+**Uses:** remove noise, make data smaller, find strange things (fraud, broken machines): what it has never seen, it copies badly.
+**VAE:** the code isn't one point but a small cloud (mean and spread). So you can take a new point and make **new** data.
+~how
+Picture with 784 numbers :: Original
+Encoder :: 32 numbers
+Decoder :: 784 numbers again
+Loss :: How different?
+Strange picture :: Big loss → warning
+~dia chain The hourglass
+Input :: 784
+Encoder :: 128
+Code :: 32: only the important part
+Decoder :: 128
+Copy :: 784
+~world Tell a friend a film in two sentences. He tells it again to others. If your two sentences were good, the story survives.
+~code python
+def encode(x): return sum(x) / len(x)              # squeeze three numbers into one
+def decode(c): return [c, c, c]
+def error(x):
+    y = decode(encode(x))                          ## Squeeze and build again.
+    return round(sum((a - b) ** 2 for a, b in zip(x, y)), 2)
+normal, strange = [20.0, 20.5, 19.8], [20.0, 95.0, 19.9]     # three heat sensors of one machine
+print("normal", error(normal), "| strange", error(strange))
+print("alarm" if error(strange) > 5 else "fine")   ## A big error means: never seen before.
+~out
+normal 0.26 | strange 3755.01
+alarm
+~iq
+What is an autoencoder used for? :: Removing noise, making data smaller, and finding unusual data by its high copy error.
+Autoencoder or VAE? :: An autoencoder gives one fixed code. A VAE gives a distribution, so it can create new examples.
+Is it supervised? :: Self-supervised: the input is its own label.
+~mis
+A code that is as big as the input. Then it only copies
+~rev
+Squeeze, build, compare
+~quiz
+The label of an autoencoder is :: The input itself :: A class :: A price :: Nothing :: It must copy it.
+High copy error means :: Unusual data :: Good data :: Small code :: Overfitting only :: It hasn't seen this kind.
+
+=== GANs and Diffusion Models | A | 12 | Advanced deep learning
+~def Both make **new pictures**. A **GAN** has two networks that fight. A **diffusion model** removes noise in many small steps.
+~detail
+**GAN:** the **generator** makes fakes, the **discriminator** says real or fake. Both get better together. Weak point: training is shaky, and **mode collapse** (always the same picture).
+**Diffusion:** in training, noise is added step by step, and the network learns to **predict the noise**. For a new picture, start with pure noise and clean it step by step. With a text as a guide, you get text-to-image.
+**Difference:** a GAN is fast (one step). Diffusion is slower, but more stable and varied.
+~how
+Picture + a little noise :: Step 1
+… + more noise :: Step 1,000: only noise
+Learn to go back :: “What was the noise?”
+New picture :: Noise → less noise → cat
+~dia versus Two ideas
+GAN | Diffusion
+Forger against police | Clean a dirty window
+Two networks | One network, many steps
+Fast | Slower
+Shaky training | Stable
+~world GAN: a forger and a policeman who both get better. Diffusion: a sculptor who takes away a little stone again and again until the figure appears.
+~code python
+import random
+random.seed(2)
+clean = [0, 5, 10, 5, 0]                                   # our “picture”
+noisy = [x + random.gauss(0, 4) for x in clean]
+print("noise :", [round(x) for x in noisy])
+x = noisy[:]
+for step in range(5):
+    x = [a - 0.5 * (a - c) for a, c in zip(x, clean)]      ## A trained network guesses the noise. Here we cheat.
+    if step in (0, 4):
+        print("step", step + 1, [round(v) for v in x])
+~out
+noise : [9, 2, 12, 6, 3]
+step 1 [5, 4, 11, 5, 2]
+step 5 [0, 5, 10, 5, 0]
+~iq
+What is a GAN? :: Two networks: a generator makes fake data, and a discriminator tries to find the fakes. Both improve.
+What is mode collapse? :: The generator finds one picture that works and makes only that one.
+How does a diffusion model make a picture? :: It starts with noise and removes a little noise in each step, guided for example by a text.
+What about deepfakes? :: These models can make realistic fakes. Use them only with consent, and mark the pictures as AI-made.
+~mis
+Saying Stable Diffusion is a GAN
+~rev
+GAN: fight. Diffusion: clean
+~quiz
+The discriminator answers :: Real or fake? :: Cat or dog? :: How much noise? :: Which word? :: It is the policeman.
+Diffusion starts with :: Noise :: A black picture :: The text only :: A real photo :: Then it cleans.
+
+=== Deep Learning Debugging Guide | I | 12 | Advanced deep learning
+~def Your network doesn't learn. This is the **checklist** to find out why.
+~detail
+**1.** Can it learn **10 examples** by heart? If not, there is a bug. **2.** Look at both curves, training and validation. **3.** Look at real wrong examples. **4.** Change one thing at a time.
+**Learning rate** is the first thing to try: 0.1, 0.01, 0.001.
+**Loss is NaN:** the rate is too high, a division by zero, or log(0).
+~how
+Both losses high :: Underfitting: bigger model, longer.
+Training low, validation high :: Overfitting: more data, dropout.
+Loss jumps up and down :: Learning rate too high.
+Loss doesn't move :: Rate too low, dead ReLU, wrong labels.
+Loss NaN :: Clip, smaller rate, check the data.
+~dia split What do the curves say?
+Look at the loss
+Both high :: Model too small
+Gap between them :: Overfitting
+Wild jumps :: Rate too high
+Flat line :: Bug or rate too low
+~world A mechanic listens first: which noise, when? He doesn't change the whole engine.
+~code python
+def look(train, val):
+    if train[-1] != train[-1]: return "NaN: smaller rate, check data"        ## NaN isn't equal to itself.
+    if max(train[-3:]) > 1.5 * min(train[-3:]): return "jumps: rate too high"
+    if train[-1] > 0.9 * train[0]: return "flat: bug, or rate too low"
+    if val[-1] > 1.3 * train[-1]: return "gap: overfitting"
+    return "looks healthy"
+print(look([1.0, 0.5, 0.1, 0.09, 0.08], [1.0, 0.6, 0.4, 0.45, 0.5]))
+print(look([1.0, 0.99, 0.99, 0.98, 0.98], [1.0, 1.0, 1.0, 1.0, 1.0]))
+print(look([1.0, 0.5, 0.9, 0.3, 0.8], [1.0] * 5))
+print(look([1.0, 0.6, 0.4, 0.35, 0.32], [1.0, 0.7, 0.5, 0.4, 0.38]))
+~out
+gap: overfitting
+flat: bug, or rate too low
+jumps: rate too high
+looks healthy
+~iq
+Your model has 99% in training and 70% in validation. What now? :: Overfitting. More data or augmentation, dropout, weight decay, a smaller model, early stopping.
+What do you tune first? :: The learning rate, then batch size, then the size of the network.
+Why test on 10 examples? :: A healthy network can learn them by heart. If it can't, there is an error in the data, the loss or the code.
+~mis
+Changing the rate, the data and the model at once
+~rev
+10 examples, two curves, one change
+~quiz
+Loss is NaN. First try :: A smaller learning rate :: More epochs :: More layers :: A bigger rate :: The steps explode.
+Training loss low, validation high :: Overfitting :: Underfitting :: Perfect :: Bug in print :: It learned by heart.
+
+=== Deep Learning Interview Round | I | 20 | Advanced deep learning
+~def Everything in short answers. **Say it aloud first.**
+~detail
+Be honest about practice. If you haven't trained a big model, say what you **have** done: small networks, step by step, and what you saw there.
+~world A mirror before the photo: better you see the mistake than somebody else.
+~table Quick comparisons
+Pair | One line
+ANN, CNN, RNN | Tables, pictures, sequences
+ReLU, sigmoid, softmax | Hidden layers, yes / no, many classes
+SGD, Adam | Simple steps, steps that adapt
+Batch norm, layer norm | Over the batch, over one example
+LSTM, GRU | Three gates, two gates
+Encoder, decoder | Understand, write
+Epoch, batch | All data once, one update
+Parameter, hyperparameter | Learned, chosen by you
+TensorFlow, PyTorch | Strong for products, very popular in research
+Dropout, early stopping | Switch off neurons, stop in time
+~prob Softmax by hand
+[2, 1, 0] → shares that add up to 1
+---
+e^x divided by the sum. Subtract the maximum first, so numbers stay small.
+---
+import math
+def softmax(a):
+    m = max(a)
+    e = [math.exp(x - m) for x in a]
+    return [round(x / sum(e), 2) for x in e]
+print(softmax([2, 1, 0]), softmax([1000, 1000]))
+---
+[0.67, 0.24, 0.09] [0.5, 0.5]
+~prob Size after convolution
+Picture 64, filter 5, padding 2, stride 2 → ?
+---
+(n − f + 2p) // s + 1
+---
+print((64 - 5 + 2 * 2) // 2 + 1)
+---
+32
+~prob Count the weights of a dense network
+[784, 128, 10] → 101,770
+---
+(inputs + 1 bias) × neurons for each layer.
+---
+def weights(sizes):
+    return sum((a + 1) * b for a, b in zip(sizes, sizes[1:]))
+print(weights([784, 128, 10]))
+---
+101770
+~iq
+Why do we need activation functions? :: Without them, many layers together are only one straight line.
+Why is softmax used at the end? :: It turns scores into shares that add up to 1, one for each class.
+Which activation for a yes / no answer? :: Sigmoid with binary cross-entropy.
+What is the difference between a parameter and a hyperparameter? :: Parameters are learned, such as weights. Hyperparameters are chosen, such as the learning rate.
+Why use a GPU? :: Networks need many equal multiplications. A GPU does thousands at the same time.
+When would you not use deep learning? :: Little data, simple tables, or when each decision must be explained. Then start with a tree model or regression.
+How many layers do you need? :: Start small. Go bigger only if both losses stay high.
+What is data augmentation? :: New examples by small changes: turn, cut, brighter. The label stays the same.
+~mis
+Naming big models you never used as if you had trained them
+~rev
+Tables ANN, pictures CNN, text transformer
+~quiz
+10 classes, exactly one is right. Last layer :: Softmax with 10 :: Sigmoid with 1 :: ReLU with 10 :: No layer :: Shares over the classes.
+Learning rate is a :: Hyperparameter :: Parameter :: Loss :: Layer :: You choose it.

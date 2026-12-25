@@ -35,6 +35,8 @@ sd = √variance
 ~quiz
 Median of 3, 1, 9, 5? :: 4 :: 5 :: 4.5 :: 3 :: Sorted 1, 3, 5, 9. (3 + 5) / 2.
 All values are equal. The standard deviation is :: 0 :: 1 :: The mean :: Undefined :: There is no spread.
+~fact
+If a billionaire enters a bus, the average income jumps, but the median hardly moves.
 
 === Probability Basics | B | 9
 ~def Probability is a number from 0 to 1 that says **how likely** something is.
@@ -66,6 +68,8 @@ or → add and subtract the common part
 and (independent) → multiply
 ~quiz
 P(A) = 0.5, P(B) = 0.4, independent. P(A and B)? :: 0.2 :: 0.9 :: 0.1 :: 0.45 :: Multiply.
+~fact
+A coin has no memory. After five heads, the chance for tails is still 50%.
 
 === Bayes Theorem | I | 10
 ~def Bayes' theorem **updates** a belief when new evidence arrives: P(A|B) = P(B|A) × P(A) / P(B).
@@ -95,6 +99,8 @@ Prior × likelihood ÷ evidence
 Rare thing + positive test ≠ certain
 ~quiz
 In spam detection, P(spam) before reading the mail is the :: Prior :: Posterior :: Likelihood :: Error :: It is the belief before evidence.
+~fact
+Thomas Bayes was a church minister. His idea was published after his death, in 1763.
 
 === Distributions | I | 10
 ~def A distribution shows **which values are possible and how often** they come.
@@ -131,6 +137,8 @@ Normal, Binomial, Poisson
 z = (x − mean) / sd
 ~quiz
 Support tickets per day is usually modelled with :: Poisson :: Bernoulli :: Uniform :: Normal with mean 0 :: It counts events in a time period.
+~fact
+Heights of people are nearly normally distributed. Incomes aren't: they have a long tail.
 
 === Sampling and the Central Limit Theorem | I | 8
 ~def If you take many samples and find each **average**, those averages form a **bell curve**, even if the data doesn't.
@@ -194,6 +202,8 @@ p < 0.05 → reject H0
 Significant ≠ important
 ~quiz
 Compare the average marks of two classes. Use a :: t-test :: Chi-square test :: PCA :: Poisson :: It compares two means.
+~fact
+The t-test was invented at the Guinness brewery. The author had to hide his name and signed as “Student”.
 
 === Correlation and Causation | B | 7
 ~def **Correlation** measures if two numbers move together, from −1 to 1. It does **not** prove that one causes the other.
@@ -223,6 +233,8 @@ Trusting the number without a scatter plot
 Look for a third cause
 ~quiz
 Correlation of −0.9 means :: A strong opposite relation :: A weak relation :: No relation :: Cause and effect :: The sign shows direction, the size shows strength.
+~fact
+Countries that eat more chocolate have won more Nobel Prizes. That doesn't mean chocolate makes you clever.
 
 === Statistics Interview Practice | A | 12
 ~def Short problems that interviewers like, because they show **how you think**.

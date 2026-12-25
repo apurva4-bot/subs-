@@ -28,6 +28,8 @@ Narrow AI exists, general AI doesn't yet
 Rules or learning
 ~quiz
 A face unlock system is :: Narrow AI :: General AI :: Not AI :: Super AI :: It does one task.
+~fact
+The name “artificial intelligence” was used for a famous summer workshop at Dartmouth College in 1956.
 
 === How AI, ML, DL, NLP and RAG Connect | B | 12
 ~def **AI** is the big circle. **ML** is inside AI, and **DL** is inside ML. **NLP** is a field about language that uses all three. **RAG** is a method that joins search with an LLM.
@@ -126,6 +128,8 @@ AI ⊃ ML ⊃ DL
 Small data → classical ML
 ~quiz
 Which is inside all the others? :: Deep learning :: AI :: Machine learning :: Data science :: DL is the innermost circle.
+~fact
+Arthur Samuel wrote a checkers program at IBM in the 1950s that got better by playing. He made the words “machine learning” popular.
 
 === Types of Machine Learning | B | 6
 ~def Three main types: **supervised** (with answers), **unsupervised** (without answers) and **reinforcement** (with rewards).
@@ -157,6 +161,8 @@ No labels → unsupervised
 Rewards → reinforcement
 ~quiz
 Predicting churn from past customers with known results is :: Supervised :: Unsupervised :: Reinforcement :: Clustering :: The known results are labels.
+~fact
+LLMs use a fourth style, self-supervised learning: the text itself is the answer key. Hide the next word and guess it.
 
 === Supervised Learning | B | 6
 ~def Learning from examples that already have the **correct answer** (label).
@@ -194,6 +200,8 @@ X → y
 Category: classification. Number: regression
 ~quiz
 Predicting tomorrow's temperature in °C is :: Regression :: Classification :: Clustering :: Reinforcement :: The answer is a number.
+~fact
+Your spam button is a teacher. Each click gives the mail program one more labelled example.
 
 === Unsupervised Learning | B | 5
 ~def Finding patterns in data that has **no labels**.
@@ -226,6 +234,8 @@ No labels, find structure
 Silhouette from −1 to 1
 ~quiz
 Which is unsupervised? :: Customer segmentation with K-Means :: Spam detection with labels :: Price prediction :: Churn prediction :: No labels are used.
+~fact
+Shops use it to find groups of customers that nobody had named before.
 
 === Reinforcement Learning | I | 6
 ~def An **agent** learns by trying actions in an **environment** and getting **rewards** or penalties.
@@ -253,6 +263,8 @@ State → action → reward
 Policy = strategy
 ~quiz
 The strategy an agent follows is its :: Policy :: Label :: Cluster :: Feature :: It maps states to actions.
+~fact
+In 2016, AlphaGo beat the Go champion Lee Sedol 4 to 1. It had learned a lot by playing against itself.
 
 === Classification | B | 5
 ~def Predicting a **category**.
@@ -286,6 +298,8 @@ Category output
 Threshold changes precision and recall
 ~quiz
 Tagging one photo as “beach” and “sunset” is :: Multi-label :: Binary :: Regression :: Clustering :: More than one label is allowed.
+~fact
+One of the oldest practice datasets is the Iris flower data of Ronald Fisher from 1936. It has 150 flowers.
 
 === Regression | B | 5
 ~def Predicting a **number**, such as price, sales or temperature.
@@ -317,6 +331,8 @@ Number output
 MAE, RMSE, R²
 ~quiz
 Which is a regression measure? :: RMSE :: Recall :: F1 score :: Silhouette :: It measures the size of number errors.
+~fact
+The word comes from Francis Galton. He saw that very tall parents often have children nearer to the average: they “regress” to the mean.
 
 === Clustering | B | 5
 ~def Grouping similar items together **without labels**.
@@ -384,6 +400,8 @@ Split, then fit on train only
 Pipeline prevents leakage
 ~quiz
 You scale the full data and then split. This causes :: Data leakage :: Underfitting :: Clustering :: Faster training :: The test data influenced the scale.
+~fact
+There is an old saying: garbage in, garbage out. A great model can't save bad data.
 
 === Missing Values | B | 5
 ~def Empty cells in the data. You can **remove** them, **fill** them, or let the model handle them.
@@ -419,6 +437,8 @@ Drop, fill, or flag
 Median is safer
 ~quiz
 Salaries have a few huge values. Fill missing ones with the :: Median :: Mean :: Maximum :: Zero :: Outliers don't move it much.
+~fact
+Sometimes a gap is information. If people leave “income” empty, that itself can help the prediction.
 
 === Encoding | B | 5
 ~def Turning categories (text) into numbers, because most models work only with numbers.
@@ -482,6 +502,8 @@ Min-max: 0 to 1. Standard: mean 0, std 1
 Trees don't need it
 ~quiz
 Which model doesn't need scaling? :: Random forest :: K-Means :: k-NN :: SVM :: Trees only compare values within one column.
+~fact
+Trees don't need scaling, because they only ask “bigger or smaller?”. KNN, K-Means and neural networks do.
 
 === Train-Test Split | B | 5
 ~def Keeping some data **hidden** from training, to check the model honestly.
@@ -517,6 +539,8 @@ Train, validation, test
 Stratify for uneven classes
 ~quiz
 5-fold CV trains the model :: 5 times :: Once :: 10 times :: 4 times :: Each fold is the test set once.
+~fact
+If you look at the test data again and again, you slowly learn it by heart too. That is why many use a third part, the validation set.
 
 === Overfitting and Underfitting | I | 6
 ~def **Overfitting:** the model memorises the training data and fails on new data. **Underfitting:** it is too simple to learn the pattern.
@@ -544,6 +568,8 @@ Gap between train and test = overfitting
 Both low = underfitting
 ~quiz
 Train 99%, test 65%. This is :: Overfitting :: Underfitting :: A good fit :: Data scaling :: The model memorised the training data.
+~fact
+A student who learns last year's answers by heart is overfitted. New questions, and he is lost.
 
 === Bias and Variance | I | 6
 ~def **Bias** is error from wrong, too-simple assumptions. **Variance** is error from being too sensitive to the training data.
@@ -627,6 +653,8 @@ Second letter = what the model said
 First letter = right or wrong
 ~quiz
 A sick patient is told “healthy”. This is a :: False negative :: False positive :: True negative :: True positive :: The model said no, but the truth was yes.
+~fact
+It got its name because it shows which classes the model confuses.
 
 === Accuracy | B | 4
 ~def The share of **all predictions that are right**: (TP + TN) / total.
@@ -647,6 +675,8 @@ Reporting accuracy on uneven data
 Bad for rare classes
 ~quiz
 1% of transactions are fraud. Always saying “not fraud” gives accuracy :: 99% :: 1% :: 50% :: 0% :: But it catches no fraud.
+~fact
+If only 1 of 100 people is ill, a “doctor” who always says healthy has 99% accuracy, and finds nobody.
 
 === Precision | B | 4
 ~def Of all the items the model **called positive**, how many really are? TP / (TP + FP).
@@ -671,6 +701,8 @@ TP / predicted positives
 Avoid false alarms
 ~quiz
 TP 30, FP 10. Precision? :: 75% :: 30% :: 25% :: 90% :: 30 out of 40.
+~fact
+A spam filter needs high precision: a real mail in the spam folder is worse than one spam mail in the inbox.
 
 === Recall | B | 4
 ~def Of all the items that **really are positive**, how many did we find? TP / (TP + FN).
@@ -696,6 +728,8 @@ TP / actual positives
 Avoid misses
 ~quiz
 TP 30, FN 20. Recall? :: 60% :: 40% :: 30% :: 75% :: 30 out of 50.
+~fact
+An airport scanner wants high recall. It is better to check ten harmless bags than to miss one weapon.
 
 === F1 Score | B | 4
 ~def One number that **balances precision and recall**: 2PR / (P + R).
@@ -722,6 +756,8 @@ Reporting F1 without saying what the positive class is
 Low if either is low
 ~quiz
 P = 0.5 and R = 0.5. F1? :: 0.5 :: 1.0 :: 0.25 :: 0.75 :: Equal values give the same F1.
+~fact
+F1 is a harmonic mean. It punishes extremes: precision 100% and recall 0% gives F1 = 0, not 50%.
 
 === Linear Regression | B | 7
 ~def Fits a **straight line** to predict a number: y = mx + c.
@@ -757,6 +793,8 @@ y = mx + c
 Minimise squared errors
 ~quiz
 y = 20x + 10. Prediction for x = 5? :: 110 :: 100 :: 35 :: 130 :: 20 × 5 + 10.
+~fact
+The least squares method is over 200 years old. Legendre published it in 1805, and Gauss used it for the orbit of an asteroid.
 
 === Logistic Regression | B | 6
 ~def A **classification** model that gives a probability between 0 and 1.
@@ -794,6 +832,8 @@ Linear score → sigmoid → probability
 Log loss
 ~quiz
 Sigmoid(0) is :: 0.5 :: 0 :: 1 :: −1 :: The middle of the curve.
+~fact
+Its name says regression, but it is used for classification. A favourite trick question.
 
 === Decision Trees | B | 7
 ~def A model that asks a **series of yes/no questions** until it reaches an answer.
@@ -828,6 +868,8 @@ Best question = most pure groups
 Overfits easily
 ~quiz
 Gini of a group with only one class is :: 0 :: 1 :: 0.5 :: 100 :: It is completely pure.
+~fact
+You use one when you play “20 questions”: each good question cuts the possibilities in half.
 
 === Random Forest | I | 6
 ~def Many decision trees that **vote** together.
@@ -866,6 +908,8 @@ Random rows + random columns + vote
 Bagging lowers variance
 ~quiz
 Random forest is an example of :: Bagging :: Boosting :: Clustering :: Regression only :: Trees are trained independently.
+~fact
+It works like asking a crowd. Many simple judges, each a little different, are together better than one clever judge.
 
 === K-Means Clustering | I | 8
 ~def Splits data into **K groups**, each around its own centre (**centroid**).
@@ -894,6 +938,8 @@ Elbow or silhouette for K
 ~quiz
 Inertia measures :: Squared distance to the centres :: Number of clusters :: Accuracy :: Time taken :: Lower means tighter groups.
 K-Means stops when :: Centres stop moving :: K becomes 1 :: Accuracy is 100% :: All points are used once :: That is called convergence.
+~fact
+Stuart Lloyd had the idea in 1957 at Bell Labs, but it was published only in 1982.
 
 === Neural Networks | I | 7
 ~def A model made of layers of connected **neurons**. Each does a small calculation and passes the result on.
@@ -956,6 +1002,8 @@ Using softmax in hidden layers without a reason
 Hidden: ReLU. Two classes: sigmoid. Many: softmax
 ~quiz
 ReLU(−3) is :: 0 :: −3 :: 3 :: 1 :: Negative values become zero.
+~fact
+ReLU is so simple that it fits in one line: max(0, x). It helped deep networks a lot.
 
 === Backpropagation | A | 7
 ~def The method that finds **how much each weight caused the error**, working from the output back to the input.
@@ -991,6 +1039,8 @@ Forward, loss, backward, update
 Chain rule
 ~quiz
 Backpropagation calculates :: Gradients :: Accuracy :: New data :: The learning rate :: The optimizer does the update.
+~fact
+The 1986 paper by Rumelhart, Hinton and Williams made it famous. Geoffrey Hinton shared the Nobel Prize in Physics in 2024.
 
 === Gradient Descent | I | 7
 ~def A way to **reduce error step by step**, by moving the weights downhill.
@@ -1054,6 +1104,8 @@ Convolution → pooling → dense
 Weight sharing
 ~quiz
 Max pooling 2×2 on [[1, 3], [2, 9]] gives :: 9 :: 15 :: 3.75 :: 1 :: It keeps the maximum.
+~fact
+In 2012 a CNN called AlexNet won the ImageNet contest by a wide margin. Many see this as the start of the deep learning boom.
 
 === RNN | A | 6
 ~def A Recurrent Neural Network reads **sequences** one step at a time and keeps a small memory.
@@ -1121,6 +1173,8 @@ Query, Key, Value
 Parallel, long-range
 ~quiz
 What gives a transformer word order? :: Positional encoding :: Softmax :: Pooling :: The loss function :: Attention itself has no order.
+~fact
+The 2017 paper has the title “Attention Is All You Need”. The T in GPT stands for transformer.
 
 === Generative AI | I | 6
 ~def AI that **creates new content**: text, images, code, audio.
@@ -1153,6 +1207,8 @@ Creates new content
 Low temperature for facts
 ~quiz
 For answers from company documents, temperature should be :: Low :: Very high :: Random :: Negative :: We want steady answers.
+~fact
+ChatGPT appeared in November 2022 and made generative AI known to nearly everyone.
 
 === Large Language Models | I | 8
 ~def An LLM is a very large transformer trained on huge amounts of text to **predict the next token**.
@@ -1188,6 +1244,8 @@ Predicts the next token
 Prompt → RAG → fine-tune
 ~quiz
 Company policy changes every month. Best choice? :: RAG :: Fine-tuning each time :: A bigger model :: Higher temperature :: Just update the documents.
+~fact
+Models read tokens, not letters. That is one reason why counting letters in a word can be hard for them.
 
 === scikit-learn | B | 12
 ~def scikit-learn is the standard Python library for **classical machine learning**. Every model is used in the same way.

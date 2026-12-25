@@ -12,6 +12,7 @@ import Progress from './pages/Progress.jsx'
 import { CodeHub, CodeOne, CodeMock } from './pages/CodePractice.jsx'
 import { QuestionBank, OneQuestion } from './pages/Questions.jsx'
 import Dictionary from './pages/Dictionary.jsx'
+import BadgesPage from './pages/BadgesPage.jsx'
 import Profile from './pages/Profile.jsx'
 import { Head } from './components/ui.jsx'
 import { APTITUDE, COMM } from './lib/data.js'
@@ -26,6 +27,7 @@ export default function App() {
   return <Shell><HashSync /><Routes>
     <Route path="/" element={<Dashboard />} />
     <Route path="/my-learning" element={<MyLearning />} />
+    <Route path="/badges" element={<BadgesPage />} />
     <Route path="/questions" element={<QuestionBank />} />
     <Route path="/questions/:slug" element={<OneQuestion />} />
     <Route path="/dictionary" element={<Dictionary />} />

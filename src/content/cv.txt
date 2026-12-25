@@ -37,6 +37,8 @@ OpenCV = BGR
 ~quiz
 A 640 × 480 colour photo has array shape :: (480, 640, 3) :: (640, 480, 3) :: (3, 640, 480) :: (480, 640) :: Height comes first.
 OpenCV's channel order is :: BGR :: RGB :: HSV :: CMYK :: Convert it for Matplotlib.
+~fact
+A 12-megapixel colour photo is 36 million numbers.
 
 === OpenCV Basics | B | 9
 ~def OpenCV is an open-source library for **reading, changing and analysing** images and video.
@@ -80,6 +82,8 @@ imread, cvtColor, resize, imwrite
 Check for None
 ~quiz
 cv2.resize takes size as :: (width, height) :: (height, width) :: One number :: (channels, width) :: The opposite order of shape.
+~fact
+OpenCV reads colours as blue, green, red. If your face is blue in the picture, you know why.
 
 === Image Processing | I | 12
 ~def Changing an image to **remove noise** or to **show the important parts**.
@@ -226,6 +230,8 @@ n s m l x: small to large
 ~quiz
 Which YOLO size is best for a phone? :: n :: x :: l :: m :: Nano is the smallest and fastest.
 In a YOLO label, the first number is the :: Class :: Width :: Confidence :: Image id :: Then centre x, centre y, width, height.
+~fact
+YOLO stands for “You Only Look Once”. The first version came in 2015.
 
 === Computer Vision Interview Round | A | 15
 ~def Mixed questions, and one small project that makes your CV section real.

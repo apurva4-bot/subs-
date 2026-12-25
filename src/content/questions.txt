@@ -795,3 +795,65 @@ Fishing: precision is “how much in the net is fish”. Recall is “how many f
 ~eg First right result at place 2 → 1/2 = 0.5.
 ~iq
 How do you test the search part of RAG? :: 30 to 50 questions with the right chunk, then hit rate in the top 3.
+
+=== What is the difference between Git and GitHub? | B | 0 | git
+~say “Git is the tool on my computer that saves every version of my code. GitHub is the website where Git projects live, so a team can share, review and discuss them.”
+~dia versus Tool and place
+Git | GitHub
+On your computer | On the internet
+commit, branch, merge | pull request, issues, Actions
+Works offline | Needs internet
+~easy
+Git is your **diary**. GitHub is the **library** where friends can read it.
+~iq
+Can you use Git without GitHub? :: Yes. GitHub is only one place to share. GitLab is another one.
+
+=== How do you solve a merge conflict? | B | 0 | git
+~say “I run git status to see the files. I open them and read both versions between the markers. Then I keep the right code, delete the markers, test it, and commit. If I am not sure which version is right, I ask the person who wrote it.”
+~dia chain Stay calm
+git status :: Which files?
+Open :: Read both versions.
+Decide :: Yours, theirs, or both.
+Test :: Does it still run?
+add, commit :: Done.
+~easy
+Two people changed the **same line**. Git can't know who is right, so it asks you.
+~iq
+How do you stop in the middle? :: git merge --abort. Then everything is as before.
+
+=== A wrong commit is already on GitHub. What do you do? | I | 0 | git
+~say “I use git revert. It makes a new commit that does the opposite, so the history stays honest and nobody in the team gets a problem. I use git reset only for commits that nobody else has.”
+~dia versus Two kinds of undo
+git revert | git reset
+New opposite commit | Moves the branch back
+Safe for the team | Only for private commits
+~easy
+Revert writes a **new page**: “yesterday was wrong”. Reset **tears a page out**.
+~iq
+And if it was a password? :: First I change the password, because it may already be copied. Then I clean the code and the history.
+
+=== What is a pull request, and what happens in a review? | B | 0 | git
+~say “A pull request asks the team to merge my branch. Others read the change, the tests run by themselves, and after approval it goes into main.”
+~dia chain From idea to main
+Branch :: My own road.
+Commits :: Small steps.
+Pull request :: What and why?
+Review and tests :: People and robots check it.
+Merge :: Now it is in main.
+~easy
+Before a newspaper is printed, **two friends read your article**.
+~iq
+What makes a good pull request? :: Small, one topic, a clear title, and how to test it.
+
+=== What is CI/CD? | I | 0 | git
+~say “CI means that every change is built and tested automatically. CD means that a tested version goes live automatically. With GitHub Actions I describe the steps in a YAML file.”
+~dia chain After git push
+Push :: The event.
+Runner :: A fresh machine starts.
+Install and test :: The steps.
+Green or red :: Shown at the pull request.
+Deploy :: Only if everything is green.
+~easy
+A robot at the gate that **never forgets** to check.
+~iq
+Where do you store a secret key for it? :: In the repository secrets, never in the file.

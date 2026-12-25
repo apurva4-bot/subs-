@@ -23,6 +23,8 @@ Kernel mode and user mode
 System call = request to the kernel
 ~quiz
 How does an app ask the kernel for a file? :: A system call :: A SQL query :: An interrupt key :: A page fault :: The CPU switches to kernel mode.
+~fact
+Android phones run on the Linux kernel. So do most web servers.
 
 === Process and Thread | B | 9
 ~def A **process** is a running program with its own memory. A **thread** is a path of work inside a process.
@@ -65,6 +67,8 @@ Process: own memory. Thread: shared memory, own stack
 PCB stores process details
 ~quiz
 What does each thread have for itself? :: Its stack :: Its heap :: Its code :: Its open files :: The rest is shared in the process.
+~fact
+Chrome opens many processes on purpose. If one tab crashes, the others live on.
 
 === Multitasking | B | 5
 ~def Multitasking means the OS runs **many tasks** by switching the CPU between them very fast.
@@ -171,6 +175,8 @@ Aging fixes starvation
 ~quiz
 Which has the lowest average waiting time when all arrive together? :: SJF :: FCFS :: Round robin :: Random :: Short jobs don't wait behind long ones.
 Burst 4, arrival 0, finish 10. Waiting time? :: 6 :: 10 :: 4 :: 14 :: Turnaround 10 minus burst 4.
+~fact
+In 1997 the Mars Pathfinder robot kept restarting because of a scheduling problem called priority inversion. Engineers repaired it from Earth.
 
 === Deadlocks | I | 9
 ~def A deadlock is when processes **wait for each other forever**, so none can move.
@@ -209,6 +215,8 @@ M, H, N, C: all four
 Same lock order breaks the circle
 ~quiz
 Fixed lock order breaks which condition? :: Circular wait :: Mutual exclusion :: No preemption :: Aging :: A circle can't form.
+~fact
+The classic picture is the “dining philosophers” by Edsger Dijkstra: five people, five forks, and everybody waits.
 
 === Memory Management | I | 7
 ~def Memory management decides **which program gets which part of RAM**, and keeps them apart.
@@ -320,6 +328,8 @@ LRU removes the oldest used
 Thrashing = only swapping
 ~quiz
 LRU removes the page that was :: Not used for the longest time :: Loaded first :: Used most :: Largest :: Loaded first would be FIFO.
+~fact
+It lets a program believe that it has the whole memory for itself.
 
 === File Systems | B | 6
 ~def A file system decides **how files are stored, named and found** on a disk.
@@ -352,3 +362,5 @@ Blocks, inode, folder
 Journaling helps after a crash
 ~quiz
 Where is a Linux file's name stored? :: In the directory :: In the inode :: In the first block :: In the kernel :: The directory links names to inode numbers.
+~fact
+Deleting a file usually removes only its entry. The data stays until something new is written there.

@@ -1,0 +1,815 @@
+=== What Are Git and GitHub? | B | 9 | Git basics
+~def **Git** is a time machine for your code on your own computer. **GitHub** is a website where Git projects live, so that people can work together.
+~why Every company uses version control. “What is the difference between Git and GitHub?” is often the first question.
+~detail
+Without Git you have: final.py, final2.py, final_really_final.py. With Git you have **one** file and its whole history.
+Each saved point is a **commit**: what changed, who, when and why.
+Git is **distributed**: everybody has the complete history, not only the server. You can work without internet.
+GitHub adds: pull requests, issues, reviews, Actions, Pages, security. Others like it are GitLab and Bitbucket.
+~how
+Write code :: On your computer.
+git commit :: A photo of your project.
+git push :: Send the photos to GitHub.
+Team mate: git pull :: Gets your photos.
+~dia versus Don't mix them up
+Git | GitHub
+A program | A website and service
+On your computer | On the internet
+Works offline | Needs internet
+Saves versions | Sharing and reviews
+Linus Torvalds, 2005 | Started 2008, now Microsoft
+~world Git is your diary. GitHub is the library where you put a copy, so that friends can read it and add ideas.
+~fact
+Linus Torvalds, the maker of Linux, wrote the first version of Git in about two weeks in April 2005.
+Microsoft bought GitHub in 2018 for 7.5 billion dollars.
+~ex bash|Your first repository
+`git init` makes a hidden folder `.git`. The whole history lives there.
+---
+git init shop
+cd shop
+echo "print('hello')" > app.py
+git status --short        # ?? means: Git sees the file but doesn't follow it yet
+git add app.py
+git commit -m "Add hello program"
+git log --oneline
+---
+Initialized empty Git repository in /home/asha/shop/.git/
+?? app.py
+[main (root-commit) 5d62bbc] Add hello program
+ 1 file changed, 1 insertion(+)
+ create mode 100644 app.py
+5d62bbc Add hello program
+~iq
+What is the difference between Git and GitHub? :: Git is the version control tool on my computer. GitHub hosts Git repositories online and adds pull requests, issues and automation.
+What is version control? :: It saves every change with author, time and reason, so I can compare, go back and work in a team.
+What does distributed mean? :: Every copy has the full history. If the server dies, any copy can bring it back.
+Can you use Git without GitHub? :: Yes, completely. GitHub is only one place to share.
+~mis
+Saying “I saved it in Git” and never pushing. Then it is only on your laptop
+~rev
+Git = tool, GitHub = place
+Commit = photo with a reason
+~quiz
+Works without internet :: Git :: GitHub :: Pull request :: GitHub Actions :: Commits are local.
+Who made Git? :: Linus Torvalds :: Bill Gates :: Guido van Rossum :: Tim Berners-Lee :: For the Linux kernel.
+
+=== The Three Areas: Edit, Stage, Commit | B | 11 | Git basics
+~def A change goes through three places: **working folder → staging area → repository**. `add` puts it in the box, `commit` closes the box.
+~detail
+**Working folder:** the files you see. **Staging area (index):** what goes into the next commit. **Repository:** all commits.
+Why the extra step? So one commit has only things that belong together, even if you changed five files.
+**File states:** untracked, modified, staged, committed.
+`git diff` shows changes that aren't staged. `git diff --staged` shows what is in the box.
+~how
+Edit app.py :: modified
+git add app.py :: staged
+git commit -m "…" :: committed
+git push :: on GitHub
+~fig gitareas
+~world Moving house. Things lie in the room (working folder), you put some in a box (stage), you close the box and write on it (commit), and the truck takes it away (push).
+~ex bash|See the states change
+M in the second column = changed. M in the first column = staged.
+---
+git init -q demo && cd demo
+echo "one" > a.txt && git add . && git commit -qm "First"
+echo "two" >> a.txt
+git status --short
+git add a.txt
+git status --short
+git commit -qm "Add line two"
+git status --short        # nothing: everything is saved
+git log --oneline
+---
+ M a.txt
+M  a.txt
+8d22a8e Add line two
+e3a0372 First
+~ex bash|What exactly did I change?
+Red minus = old, green plus = new.
+---
+git init -q demo && cd demo
+printf "price = 100\nname = 'heel'\n" > shop.py && git add . && git commit -qm "First"
+printf "price = 120\nname = 'heel'\n" > shop.py
+git diff
+---
+diff --git a/shop.py b/shop.py
+index d5da973..2ac84d7 100644
+--- a/shop.py
++++ b/shop.py
+@@ -1,2 +1,2 @@
+-price = 100
++price = 120
+ name = 'heel'
+~table Good commit messages
+Bad | Good
+update | Fix wrong total in the cart
+asdf | Add search by brand
+changes final | Remove unused login code
+~iq
+What is the staging area? :: A place between my files and the history. I choose there what goes into the next commit.
+What is the difference between git diff and git diff --staged? :: The first shows changes that aren't staged, the second shows what the next commit will have.
+How big should a commit be? :: One idea. If I need “and” in the message, it is probably two commits.
+~mis
+`git add .` without looking. Then passwords and junk files go in too
+~rev
+Folder → stage → repository
+add, commit, push
+~quiz
+git add moves a change to :: The staging area :: GitHub :: The last commit :: The bin :: Then commit saves it.
+A new file that Git doesn't know is :: Untracked :: Staged :: Merged :: Ignored :: ?? in the short status.
+
+=== Branches and Merging | B | 13 | Branches
+~def A **branch** is your own road for a new idea. The main road stays safe until your work is ready to **merge**.
+~detail
+A branch is only a **small sticker on a commit**. That is why making one is instant.
+**HEAD** = where you are now.
+**Fast-forward merge:** main didn't move, so the sticker simply jumps forward. **Three-way merge:** both moved, so Git makes a merge commit with two parents.
+Names: `feature/search`, `fix/login`.
+~how
+git switch -c feature/search :: New road, and go there.
+Work and commit :: main doesn't notice.
+git switch main :: Back to the main road.
+git merge feature/search :: Bring the work in.
+git branch -d feature/search :: The sticker isn't needed any more.
+~dia versus Two kinds of merge
+Fast-forward | Three-way
+Only one side has new commits | Both sides have new commits
+The sticker jumps | A new merge commit
+Straight line | The line splits and joins
+~world You try a new recipe on a second plate. If it tastes good, you put it on the menu. If not, you throw the plate away, and no guest noticed.
+~ex bash|A branch from start to end
+
+---
+git init -q demo && cd demo
+echo "home" > page.txt && git add . && git commit -qm "Home page"
+git switch -c feature/search
+echo "search" >> page.txt && git commit -qam "Add search"
+git switch main
+cat page.txt                  # main doesn't have the search yet
+git merge feature/search
+cat page.txt
+---
+Switched to a new branch 'feature/search'
+Switched to branch 'main'
+home
+Updating 9b23538..7d2ee62
+Fast-forward
+ page.txt | 1 +
+ 1 file changed, 1 insertion(+)
+home
+search
+~ex bash|Both sides moved: a merge commit
+
+---
+git init -q demo && cd demo
+echo a > a.txt && git add . && git commit -qm "Start"
+git switch -qc feature && echo b > b.txt && git add . && git commit -qm "Add b"
+git switch -q main && echo c > c.txt && git add . && git commit -qm "Add c"
+git merge -q feature -m "Merge feature"
+git log --oneline --graph
+---
+*   9363d9a Merge feature
+|\
+| * 40c8bd2 Add b
+* | fc38cc1 Add c
+|/
+* a2bbaee Start
+~iq
+What is a branch? :: A movable name for a commit. It lets me work without touching main.
+What is HEAD? :: It shows where I am, normally at the newest commit of the current branch.
+What is a detached HEAD? :: I am on a commit and not on a branch. New commits can get lost, so I make a branch first.
+Fast-forward or merge commit? :: Fast-forward if main has nothing new. Otherwise Git makes a merge commit.
+~mis
+Working on main directly in a team
+~rev
+switch -c, commit, switch main, merge
+~quiz
+A new branch copies :: Nothing, it is a pointer :: All files :: The internet :: The last ten commits :: That is why it is so fast.
+Both branches have new commits. Merge makes :: A merge commit :: A fast-forward :: An error always :: A tag :: With two parents.
+
+=== Merge Conflicts | B | 11 | Branches
+~def A conflict happens when two people changed **the same lines** in different ways. Git doesn't guess. It asks **you**.
+~why “How do you solve a merge conflict?” is asked in almost every interview. Tell the steps calmly.
+~detail
+Git writes both versions into the file with markers: `<<<<<<<` yours, `=======` border, `>>>>>>>` theirs.
+**Five steps:** 1. `git status`: which files? 2. Open, read **both**. 3. Write the correct version and delete the markers. 4. Run the tests. 5. `git add` and `git commit`.
+Changed your mind? `git merge --abort`.
+**Fewer conflicts:** small branches, pull often, talk to your team.
+~how
+You: price = 120 :: Line 1
+Team mate: price = 150 :: Line 1 too
+git merge :: CONFLICT
+You ask :: “Which price is right?”
+Write 150, delete markers :: add, commit
+~dia chain Stay calm
+git status :: Which file?
+Open it :: Read both versions.
+Decide :: Yours, theirs or both.
+Test :: Does it run?
+add + commit :: Finished.
+~world Two people wrote different times on the same party invitation. Somebody must ask: 6 or 7 o'clock?
+~ex bash|Make a real conflict
+
+---
+git init -q demo && cd demo
+echo "price = 100" > shop.py && git add . && git commit -qm "Start"
+git switch -qc sale && echo "price = 80" > shop.py && git commit -qam "Sale price"
+git switch -q main && echo "price = 120" > shop.py && git commit -qam "New price"
+git merge sale
+cat shop.py
+---
+Auto-merging shop.py
+CONFLICT (content): Merge conflict in shop.py
+Automatic merge failed; fix conflicts and then commit the result.
+<<<<<<< HEAD
+price = 120
+=======
+price = 80
+>>>>>>> sale
+~ex bash|…and solve it
+
+---
+git init -q demo && cd demo
+echo "price = 100" > shop.py && git add . && git commit -qm "Start"
+git switch -qc sale && echo "price = 80" > shop.py && git commit -qam "Sale price"
+git switch -q main && echo "price = 120" > shop.py && git commit -qam "New price"
+git merge -q sale > /dev/null
+echo "price = 80" > shop.py          # we asked the team: the sale price is right
+git add shop.py
+git commit -qm "Merge sale, keep sale price"
+git status --short
+cat shop.py
+---
+price = 80
+~iq
+How do you solve a merge conflict? :: git status, open the file, read both sides, keep the right code, remove the markers, test, add and commit. If I don't know which is right, I ask the author.
+When is there no conflict? :: When different files or different places of a file were changed. Then Git joins them alone.
+How do you avoid conflicts? :: Small branches, merge or pull main often, and clear tasks in the team.
+~mis
+Keeping “mine” without reading the other side
+Leaving a marker in the file
+~rev
+status, read, decide, test, commit
+~quiz
+Between ======= and >>>>>>> is :: The other branch :: Your current branch :: The old version :: A comment :: Yours is above.
+Stop a merge :: git merge --abort :: git stop :: git delete :: git push :: Everything is as before.
+=== Working with GitHub: clone, push, pull | B | 11 | Working on GitHub
+~def A **remote** is the copy on GitHub. **clone** gets it the first time, **push** sends your commits, **pull** brings new ones.
+~detail
+The usual name of the remote is **origin**.
+**fetch** only downloads. **pull** = fetch + merge.
+`git push -u origin main` connects your branch with the one on GitHub. After that, `git push` is enough.
+**“rejected, fetch first”:** somebody pushed before you. Pull, solve, push again. **Never** force-push to a shared branch.
+**Login:** GitHub doesn't take your password on the command line. Use a token, the GitHub CLI or an SSH key.
+~how
+git clone URL :: Get the project once.
+git pull :: Morning: newest version.
+Work, commit :: Your changes.
+git push :: Evening: send it.
+~dia versus fetch or pull?
+git fetch | git pull
+Only downloads | Downloads and merges
+Your files stay the same | Your files change
+Look first | Trust and join
+~world A shared notebook in the class. Pull: copy what is new. Push: add your page.
+~ex bash|Remote on the same computer
+A folder can play the role of GitHub, so you can practise without internet.
+---
+git init -q --bare github.git               # plays the role of GitHub
+git clone -q github.git asha 2>/dev/null && cd asha
+echo "hi" > a.txt && git add . && git commit -qm "Asha's first commit"
+git push -q origin main
+cd .. && git clone -q github.git ravi && cd ravi
+git log --oneline                           # Ravi has Asha's commit
+git remote -v | head -1 | cut -f1
+---
+bf72262 Asha's first commit
+origin
+~ex bash|Rejected, and how to repair it
+
+---
+git init -q --bare github.git
+git clone -q github.git asha 2>/dev/null; cd asha; echo 1 > a.txt; git add .; git commit -qm "One"; git push -q origin main; cd ..
+git clone -q github.git ravi; cd ravi; echo 2 > b.txt; git add .; git commit -qm "Ravi"; git push -q origin main; cd ../asha
+echo 3 > c.txt; git add .; git commit -qm "Asha again"
+git push -q origin main 2>&1 | grep -o "rejected.*" | head -1
+git pull -q --no-rebase --no-edit
+git push -q origin main && echo "now it worked"
+git log --oneline --graph
+---
+rejected]        main -> main (fetch first)
+now it worked
+*   3aacb9d Merge branch 'main' of /home/asha/github
+|\
+| * f291bd3 Ravi
+* | 27050e7 Asha again
+|/
+* 2b7ded4 One
+~iq
+What is the difference between fetch and pull? :: Fetch only downloads new commits. Pull downloads and also merges them.
+What is origin? :: The default name of the remote repository that I cloned from.
+Clone or fork? :: Clone copies to my computer. Fork makes my own copy on GitHub, so I can propose changes to a project that isn't mine.
+Your push is rejected. Why? :: The remote has commits that I don't have. I pull first and then push.
+~mis
+git push --force on main
+~rev
+clone once, pull, commit, push
+~quiz
+git pull is :: fetch + merge :: push + merge :: clone again :: add + commit :: Two steps in one.
+Your own copy of a foreign project on GitHub :: Fork :: Branch :: Clone :: Tag :: It lives in your account.
+
+=== Pull Requests, Issues and Reviews | B | 12 | Working on GitHub
+~def A **pull request** (PR) says: “Here is my branch. Please look at it and merge it.” An **issue** is a task, bug or idea that people can discuss.
+~detail
+**GitHub flow:** branch → commits → pull request → review → checks → merge → delete the branch.
+**A good PR:** small, a clear title, what and why, how to test, a picture if the screen changes.
+`Fixes #12` in the text closes issue 12 by itself after the merge.
+**Draft PR:** not ready, but others may look.
+**Three merge buttons:** merge commit (keeps everything), squash (all commits become one), rebase (a straight line).
+**Review:** comment, approve, or request changes. **CODEOWNERS** decides who must look. **Branch protection** says: nobody goes into main without a review and green tests.
+~how
+Issue #12: Search is slow :: The task
+Branch fix/search :: Your work
+PR “Make search faster. Fixes #12” :: The question to the team
+Review: “Add a test” :: You add it.
+Approve + green checks :: Squash and merge.
+~dia loop GitHub flow
+Issue :: What and why?
+Branch :: Your own road.
+Commits :: Small steps.
+Pull request :: Explain it.
+Review and checks :: People and tests.
+Merge :: main has it, deploy.
+~world You write an article for the school newspaper. Before printing, two friends read it and mark mistakes.
+~ex bash|The commands for one PR
+With the GitHub CLI `gh` you can do it from the terminal. (These lines need GitHub, so they have no output here.)
+---
+git switch -c fix/search
+git commit -am "Search with a dictionary"
+git push -u origin fix/search
+gh pr create --title "Make search faster" --body "Fixes #12"
+gh pr checks
+gh pr merge --squash --delete-branch
+~table Which merge button?
+Button | History | Good for
+Merge commit | Every commit and one more | You want to see the branch
+Squash and merge | One clean commit | Many small “fix typo” commits
+Rebase and merge | Straight line, all commits | Clean, well-made commits
+~iq
+What is a pull request? :: A request to merge my branch, with a place for review, discussion and automatic checks.
+What do you look at in a code review? :: Does it do what it should, is it easy to read, are there tests, any security problem? I talk about the code, not the person.
+What is squash and merge? :: All commits of the branch become one commit on main.
+How does GitHub flow work? :: Branch, commit, pull request, review, merge, deploy. main always works.
+~mis
+One pull request with 60 files. Nobody can review it
+~rev
+Issue → branch → PR → review → merge
+~quiz
+“Fixes #12” in a PR :: Closes issue 12 after the merge :: Deletes line 12 :: Opens 12 issues :: Adds 12 people :: On the default branch.
+Ten tiny commits should be one on main :: Squash and merge :: Merge commit :: Fork :: Tag :: One clean commit.
+=== README, .gitignore and a Good Profile | B | 10 | Working on GitHub
+~def Recruiters look at your GitHub for about a minute. A clear **README**, no junk files and **no secrets** make the difference.
+~detail
+**README.md:** what it is, a picture, the live link, how to start it, technologies, what you learned. It is written in **Markdown**.
+**.gitignore:** files that Git must not follow: `node_modules/`, `__pycache__/`, `.env`, `dist/`.
+It works only for files that aren't tracked yet. Otherwise first `git rm --cached file`.
+**LICENSE:** tells others what they may do. MIT is short and open. Without a license, others may look but not simply use your code.
+**Profile README:** a repository with the same name as your user name. **Pin** your best projects.
+~how
+Visitor opens the repository :: First sees the README.
+“What is it?” :: One sentence and a picture.
+“Does it work?” :: A live link.
+“Can I start it?” :: Three commands.
+~dia split A good README
+README.md
+Name + one sentence :: What does it do?
+Picture + live link :: See it at once.
+Start it :: Commands to copy.
+How it works :: A small diagram.
+What I learned :: Honest and short.
+~world A shop window. The best goods inside don't help if the window is empty.
+~ex bash|.gitignore at work
+
+---
+git init -q demo && cd demo
+mkdir node_modules && echo x > node_modules/lib.js
+echo "PASSWORD=123" > .env
+echo "print(1)" > app.py
+printf "node_modules/\n.env\n" > .gitignore
+git status --short              # .env and node_modules are invisible now
+---
+?? .gitignore
+?? app.py
+~ex text|Markdown in one look
+
+---
+# Shop Finder
+**One sentence:** finds cheap shoes near you.
+
+## Start
+1. `pip install -r requirements.txt`
+2. `python app.py`
+
+| Tool | Why |
+|------|-----|
+| FastAPI | Quick API |
+
+- [x] Search
+- [ ] Login
+[Live demo](https://example.com)
+~iq
+What belongs in .gitignore? :: Things that can be made again (node_modules, dist), machine files, and secrets such as .env.
+You added .env to .gitignore, but it is still in the repository. Why? :: It was already tracked. git rm --cached .env, commit, and change the password, because it is in the history.
+What is a good README? :: One sentence what it is, a picture, the live link, how to start it, and the technologies.
+~mis
+An empty README or the one from the template
+~rev
+README, .gitignore, license, pinned projects
+~quiz
+Not for the repository :: .env :: README.md :: requirements.txt :: package.json :: It has secrets.
+**text** in Markdown is :: Bold :: Italic :: A title :: A link :: One star is italic.
+
+=== Undo Anything | I | 13 | Git like a professional
+~def Git has a different undo for each situation. The key question: **have others already got this commit?**
+~detail
+**File changed, not staged:** `git restore file`. Careful, the change is gone.
+**Staged by mistake:** `git restore --staged file`.
+**Last commit message wrong, not pushed:** `git commit --amend`.
+**Commit not pushed:** `git reset --soft HEAD~1` keeps the changes staged, `--mixed` keeps them unstaged, `--hard` throws them away.
+**Already pushed:** `git revert HASH`. It makes a **new** commit that does the opposite. Safe for the team.
+**Need a clean table for a moment:** `git stash`, later `git stash pop`.
+**Lost everything?** `git reflog` shows where HEAD was. Commits stay there for some weeks.
+~how
+Did others get it? :: Yes → revert
+No, but I want to keep my work :: reset --soft
+No, and I want it gone :: reset --hard
+~dia versus reset or revert?
+git reset | git revert
+Moves the branch back | Adds an opposite commit
+Changes history | Keeps history
+Only for private commits | Safe for shared branches
+~world reset: tear the page out of the diary. revert: write on a new page “Yesterday's page was wrong, this is right”.
+~ex bash|revert: safe
+
+---
+git init -q demo && cd demo
+echo "good" > a.txt && git add . && git commit -qm "Good"
+echo "bug" > a.txt && git commit -qam "Bug"
+git revert --no-edit HEAD > /dev/null
+cat a.txt
+git log --format=%s
+---
+good
+Revert "Bug"
+Bug
+Good
+~ex bash|reset --soft: join the last two commits
+
+---
+git init -q demo && cd demo
+for i in 1 2 3; do echo $i >> a.txt; git add .; git commit -qm "Step $i"; done
+git reset --soft HEAD~2         # two commits back, the work stays staged
+git commit -qm "Steps 2 and 3 together"
+git log --format=%s
+cat a.txt | tr '\n' ' '
+---
+Steps 2 and 3 together
+Step 1
+1 2 3
+~ex bash|stash: put it in a drawer
+
+---
+git init -q demo && cd demo
+echo "a" > a.txt && git add . && git commit -qm "Start"
+echo "half finished" >> a.txt
+git stash -q                    # the boss calls: quick, repair something else!
+cat a.txt
+git stash pop -q
+cat a.txt
+---
+a
+a
+half finished
+~iq
+What is the difference between reset and revert? :: Reset moves the branch back and changes history. Revert makes a new commit with the opposite. On shared branches I use revert.
+reset --soft, --mixed, --hard? :: Soft keeps changes staged, mixed keeps them unstaged, hard deletes them.
+You deleted a branch by mistake. What now? :: git reflog, find the last commit, then git branch name HASH.
+What is git stash? :: It puts unfinished changes aside, so I can switch the branch.
+~mis
+reset --hard without looking at git status
+Amending a commit that others already have
+~rev
+Shared → revert, private → reset
+reflog saves you
+~quiz
+A bug is already on main on GitHub. Use :: git revert :: git reset --hard :: git stash :: git init :: History stays honest.
+Which one deletes your changes? :: reset --hard :: reset --soft :: stash :: revert :: Hard means gone.
+
+=== Rebase, Cherry-pick, Tags and Bisect | I | 12 | Git like a professional
+~def Four tools that show you know more than the basics: **rebase** (straight line), **cherry-pick** (one commit only), **tag** (a name for a version), **bisect** (find the bad commit).
+~detail
+**Rebase:** takes your commits and puts them on top of the newest main. The history is a straight line, but commits get **new ids**. **Golden rule: never rebase shared commits.**
+**Interactive rebase** `git rebase -i HEAD~3`: reorder, join or rename commits.
+**Cherry-pick:** copies one commit to another branch, for example a quick fix.
+**Tag:** `v1.2.0`. **Semantic versioning:** MAJOR.MINOR.PATCH = breaking, new feature, bug fix.
+**Bisect:** binary search over commits. 1,000 commits need about 10 tests.
+~how
+main: A–B–C, yours: A–X–Y ::
+Merge :: A–B–C–M with X–Y at the side
+Rebase :: A–B–C–X'–Y'
+~dia versus Merge or rebase?
+Merge | Rebase
+Shows what really happened | Looks clean and straight
+Extra merge commit | New commit ids
+Safe on shared branches | Only on your own branch
+~world Merge: two rivers meet. Rebase: you pretend that you started today, after everybody else.
+~ex bash|Rebase makes a straight line
+
+---
+git init -q demo && cd demo
+echo a > a && git add . && git commit -qm "A"
+git switch -qc feature && echo x > x && git add . && git commit -qm "X"
+git switch -q main && echo b > b && git add . && git commit -qm "B"
+git switch -q feature
+git rebase -q main
+git log --format=%s --graph
+---
+* X
+* B
+* A
+~ex bash|Cherry-pick one fix
+
+---
+git init -q demo && cd demo
+echo a > a && git add . && git commit -qm "Start"
+git switch -qc dev
+echo new > feature && git add . && git commit -qm "Half finished feature"
+echo fix > fix && git add . && git commit -qm "Important fix"
+FIX=$(git rev-parse HEAD)
+git switch -q main
+git cherry-pick $FIX > /dev/null
+ls
+---
+a
+fix
+~ex bash|Tag a version
+
+---
+git init -q demo && cd demo
+echo a > a && git add . && git commit -qm "First release"
+git tag -a v1.0.0 -m "First version"
+echo b > b && git add . && git commit -qm "Fix"
+git describe
+---
+v1.0.0-1-gf566668
+~iq
+Merge or rebase? :: Merge keeps the real history and is safe for shared branches. Rebase makes a straight line, but only for my own commits.
+What is the golden rule of rebase? :: Never rebase commits that others already have, because the ids change.
+What does 2.4.1 mean? :: Major 2, minor 4, patch 1. A patch is a bug fix, minor adds features, major can break things.
+How does git bisect work? :: I name one good and one bad commit. Git jumps to the middle, I test, and it halves again.
+~mis
+Rebasing main
+~rev
+Rebase own, merge shared
+~quiz
+Copy exactly one commit :: cherry-pick :: merge :: clone :: stash :: Like one cherry from the tree.
+A new feature that breaks nothing: 1.2.3 → :: 1.3.0 :: 2.0.0 :: 1.2.4 :: 1.2.3.1 :: Minor goes up, patch starts at 0.
+
+=== GitHub Actions: Tests and Deploy by Themselves | I | 12 | GitHub features
+~def GitHub Actions runs your steps **automatically** when something happens, for example tests on every push. This is **CI/CD**.
+~detail
+**CI** (continuous integration): every change is built and tested. **CD** (delivery or deployment): the good version goes live by itself.
+Files live in `.github/workflows/*.yml`.
+**Workflow** = the whole file. **Event** = when (push, pull_request, schedule). **Job** = a group of steps on one machine. **Step** = one command or a ready **action**. **Runner** = the machine.
+Passwords go into **Settings → Secrets**, never into the file: `${{ secrets.API_KEY }}`.
+~how
+You push :: Event
+GitHub starts a fresh machine :: Runner
+Gets the code, installs, tests :: Steps
+Green tick or red cross :: On your pull request
+Green on main :: Deploy
+~dia nest What is inside what?
+Workflow :: The file ci.yml
+Job :: test, on one runner
+Step :: Install, run tests
+~world A robot at the school gate checks every bag. Nobody forgets it, not even on Friday evening.
+~ex text|A first workflow
+Save it as `.github/workflows/ci.yml`.
+---
+name: tests
+on: [push, pull_request]          # when?
+jobs:
+  test:
+    runs-on: ubuntu-latest        # which machine?
+    steps:
+      - uses: actions/checkout@v4       # get the code
+      - uses: actions/setup-python@v5   # a ready action
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest
+~iq
+What is CI/CD? :: CI builds and tests every change. CD brings the tested version to the users automatically.
+What is a runner? :: The machine that does the job, from GitHub or your own.
+Where do you keep an API key for a workflow? :: In the repository secrets, and I read it with secrets.NAME.
+Name three events. :: push, pull_request, schedule. Also workflow_dispatch to start it by hand.
+~mis
+Writing a key into the YAML file
+~rev
+Event → job → steps on a runner
+~quiz
+Workflow files are in :: .github/workflows :: node_modules :: src/actions :: .git/hooks :: As .yml files.
+Run every night :: schedule :: push :: fork :: issue :: With a cron time.
+
+=== GitHub Security and Access | I | 10 | GitHub features
+~def Three goals: only the **right people** get in, **no secrets** in the code, and **no unsafe packages**.
+~detail
+**Two-factor (2FA):** password + code. A stolen password alone isn't enough.
+**Roles in a repository:** Read, Triage, Write, Maintain, Admin. Give only what is needed.
+**Dependabot:** warns about unsafe packages and opens a pull request with the repair. **Secret scanning:** finds keys in the code. **Code scanning (CodeQL):** finds risky code. **SECURITY.md:** how to report a problem.
+**Public** = everybody can read. **Private** = only invited people. **Internal** = everyone in the company (Enterprise).
+~how
+Key pushed by mistake :: It is public within seconds.
+1. Make the key useless :: Change it first!
+2. Remove it from the code :: Put it in .env.
+3. Clean the history :: git filter-repo
+4. Learn :: .gitignore, secret scanning
+~dia split Protect a repository
+Safe repository
+People :: 2FA, small rights
+Secrets :: .env, secret scanning
+Packages :: Dependabot
+main :: Protection, reviews, checks
+~world Your house: a good lock (2FA), a key only for the family (roles), and no spare key under the mat (secrets).
+~ex bash|Find a secret in your own history
+
+---
+git init -q demo && cd demo
+echo "KEY=abc123" > config.py && git add . && git commit -qm "Config"
+echo "KEY=read from .env" > config.py && git commit -qam "Remove key"
+cat config.py
+git log -S "abc123" --format=%s        # the old key is still in the history!
+---
+KEY=read from .env
+Remove key
+Config
+~iq
+You pushed a password. What do you do first? :: Change the password at once. Deleting the line isn't enough, because it is in the history and maybe already copied.
+What is Dependabot? :: It watches my packages, warns about known holes and opens a pull request with an update.
+What is least privilege? :: Everybody gets only the rights that they really need.
+~mis
+Deleting the key in a new commit and thinking it is gone
+~rev
+Change the key first
+2FA, roles, Dependabot, scanning
+~quiz
+First step after a leaked key :: Change it :: Delete the line :: Delete the README :: Wait :: Bots find keys very quickly.
+Unsafe package warning comes from :: Dependabot :: Pages :: Gist :: Projects :: It also opens a PR.
+
+=== More GitHub: Projects, Pages, Codespaces, Copilot | B | 11 | GitHub features
+~def GitHub is more than a place for code: **plan** (Projects), **publish** (Pages), **code online** (Codespaces), **discuss** (Discussions) and **get AI help** (Copilot).
+~detail
+**Issues** with labels, milestones and assignees. **Projects:** a board or table over many issues.
+**Discussions:** open talks and questions. **Wiki:** longer documents.
+**Pages:** free website for static files. **Gist:** one small file to share.
+**Codespaces:** a full VS Code in the browser on a machine from GitHub. `github.dev` (press the . key) is only an editor.
+**Copilot:** an AI that suggests code. You stay responsible: read it and test it.
+**Star** = I like it. **Watch** = tell me the news. **Fork** = my own copy.
+**Plans:** Free, Pro, Team, Enterprise. **Organization:** shared accounts for a team.
+~how
+Idea :: Discussion
+Decided :: Issue
+Plan :: Project board
+Work :: Codespace + branch + PR
+Show it :: Pages
+~dia split Which feature do I need?
+GitHub
+Task or bug :: Issue
+Board for all tasks :: Project
+Open question :: Discussion
+Free website :: Pages
+Share one file :: Gist
+Computer in the browser :: Codespaces
+~world A school: classrooms (repositories), a notice board (Issues), a timetable (Projects), and an open day (Pages).
+~table Often mixed up
+Pair | Difference
+Issue, Discussion | A task to do, an open talk
+Fork, Clone | Copy on GitHub, copy on your computer
+Star, Watch | I like it, tell me news
+Codespaces, github.dev | Full machine with terminal, only an editor
+Pages, Actions | Shows a website, runs steps
+~iq
+What is GitHub Pages? :: Free hosting for static websites directly from a repository.
+Issue or discussion? :: An issue is a clear task or bug. A discussion is for open questions and ideas.
+How do you use Copilot responsibly? :: As a helper. I read every suggestion, test it, and put no secrets in.
+What is InnerSource? :: Using open-source habits, such as pull requests for everyone, inside one company.
+~mis
+Trying to run a Python backend on Pages. It only serves static files
+~rev
+Issue, Project, Discussion, Pages, Codespaces, Copilot
+~quiz
+Free place for an HTML website :: Pages :: Gist :: Wiki :: Issues :: Static files only.
+See every new message of a repository :: Watch :: Star :: Fork :: Clone :: Star is only a like.
+
+=== Open Source: Your First Contribution | B | 9 | GitHub features
+~def Open source means everyone may read the code and suggest changes. You **fork** it, change it, and send a **pull request**.
+~detail
+Look for the labels **good first issue** or **help wanted**. Read **CONTRIBUTING.md** and the **Code of Conduct** first.
+Small things count: a typo, a better example, a missing translation.
+Two remotes: **origin** = your fork, **upstream** = the original.
+~how
+Fork :: Copy in your account
+Clone your fork :: On your laptop
+Branch, change, push :: To origin
+Pull request :: To the original project
+Keep it fresh :: git fetch upstream
+~dia chain From fork to merge
+Fork :: Your copy
+Clone :: Your laptop
+Branch + commit :: Your change
+Push :: To your fork
+Pull request :: To the original
+Review :: Be friendly and patient
+~world You find a mistake in a library book. You don't write in it. You give the librarian a note with the correction.
+~ex bash|Two remotes
+
+---
+git init -q --bare original.git && git clone -q original.git seed 2>/dev/null
+cd seed && echo 1 > a && git add . && git commit -qm "Original" && git push -q origin main && cd ..
+git clone -q --bare original.git myfork.git      # the Fork button
+git clone -q myfork.git work && cd work
+git remote add upstream ../original.git
+git remote
+git fetch -q upstream && git merge upstream/main  # is there anything new?
+---
+origin
+upstream
+Already up to date.
+~iq
+What is the difference between origin and upstream? :: origin is my fork, upstream is the original project.
+How do you begin in a new project? :: I read the README and CONTRIBUTING, start it on my computer, and take a small issue.
+~mis
+Sending a big change without asking first in an issue
+~rev
+Fork, branch, PR, upstream
+~quiz
+The original project is usually called :: upstream :: origin :: main :: HEAD :: origin is your fork.
+A good start :: good first issue :: Rewriting everything :: Force push :: Deleting tests :: Small and welcome.
+
+=== Git and GitHub Interview Round | I | 18 | Practice
+~def All questions in one place, and everyday problems. **Answer aloud first.**
+~detail
+Interviewers like small stories: “Once I had a conflict in …” Prepare one true story from your own work: what happened, what you did, what you learned.
+~world Fire drill: you practise when nothing burns.
+~table Commands that you must know
+I want to | Command
+Start or get a project | git init, git clone
+See what is going on | git status, git log --oneline --graph
+Save | git add, git commit -m
+New branch | git switch -c name
+Join | git merge name
+Send, get | git push, git pull
+Put aside | git stash, git stash pop
+Undo a shared commit | git revert
+Undo a private commit | git reset --soft HEAD~1
+Who wrote this line? | git blame file
+Find lost commits | git reflog
+~table Emergency plan
+Problem | What to do
+I committed on main by mistake | git switch -c feature, then switch main and git reset --hard origin/main
+Wrong commit message, not pushed | git commit --amend
+Forgot one file | git add file, git commit --amend --no-edit
+Push rejected | git pull, solve, git push
+Conflict chaos | git merge --abort, breathe, start again
+Pushed a password | Change it first, then clean up
+~ex bash|I committed on the wrong branch
+The commit moves to a new branch, and main is clean again.
+---
+git init -q demo && cd demo
+echo a > a && git add . && git commit -qm "Start"
+echo b > b && git add . && git commit -qm "Should not be on main"
+git branch feature              # a sticker on the new commit
+git reset -q --hard HEAD~1      # main goes one step back
+git log --format="main: %s"
+git log feature --format="feature: %s"
+---
+main: Start
+feature: Should not be on main
+feature: Start
+~iq
+What happens inside git commit? :: Git saves a snapshot of the staged files as objects, with author, time, message and the id of the parent commit. The id is a hash of all this.
+What is the .git folder? :: The whole history and settings. If you delete it, only the current files are left.
+What is a hash in Git? :: The unique id of a commit, 40 characters. The first 7 are usually enough.
+What is git blame? :: It shows for each line who changed it last, and in which commit.
+How do you work in a team of four? :: Issues for tasks, one branch each, small pull requests, one review, and main always works.
+What is Git LFS? :: Large File Storage: big files such as videos live outside, and the repository keeps only a pointer.
+What is a submodule? :: A repository inside another one, fixed at a certain commit.
+What is the difference between a tag and a branch? :: A branch moves with each commit. A tag stays.
+Trunk-based or Git Flow? :: Trunk-based: short branches, merge often. Git Flow: extra branches such as develop and release, for planned versions.
+~mis
+Learning commands without ever making a conflict yourself
+~rev
+Story, steps, lesson
+~quiz
+Who changed line 40? :: git blame :: git stash :: git tag :: git init :: Line by line.
+A name that never moves :: Tag :: Branch :: HEAD :: origin :: For versions.

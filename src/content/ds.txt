@@ -56,6 +56,8 @@ Statistics + code + domain
 ~quiz
 “How many orders will we get next week?” is :: Predictive :: Descriptive :: Diagnostic :: Prescriptive :: It looks at the future.
 Which role builds the daily data pipeline? :: Data engineer :: Data analyst :: Manager :: Designer :: They bring clean data to everyone.
+~fact
+In 2012 a magazine called data scientist “the sexiest job of the 21st century”.
 
 === Data Science vs AI vs ML vs Statistics | B | 7 | Start from zero
 ~def These words overlap, but each one has a **different main goal**.
@@ -144,7 +146,6 @@ A circle, not a line
 ~quiz
 What comes before modelling? :: Cleaning and exploring :: Deployment :: Drift :: Dashboards only :: A model on dirty data gives dirty answers.
 A model slowly gets worse after months. This is :: Drift :: Overfitting in training :: Normalisation :: Sampling :: The world changed.
-
 === Types of Data | B | 8 | Understanding data
 ~def Before any calculation, ask: **what kind of data is this?** The type decides which chart, which average and which model you may use.
 ~detail
@@ -264,6 +265,8 @@ Random or stratified
 ~quiz
 Asking only your friends is :: Convenience sampling :: Random sampling :: Stratified sampling :: A census :: Easy, but biased.
 80% boys, 20% girls. You want the same share in the sample :: Stratified :: Systematic :: Convenience :: None :: Sample inside each group.
+~fact
+In World War II, Abraham Wald said: put armour where returning planes have NO holes. The ones hit there never came back.
 
 === Data Cleaning Step by Step | B | 12 | Understanding data
 ~def Cleaning turns messy data into data you can trust: right types, no doubles, no impossible values, and a **plan for empty cells**.
@@ -470,6 +473,8 @@ Title = message
 ~quiz
 Sales for each month of a year. Use :: Line chart :: Pie chart :: Scatter plot :: Histogram :: It shows time.
 Best title? :: “Returns doubled after June” :: “Chart 2” :: “Returns” :: “Data 2026” :: It says the message.
+~fact
+Florence Nightingale used a chart in 1858 to show that dirt killed more soldiers than battles. It changed the hospitals.
 
 === A Small Project from Start to End | I | 14 | Finding answers
 ~def One complete mini project in plain Python: **which students need help before the exam?** Every step of the life cycle is in it.
@@ -601,6 +606,8 @@ p small → more than luck
 ~quiz
 The group with the old version is :: Control :: Variant :: Sample :: Outlier :: B is the variant.
 You find an effect that doesn't exist :: Type I error :: Type II error :: Power :: Drift :: A false alarm.
+~fact
+Google once tested 41 shades of blue to find the best colour for links.
 
 === Time Series Basics | I | 9 | Going further
 ~def A time series is data **in the order of time**: sales per day, temperature per hour.

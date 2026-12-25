@@ -25,6 +25,8 @@ Text → numbers → model → result
 NLU understands, NLG writes
 ~quiz
 Finding company names in a mail is :: Named entity recognition :: Translation :: Stemming :: Summarisation :: NER finds names, places and dates.
+~fact
+In 1966 a program called ELIZA played a therapist with simple rules. Some people still told it their secrets.
 
 === NLP vs ML vs DL | B | 5
 ~def NLP is a **problem area** (language). ML and DL are **methods** used to solve it.
@@ -98,7 +100,6 @@ Same thing → same text
 Clean according to the task
 ~quiz
 Why merge synonyms? :: So two names of one thing match :: To save disk space :: To translate :: To make text longer :: TF-IDF doesn't know they mean the same.
-
 === Tokenization | B | 5
 ~def Splitting text into small pieces called **tokens**.
 ~detail
@@ -159,6 +160,8 @@ Common words, little meaning
 Depends on the task
 ~quiz
 Removing stop words is risky for :: Sentiment analysis :: Keyword search :: TF-IDF :: Word clouds :: “not” may be removed.
+~fact
+The most frequent English word is “the”. In normal text it is about one word in twenty.
 
 === Stemming | B | 4
 ~def Cutting the **end of a word** by simple rules to reach a base form.
@@ -190,6 +193,8 @@ Expecting a real dictionary word
 Rules, fast, rough
 ~quiz
 “studies” → “studi” is the result of :: Stemming :: Lemmatization :: Tokenization :: Translation :: It isn't a real word.
+~fact
+The Porter stemmer is from 1980. It is a list of rules, and it doesn't know any real word.
 
 === Lemmatization | B | 4
 ~def Finding the real **dictionary form** (lemma) of a word.
@@ -249,6 +254,8 @@ Counts, no order
 Sparse
 ~quiz
 What does Bag of Words lose? :: Word order :: Word counts :: The vocabulary :: All words :: Only counts remain.
+~fact
+For a bag of words, “dog bites man” and “man bites dog” are the same.
 
 === TF-IDF | B | 10
 ~def A score that is high when a word is **common in this text but rare in the others**.
@@ -295,6 +302,8 @@ ln((1+N)/(1+df)) + 1
 ~quiz
 Which ingredient gets the highest IDF? :: The one in 9 products :: The one in 147 products :: The one in 87 products :: The one in 109 products :: Rare means high IDF.
 After L2 scaling, each vector has length :: 1 :: 0 :: 242 :: 383 :: So cosine is just a dot product.
+~fact
+The IDF idea comes from the British computer scientist Karen Spärck Jones, in 1972.
 
 === Word Embeddings | I | 6
 ~def Small dense vectors for words, where **similar words are close together**.
@@ -326,6 +335,8 @@ Similar words, close vectors
 Static or contextual
 ~quiz
 Which gives “bank” different vectors in different sentences? :: BERT :: Word2Vec :: GloVe :: TF-IDF :: It is contextual.
+~fact
+The famous example of word2vec (2013): king − man + woman lands near queen.
 
 === Semantic Search | I | 5
 ~def Search by **meaning**, not by exact words.
@@ -475,6 +486,8 @@ Dot product over lengths
 1 same, 0 nothing shared
 ~quiz
 Cosine of [1, 1] and [5, 5]? :: 1 :: 0 :: 5 :: 0.5 :: They point the same way.
+~fact
+A short text and a very long text can have similarity 1. Only the direction counts, not the length.
 
 === ChromaDB | I | 6
 ~def An open-source **vector database** that is easy to use from Python.
@@ -562,6 +575,8 @@ Load, chunk, embed, store
 Embed, retrieve, prompt, generate
 ~quiz
 In RAG, company knowledge reaches the LLM through :: The prompt :: Training :: Its weights :: The temperature :: Retrieved chunks are added to the prompt.
+~fact
+The name RAG comes from a 2020 paper by Patrick Lewis and his team at Facebook AI.
 
 === Why RAG is Required | B | 5
 ~def LLMs don't know your **private or new** information, and they can invent things. RAG gives them the right text.
@@ -654,6 +669,8 @@ Small: no context. Large: mixed topics
 Test with real questions
 ~quiz
 Very large chunks mainly cause :: Mixed topics and wasted tokens :: Missing files :: Login errors :: Exact matches :: The vector is an average of many ideas.
+~fact
+Cutting a text is like cutting a cake: too small and it falls apart, too big and nobody can eat it.
 
 === Chunk Overlap | I | 4
 ~def Repeating a little text from one chunk **in the next**, so ideas at the border aren't cut.
@@ -863,6 +880,8 @@ Fluent ≠ true
 Sources + “don't know”
 ~quiz
 Best reply when no chunk is relevant? :: “I couldn't find it in the documents” :: A best guess :: A random chunk :: An old answer :: Honest beats invented.
+~fact
+In 2023, lawyers in New York were fined because their document had court cases that a chatbot had invented.
 
 === RAG Evaluation | A | 6
 ~def Measuring if the **right chunks** were found and if the **answer is correct** and based on them.
@@ -982,6 +1001,8 @@ Examples fix the format
 ~quiz
 Giving three sample answers is called :: Few-shot :: Zero-shot :: Fine-tuning :: Chunking :: The weights don't change.
 Best way to get output that code can read? :: Ask for JSON with fixed keys :: Ask politely :: High temperature :: Longer prompt :: And validate it in code.
+~fact
+“Think step by step” is a real trick from research. It can make answers to maths questions better.
 
 === LangChain | I | 13
 ~def LangChain is a Python (and JavaScript) library for **building LLM apps from ready parts**: prompts, models, retrievers, tools and output parsers.

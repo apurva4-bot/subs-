@@ -16,6 +16,7 @@ import cloud from '../content/cloud.txt?raw'
 import ds from '../content/ds.txt?raw'
 import nosql from '../content/nosql.txt?raw'
 import ir from '../content/ir.txt?raw'
+import git from '../content/git.txt?raw'
 import oop from '../content/oop.txt?raw'
 import glossary from '../content/glossary.txt?raw'
 import interview from '../content/interview.txt?raw'
@@ -32,6 +33,7 @@ export const SUBJECTS = [
   { id: 'nlp', name: 'NLP & RAG', view: 'path', raw: nlp, intro: 'From cleaning text to building a document assistant.', goals: ['Turn text into numbers with TF-IDF and embeddings', 'Explain every RAG stage in order', 'Talk honestly about hallucinations and limits'] },
   { id: 'dsa', name: 'Data Structures & Algorithms', view: 'groups', raw: dsa, intro: 'The coding round. Learn the pattern first, then the code.', goals: ['Choose the right data structure', 'Trace every sort, binary search and tree by hand', 'State time and space complexity with a reason'] },
   { id: 'oop', name: 'OOP (Python & Java)', view: 'groups', raw: oop, intro: 'From “what is a class” to SOLID, design patterns and a parking lot. Every idea in Python, most of them also in Java.', goals: ['Explain the four pillars with one example', 'Say which method runs, and why', 'Design a small system with classes'] },
+  { id: 'git', name: 'Git & GitHub', view: 'groups', raw: git, intro: 'From your first commit to pull requests, Actions and security. Every command was run for real, so you see the true output.', goals: ['Save, branch, merge and undo without fear', 'Solve a merge conflict step by step', 'Explain a pull request, Actions and Dependabot'] },
   { id: 'nosql', name: 'NoSQL Databases', view: 'groups', raw: nosql, intro: 'From “why not only SQL?” to MongoDB, Redis, Cassandra, graphs, CAP and sharding.', goals: ['Choose between SQL and NoSQL with a reason', 'Name the four types with one example each', 'Explain CAP, replication and sharding'] },
   { id: 'ds', name: 'Data Science', view: 'groups', raw: ds, intro: 'The whole way from a question to a decision, in small steps.', goals: ['Tell the life cycle with one example', 'Clean a messy table step by step', 'Answer a case question calmly'] },
   { id: 'ir', name: 'Information Retrieval', view: 'groups', raw: ir, intro: 'How search works: index, ranking, quality, and a mini search engine that you can build.', goals: ['Build an inverted index by hand', 'Compare TF-IDF, BM25 and semantic search', 'Measure a search with precision, recall and MRR'] },
@@ -65,8 +67,8 @@ export const APTITUDE = pack(aptitude, 'aptitude', 'apt', 'Aptitude & Reasoning'
 export const COMM = pack(hr, 'communication', 'hr', 'Communication & HR')
 
 /** Question Bank topics: [name, accent]. */
-export const QTOPICS = { nlp: ['NLP', 'nlp'], ml: ['Machine learning', 'ai'], dl: ['Deep learning', 'dl'], genai: ['Generative AI', 'web'], python: ['Python', 'python'], sql: ['SQL', 'sql'], nosql: ['NoSQL', 'nosql'], ds: ['Data science', 'ds'], ir: ['Search and retrieval', 'ir'], dsa: ['DSA and OOP', 'dsa'], web: ['Web and APIs', 'node'], core: ['OS, cloud and statistics', 'cloud'], hr: ['HR', 'hr'] }
-export const QROLES = [['ml', 'Machine Learning Engineer', ['nlp', 'ml', 'dl', 'genai', 'ir', 'ds', 'python', 'sql', 'nosql', 'dsa', 'core', 'hr']], ['sde', 'Software Engineer', ['python', 'dsa', 'sql', 'nosql', 'web', 'core', 'ir', 'genai', 'hr']], ['data', 'Data Analyst', ['ds', 'sql', 'nosql', 'python', 'ml', 'core', 'hr']], ['all', 'All questions', ['nlp', 'ml', 'dl', 'genai', 'ir', 'ds', 'python', 'sql', 'nosql', 'dsa', 'web', 'core', 'hr']]]
+export const QTOPICS = { nlp: ['NLP', 'nlp'], ml: ['Machine learning', 'ai'], dl: ['Deep learning', 'dl'], genai: ['Generative AI', 'web'], python: ['Python', 'python'], sql: ['SQL', 'sql'], git: ['Git and GitHub', 'git'], nosql: ['NoSQL', 'nosql'], ds: ['Data science', 'ds'], ir: ['Search and retrieval', 'ir'], dsa: ['DSA and OOP', 'dsa'], web: ['Web and APIs', 'node'], core: ['OS, cloud and statistics', 'cloud'], hr: ['HR', 'hr'] }
+export const QROLES = [['ml', 'Machine Learning Engineer', ['nlp', 'ml', 'dl', 'genai', 'ir', 'ds', 'python', 'sql', 'nosql', 'dsa', 'git', 'core', 'hr']], ['sde', 'Software Engineer', ['python', 'dsa', 'sql', 'nosql', 'web', 'git', 'core', 'ir', 'genai', 'hr']], ['data', 'Data Analyst', ['ds', 'sql', 'nosql', 'python', 'ml', 'core', 'hr']], ['all', 'All questions', ['nlp', 'ml', 'dl', 'genai', 'ir', 'ds', 'python', 'sql', 'nosql', 'dsa', 'web', 'git', 'core', 'hr']]]
 export const QUESTIONS = parse(qbank, 'questions').map(p => ({ ...p, accent: QTOPICS[p.group][1], topicName: QTOPICS[p.group][0], subjectName: 'Question Bank' }))
 
 export const CHAPTERS = SUBJECTS.flatMap(s => s.pages)
@@ -76,6 +78,9 @@ export const pageById = id => byId.get(id)
 /** Find a chapter from "subject:Title". */
 export const chapterBy = ref => { const [id, ...t] = ref.split(':'); return subject(id).pages.find(p => p.title === t.join(':')) }
 export const subject = id => SUBJECTS.find(s => s.id === id)
+
+/** Every “Did you know?” line with its chapter. */
+export const FACTS = CHAPTERS.flatMap(p => p.blocks.filter(b => b.k === 'fact').flatMap(b => b.text.split('\n').filter(Boolean).map(t => ({ t, page: p }))))
 
 /** AI dictionary: groups of [term, meaning, example]. */
 export const GLOSSARY = glossary.split(/^# /m).slice(1).map(g => { const [name, ...ls] = g.trim().split('\n'); return { name, terms: ls.filter(Boolean).map(l => l.split(' :: ').map(x => x.trim())) } })
@@ -111,7 +116,7 @@ export function search(q) {
 }
 
 // Suggested order for "Recommended next": the interview-critical chapters first.
-const PATH = ['python', 'sql', 'node', 'oop', 'dsa', 'web', 'nlp', 'ai', 'ds', 'nosql', 'ir', 'data', 'stats', 'dl', 'cv', 'cloud', 'os', 'java']
+const PATH = ['python', 'dsa', 'sql', 'oop', 'git', 'node', 'web', 'nlp', 'ai', 'ds', 'nosql', 'ir', 'data', 'stats', 'dl', 'cv', 'cloud', 'os', 'java']
 export function recommend(s) {
   const weak = CHAPTERS.find(p => { const z = s['quiz:' + p.id]?.v; return z && z.last / z.total < 0.6 })
   if (weak) return { page: weak, why: 'Your last quiz score here was under 60%. A quick re-read will fix it.' }

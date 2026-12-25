@@ -54,6 +54,8 @@ Slices are views
 ~quiz
 np.array([1, 2]) * 2 gives :: [2 4] :: [1 2 1 2] :: An error :: [1 4] :: Each value is doubled.
 Shapes (3, 1) and (1, 4) broadcast to :: (3, 4) :: (4, 3) :: (3, 1) :: An error :: Size 1 is stretched.
+~fact
+NumPy helped to make the first picture of a black hole in 2019.
 
 === Pandas Basics | B | 12 | Python libraries
 ~def Pandas works with **tables** in Python. A **DataFrame** is a table, and a **Series** is one column.
@@ -98,6 +100,8 @@ loc label, iloc position
 ~quiz
 df.iloc[0:2] gives :: 2 rows :: 3 rows :: 1 row :: An error :: Position slicing leaves the end out.
 Which shows column types and missing counts? :: df.info() :: df.head() :: df.shape :: df.T :: It lists non-null counts and types.
+~fact
+The name comes from “panel data”, a word from economics, not from the animal.
 
 === Pandas GroupBy, Merge and Pivot | I | 12 | Python libraries
 ~def Tools to **summarise** a table and **join** tables, just like GROUP BY and JOIN in SQL.
@@ -191,6 +195,8 @@ Figure = page, Axes = chart
 Question first, then the chart
 ~quiz
 Best chart for monthly revenue over two years? :: Line :: Pie :: Histogram :: Box plot :: It shows change over time.
+~fact
+John Hunter wrote it to look at brain signals of epilepsy patients.
 
 === Seaborn | B | 7 | Charts
 ~def Seaborn is built on Matplotlib and makes **statistical charts** from DataFrames with one line.
@@ -231,6 +237,8 @@ data=df, x=, y=
 Heatmap for correlations
 ~quiz
 The box in a box plot covers :: The middle 50% :: All data :: The mean ± 1 :: The top 25% :: From Q1 to Q3.
+~fact
+Its usual short name is `sns`, after Samuel Norman Seaborn, a character of a TV series.
 
 === Exploratory Data Analysis | I | 9 | Analysis
 ~def EDA means **getting to know your data** before building a model: shape, quality, patterns and surprises.
@@ -265,6 +273,8 @@ Quality → one column → relations → findings
 IQR rule for outliers
 ~quiz
 Mean is 940 and median is 425. The data is probably :: Skewed by large values :: Perfectly symmetric :: Empty :: Categorical :: A few high prices pull the mean up.
+~fact
+In 1973 Francis Anscombe made four datasets with the same averages and correlation. Their charts look completely different. Always draw!
 
 === Feature Engineering | I | 11 | Analysis
 ~def Creating and choosing **useful input columns** for a model from raw data.
@@ -345,6 +355,8 @@ XLOOKUP, SUMIFS, COUNTIFS, PivotTable
 $ locks a cell
 ~quiz
 Which adds numbers with several conditions? :: SUMIFS :: SUM :: COUNTIF :: XLOOKUP :: It takes many criteria.
+~fact
+In 2020, England lost almost 16,000 Covid cases from a report, because an old Excel format had run out of rows.
 
 === Power BI | I | 12 | Business tools
 ~def Power BI is Microsoft's tool for **interactive dashboards** built from many data sources.
