@@ -11,7 +11,7 @@ import Quiz from './Quiz.jsx'
 import Fig from './Figures.jsx'
 import Diagram from './Diagram.jsx'
 
-const TITLES = { def: 'Simple definition', why: 'Why you need it', detail: 'Detailed explanation', how: 'How it works', fig: 'Diagram', dia: 'Diagram', world: 'Real-world example', code: 'Technical example', table: 'Comparison', prob: 'Similar problem', iq: 'Interview questions', mis: 'Common mistakes', rev: 'Quick revision', quiz: 'Mini quiz', try: 'Practice', pro: 'Advantages', con: 'Disadvantages', pull: 'Question bank', fact: 'Did you know?', ex: 'Small program', mine: 'In your project' }
+const TITLES = { def: 'Simple definition', why: 'Why you need it', detail: 'Detailed explanation', how: 'How it works', fig: 'Diagram', dia: 'Diagram', world: 'Real-world example', code: 'The code', table: 'Comparison', prob: 'Similar problem', iq: 'Interview questions', mis: 'Common mistakes', rev: 'Quick revision', quiz: 'Mini quiz', try: 'Practice', pro: 'Advantages', con: 'Disadvantages', pull: 'Question bank', fact: 'Did you know?', ex: 'Small program', mine: 'In your project' }
 const ORDER = ['def', 'why', 'detail', 'how', 'fig', 'dia', 'world', 'fact', 'code', 'out', 'ex', 'mine', 'pro', 'con', 'table', 'mis', 'guess', 'prob', 'iq', 'try', 'rev', 'quiz']
 export const blockTitle = b => (['code', 'quiz', 'fig', 'dia', 'pull', 'def', 'why', 'world', 'fact'].includes(b.k) ? TITLES[b.k] : b.arg || TITLES[b.k]) || b.arg
 
@@ -37,11 +37,9 @@ function Output({ b }) { // guess the output, then check
   return <div><Code text={code} />{open ? <div className="mt-3 rounded-xl bg-tint/50 p-4"><pre className="mb-2">{ans}</pre><Rich>{why}</Rich></div> : <button className="btn alt mt-3" onClick={() => setOpen(true)}>Show the answer</button>}</div>
 }
 const langOf = c => (/^(SELECT|WITH)\b/m.test(c) ? 'sql' : /^git /m.test(c) ? 'bash' : /\bconst |=>|\bapp\.|mongoose|createdAt/.test(c) ? 'js' : 'python')
-/** A small program: what it does, the code, the result, and every important line in words. */
+/** A small program: what it does, then the code box. */
 function Example({ b }) {
-  const lines = b.text.split('\n'), notes = Object.entries(b.notes || {})
-  return <>{b.intro && <p className="mb-3"><Rich>{b.intro}</Rich></p>}<Code text={b.text} lang={b.lang} out={b.out} notes={b.notes} />
-    {!!notes.length && <details open className="group mt-4 rounded-xl bg-tint/40 px-4 py-1"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold">Line by line<ChevronDown size={18} className="text-deep transition-transform group-open:rotate-180" /></summary><ol className="space-y-2.5 pb-3">{notes.map(([l, t]) => <li key={l}><code className="i">{lines[l - 1].trim().replace(/^(.{52}).+$/, '$1…')}</code><span className="block"><Rich>{t}</Rich></span></li>)}</ol></details>}</>
+  return <>{b.intro && <p className="mb-3"><Rich>{b.intro}</Rich></p>}<Code text={b.text} lang={b.lang} out={b.out} notes={b.notes} /></>
 }
 function Pull({ ids }) {
   const [f, setF] = useState('')
@@ -59,7 +57,7 @@ function Body({ b, page, out }) {
   switch (b.k) {
     case 'how': case 'flow': return <Flow text={t} />
     case 'fig': return <><Fig name={b.arg} />{b.text && <p className="mt-3 text-[15px] text-soft"><Rich>{b.text}</Rich></p>}</>
-    case 'code': return <Code text={b.text} lang={b.arg || 'python'} out={out} notes={b.notes} open={!!b.notes} />
+    case 'code': return <Code text={b.text} lang={b.arg || 'python'} out={out} notes={b.notes} />
     case 'ex': return <Example b={b} />
     case 'mine': return <><p className="mb-3"><Rich>{b.intro}</Rich></p><Code text={b.code} lang={langOf(b.code)} plain /></>
     case 'fact': return rows(b.text).map((l, i) => <p key={i} className={i ? 'mt-2' : ''}><Rich>{l}</Rich></p>)

@@ -1,0 +1,29 @@
+import { Link } from 'react-router-dom'
+import { ArrowRight, ChevronDown, Check } from 'lucide-react'
+import { doneCount } from '../lib/data.js'
+import { DoneBox, Rich } from './ui.jsx'
+import Code from './Code.jsx'
+import Fig from './Figures.jsx'
+
+// The sorting tab: a short explanation, one comparison, then every algorithm in learning order.
+const PARTS = [
+  ['Start with these three', 'Easy to write. Good for small lists.', [['Bubble Sort', 'Compare two neighbours. Swap them if the left one is bigger.', 'n²', 'Yes'], ['Selection Sort', 'Find the smallest number and put it in front. Repeat.', 'n²', 'No'], ['Insertion Sort', 'Take the next number and slide it to its place on the left, like playing cards.', 'n²', 'Yes']]],
+  ['The fast ones', 'Interviewers ask these most. Learn merge first, then quick.', [['Merge Sort', 'Cut the list in half until one number is left, then join the halves in order.', 'n log n', 'Yes'], ['Quick Sort', 'Choose a pivot. Smaller numbers go left, bigger ones go right. Repeat.', 'n log n (worst n²)', 'No'], ['Heap Sort', 'Build a heap. Take the biggest number out again and again.', 'n log n', 'No']]],
+  ['Special ones', 'They are for special cases, so learn them last.', [['Counting Sort', 'Count how often each number appears, then write them down in order.', 'n + k', 'Yes'], ['Radix Sort', 'Sort by the last digit, then by the next one, up to the first digit.', 'd × n', 'Yes'], ['Bucket Sort', 'Throw numbers into buckets by size and sort each bucket.', 'n (average)', 'Yes'], ['Shell Sort', 'Insertion sort with big jumps first, then smaller and smaller ones.', 'depends on gaps', 'No']]],
+]
+const Row = ({ cells, tone }) => <div className="flex gap-1.5">{cells.map((x, i) => <span key={i} className={'grid h-10 w-10 place-items-center rounded-lg border-2 border-deep font-bold ' + (tone ? 'bg-deep text-card' : 'bg-card text-deep')}>{x}</span>)}</div>
+
+export default function Sorting({ pages, s }) {
+  const by = t => pages.find(p => p.title === t), intro = by('Sorting'), last = by('Choosing a Sort and Sorting Problems'); let n = 0
+  return <div className="space-y-8">
+    <section className="rounded-[24px] bg-tint p-5 sm:p-7"><div className="flex items-baseline justify-between gap-3"><h2 className="text-[30px] font-bold">Sorting</h2><span className="font-semibold">{doneCount(s, pages)} of {pages.length} done</span></div>
+      <p className="mt-2 max-w-[62ch] text-[18px] leading-snug">Sorting means putting things <strong>in order</strong>, for example from small to big. Sorted data is easier to use: you find a name faster, you see the top 3 at once, and binary search works only on sorted lists.</p>
+      <div className="mt-4 flex flex-wrap items-center gap-3"><Row cells={[5, 1, 4, 2]} /><ArrowRight className="text-deep" aria-label="becomes" /><Row cells={[1, 2, 4, 5]} tone /></div>
+      <dl className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2"><div><dt className="font-bold">Simple or fast?</dt><dd>Simple sorts need about n² steps, fast ones about n log n. For 1,000 numbers that is 1,000,000 against about 10,000.</dd></div><div><dt className="font-bold">What does stable mean?</dt><dd>Two equal items keep their old order. It matters if you sort by a second thing, for example first by name, then by marks.</dd></div></dl></section>
+    <section className="card p-5 sm:p-6"><h3 className="mb-1 text-xl font-bold">Watch them work</h3><p className="mb-4 text-soft">Choose a sort and go through it slowly.</p><Fig name="sort" /></section>
+    {PARTS.map(([title, sub, list]) => <section key={title}><h3 className="text-2xl font-bold">{title}</h3><p className="mb-3 text-soft">{sub}</p><div className="space-y-3">{list.map(([name, idea, time, stable]) => { const p = by(name), i = p.blocks.findIndex(b => b.k === 'code'), c = p.blocks[i], o = p.blocks[i + 1], done = !!s['done:' + p.id]?.v; n++
+      return <details key={name} name="sorts" className="group card overflow-hidden"><summary className="flex cursor-pointer list-none items-start gap-3 p-4"><span aria-hidden="true" className={'mt-0.5 grid h-9 w-9 flex-none place-items-center rounded-full font-display font-bold ' + (done ? 'bg-deep text-card' : 'bg-tint text-deep')}>{done ? <Check size={18} /> : n}</span><span className="min-w-0 flex-1"><strong className="block font-display text-xl leading-tight">{name}</strong><span className="mt-1 block leading-snug">{idea}</span><span className="mt-1.5 block text-[15px] text-soft">Time: <strong className="text-ink">{time}</strong><span className="mx-2" aria-hidden="true">|</span>Stable: <strong className="text-ink">{stable}</strong></span></span><ChevronDown className="mt-2 flex-none text-deep transition-transform group-open:rotate-180" /></summary>
+        <div className="space-y-4 border-t border-line p-4"><p><strong>Think of it like this: </strong><Rich>{(w => w ? [w.arg, w.text].filter(Boolean).join(' ') : '')(p.blocks.find(b => b.k === 'world'))}</Rich></p><Code text={c.text} lang="python" notes={c.notes} out={o?.k === 'out' ? o.text : undefined} /><div className="flex flex-wrap items-center gap-3"><Link className="btn" to={'/' + p.id}>Full chapter<ArrowRight size={17} /></Link><DoneBox page={p} big /></div></div></details> })}</div></section>)}
+    <section className="card p-5"><h3 className="mb-3 text-2xl font-bold">After the algorithms</h3><ul className="divide-y divide-line">{[[last, 'Which sort when, and the sorting questions of coding rounds'], [intro, 'All sorts in one table, interview questions and a quiz']].map(([p, t]) => <li key={p.id} className="flex items-center gap-3 py-2"><Link to={'/' + p.id} className="flex-1 hover:text-deep"><strong className="block leading-tight">{p.title === 'Sorting' ? 'Sorting: overview and quiz' : p.title}</strong><span className="text-[15px] text-soft">{t}</span></Link><DoneBox page={p} /></li>)}</ul></section>
+  </div>
+}

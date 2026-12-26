@@ -1,3 +1,150 @@
+=== Big O Notation | B | 8 | Complexity
+~def Big O describes how the work **grows** as the input grows, normally in the worst case.
+~fig bigo
+~detail
+Drop constants: O(3n) is O(n). Keep the biggest term: O(n² + n) is O(n²).
+From fast to slow: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ), O(n!).
+Big O is an upper bound, Ω (omega) is a lower bound and Θ (theta) is a tight bound.
+~how
+Find the loops :: How many times does each run?
+Nested → multiply :: Loop in a loop is n × n.
+One after another → add :: n + n is still O(n).
+Halving → log n :: Like binary search.
+~world Finding a page: O(1) if you have the number, O(log n) by opening in the middle, O(n) by turning each page.
+~code python
+def f(a):            # O(n^2)
+    for x in a:      # n times
+        for y in a:  # n times each
+            print(x, y)
+~table
+n | log n | n | n log n | n²
+10 | 3 | 10 | 33 | 100
+1,000 | 10 | 1,000 | 10,000 | 1,000,000
+1,000,000 | 20 | 1,000,000 | 20,000,000 | 10¹²
+~iq
+What is Big O? :: A way to describe how time or space grows with input size, ignoring constants.
+Is O(n) always faster than O(n²)? :: For large input, yes. For very small input, constants can make the O(n²) code faster.
+~mis
+Giving Big O in seconds
+~rev
+Drop constants, keep the biggest term
+~quiz
+O(n² + 5n + 100) is :: O(n²) :: O(5n) :: O(n³) :: O(100) :: The biggest term wins.
+~fact
+The O stands for “Ordnung”, the German word for order. The mathematician Paul Bachmann used it first in 1894.
+~ex python|Watch the numbers grow
+
+---
+import math
+print("n    log n   n log n     n*n")
+for n in (8, 64, 1024):
+    print(f"{n:<5}{int(math.log2(n)):<8}{int(n * math.log2(n)):<12}{n * n}")
+---
+n    log n   n log n     n*n
+8    3       24          64
+64   6       384         4096
+1024 10      10240       1048576
+~prob What is the complexity?
+Say it before you open the answer: `for i in range(n): for j in range(10): …`
+---
+The inner loop is always 10. It doesn't grow.
+---
+print("O(n), because 10 is a constant")
+---
+O(n), because 10 is a constant
+
+=== Time Complexity | B | 6 | Complexity
+~def Time complexity counts **how many steps** an algorithm takes as input grows.
+~detail
+A rough guide for coding rounds, assuming about 10⁸ simple steps in a second in C++ (much fewer in Python): n up to 500 allows O(n³), up to 5,000 allows O(n²), and up to 10⁵ or 10⁶ needs O(n log n) or O(n).
+So the limits in the question tell you which solution is expected.
+~how
+Read the limit :: n ≤ 100,000.
+O(n²) = 10¹⁰ steps :: Too slow.
+O(n log n) ≈ 1.7 million :: Fine.
+Choose the idea :: Sort, hash map or two pointers.
+~world Choosing a bus or a flight depends on how far you must go.
+~code python
+# i doubles each time, so this is O(log n)
+i, steps = 1, 0
+while i < 1000:
+    i *= 2
+    steps += 1
+print(steps)
+~out
+10
+~iq
+What are best, average and worst case? :: For linear search: best O(1) if it is first, worst O(n) if it is last or missing, average about n/2, which is still O(n).
+~mis
+Ignoring the limits in the question
+~rev
+Limits hint at the solution
+Doubling or halving → log n
+~quiz
+for i in range(n): for j in range(10) is :: O(n) :: O(n²) :: O(10ⁿ) :: O(log n) :: 10 is a constant.
+~ex python|Read the loops
+
+---
+def a(n):                 ## One loop: O(n)
+    c = 0
+    for _ in range(n): c += 1
+    return c
+def b(n):                 ## Two loops one after the other: n + n = O(n)
+    return a(n) + a(n)
+def d(n):                 ## i doubles: O(log n)
+    c, i = 0, 1
+    while i < n:
+        i *= 2
+        c += 1
+    return c
+def e(n):                 ## n times a halving: O(n log n)
+    return sum(d(n) for _ in range(n))
+print([f(16) for f in (a, b, d, e)], [f(32) for f in (a, b, d, e)])
+---
+[16, 32, 4, 64] [32, 64, 5, 160]
+~fact
+In a coding test, about 10⁷ to 10⁸ simple steps fit into one second in C++. In Python plan with about 10⁷.
+
+=== Space Complexity | B | 5 | Complexity
+~def Space complexity is the **extra memory** an algorithm needs as input grows.
+~detail
+We usually count extra space, not the input itself.
+A few variables: O(1). A copy, a set or a dictionary: O(n). Recursion of depth d: O(d) on the stack.
+An **in-place** algorithm uses O(1) extra space.
+~how
+Count new lists and dicts :: How big can they grow?
+Count recursion depth :: Each call uses stack space.
+Take the biggest :: That is the answer.
+~world Cooking on one stove (in place), or using every pot in the kitchen.
+~code python
+def reverse_copy(a): return a[::-1]     # O(n) extra
+def reverse_in_place(a): a.reverse()    # O(1) extra
+~iq
+Give an example of a time-space trade-off. :: Two Sum: two loops need O(1) space and O(n²) time. A dictionary needs O(n) space and O(n) time.
+~mis
+Forgetting the recursion stack
+~rev
+Extra memory only
+Hash map: O(n) space for O(n) time
+~quiz
+Merge sort's usual extra space is :: O(n) :: O(1) :: O(n²) :: O(log n) only :: It needs a temporary list for merging.
+~ex python|Same result, different memory
+
+---
+def rev_new(a):                 ## A second list: O(n) extra space.
+    return a[::-1]
+def rev_same(a):                ## Only two fingers: O(1) extra space.
+    i, j = 0, len(a) - 1
+    while i < j:
+        a[i], a[j] = a[j], a[i]
+        i, j = i + 1, j - 1
+    return a
+print(rev_new([1, 2, 3]), rev_same([1, 2, 3]))
+---
+[3, 2, 1] [3, 2, 1]
+~fact
+Recursion also needs space. A function that calls itself n deep uses O(n) memory for the call stack.
+
 === Arrays | B | 10 | Linear structures
 ~def An array stores items **next to each other** in memory, so you can jump to any position directly.
 ~why Most coding-round questions start with an array.
@@ -598,7 +745,7 @@ print(last(5, 3))
 ---
 4
 
-=== Hash Tables | B | 8 | Lookup and search
+=== Hash Tables | B | 8 | Linear structures | lookup-and-search-hash-tables
 ~def A hash table stores key-value pairs and finds a key in **O(1) on average**.
 ~detail
 A **hash function** turns a key into a number, and that number gives the slot (bucket).
@@ -690,7 +837,7 @@ def count(a, k):
 print(count([1, 1, 1], 2), count([1, 2, 3], 3))
 ---
 2 2
-=== Searching | B | 8 | Lookup and search
+=== Searching | B | 8 | Binary search | lookup-and-search-searching
 ~def Searching means finding an item. **Linear search** checks one by one. **Binary search** halves a **sorted** list each time.
 ~fig binary
 ~detail
@@ -774,64 +921,6 @@ def find(g, x):
 print(find([[1, 3, 5], [7, 9, 11]], 11), find([[1, 3, 5], [7, 9, 11]], 4))
 ---
 True False
-
-=== Sorting | I | 12 | Lookup and search
-~def Sorting puts items in order. Simple sorts are O(n²). Good ones are O(n log n).
-~fig sort
-~detail
-**Bubble:** swap wrong neighbours, so the biggest moves to the end. **Selection:** pick the smallest each time. **Insertion:** put each item into its place on the left, like cards in your hand. It is great for nearly sorted data.
-**Merge:** split in half, sort both, merge. Always O(n log n) but needs O(n) space.
-**Quick:** choose a pivot, smaller left, bigger right. Average O(n log n), worst O(n²).
-A **stable** sort keeps equal items in their original order.
-Python's `sort` uses a merge-insertion hybrid called Timsort and is stable.
-~how
-[7, 3, 9, 2] :: Split into halves.
-[7, 3] and [9, 2] :: Split again.
-[3, 7] and [2, 9] :: Sort the small ones.
-[2, 3, 7, 9] :: Merge by taking the smaller front item.
-~world Arranging playing cards in your hand is insertion sort.
-~code python
-def insertion_sort(a):
-    for i in range(1, len(a)):
-        x, j = a[i], i - 1
-        while j >= 0 and a[j] > x:
-            a[j + 1] = a[j]
-            j -= 1
-        a[j + 1] = x
-    return a
-
-def merge_sort(a):
-    if len(a) < 2: return a
-    m = len(a) // 2
-    l, r, out = merge_sort(a[:m]), merge_sort(a[m:]), []
-    i = j = 0
-    while i < len(l) and j < len(r):
-        if l[i] <= r[j]: out.append(l[i]); i += 1
-        else: out.append(r[j]); j += 1
-    return out + l[i:] + r[j:]
-
-print(insertion_sort([5, 2, 4]), merge_sort([7, 3, 9, 2]))
-~out
-[2, 4, 5] [2, 3, 7, 9]
-~table
-Sort | Best | Average | Worst | Space | Stable
-Bubble | n (with early stop) | n² | n² | 1 | Yes
-Selection | n² | n² | n² | 1 | No
-Insertion | n | n² | n² | 1 | Yes
-Merge | n log n | n log n | n log n | n | Yes
-Quick | n log n | n log n | n² | log n | No
-~iq
-Merge sort or quick sort? :: Merge is stable and always O(n log n), but needs extra memory. Quick is usually faster in practice and sorts in place, with a rare O(n²) worst case.
-When is insertion sort a good choice? :: For small or nearly sorted lists, where it is close to O(n).
-What is a stable sort? :: Equal items keep their original order, which matters when sorting by a second field.
-~mis
-Saying quick sort is always O(n log n)
-~rev
-Simple: n². Merge, quick: n log n
-Insertion loves nearly sorted data
-~quiz
-Which is always O(n log n)? :: Merge sort :: Quick sort :: Bubble sort :: Insertion sort :: Quick sort can fall to O(n²).
-Nearly sorted list. Best simple choice? :: Insertion sort :: Selection sort :: Quick sort with first pivot :: Bubble without early stop :: It is close to O(n).
 
 === Binary Search in Detail | B | 14 | Binary search
 ~def Binary search finds an item in a **sorted** list by looking at the middle and throwing away **half** of the list each time.
@@ -1118,6 +1207,64 @@ Rotated: one half is always sorted
 lower_bound([1, 3, 3, 5], 3) is :: 1 :: 2 :: 3 :: 0 :: The first 3.
 In [6, 7, 1, 2, 3], mid = 2. Which half is sorted? :: The right one, [1, 2, 3] :: The left one :: Both :: None :: a[lo] = 6 is bigger than a[mid] = 1.
 Smallest speed that finishes in time is a :: Search on the answer :: Sorting problem :: Graph problem :: Hash table problem :: The speeds go no, no, yes, yes.
+
+=== Sorting | I | 12 | Sorting algorithms | lookup-and-search-sorting
+~def Sorting puts items in order. Simple sorts are O(n²). Good ones are O(n log n).
+~fig sort
+~detail
+**Bubble:** swap wrong neighbours, so the biggest moves to the end. **Selection:** pick the smallest each time. **Insertion:** put each item into its place on the left, like cards in your hand. It is great for nearly sorted data.
+**Merge:** split in half, sort both, merge. Always O(n log n) but needs O(n) space.
+**Quick:** choose a pivot, smaller left, bigger right. Average O(n log n), worst O(n²).
+A **stable** sort keeps equal items in their original order.
+Python's `sort` uses a merge-insertion hybrid called Timsort and is stable.
+~how
+[7, 3, 9, 2] :: Split into halves.
+[7, 3] and [9, 2] :: Split again.
+[3, 7] and [2, 9] :: Sort the small ones.
+[2, 3, 7, 9] :: Merge by taking the smaller front item.
+~world Arranging playing cards in your hand is insertion sort.
+~code python
+def insertion_sort(a):
+    for i in range(1, len(a)):
+        x, j = a[i], i - 1
+        while j >= 0 and a[j] > x:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = x
+    return a
+
+def merge_sort(a):
+    if len(a) < 2: return a
+    m = len(a) // 2
+    l, r, out = merge_sort(a[:m]), merge_sort(a[m:]), []
+    i = j = 0
+    while i < len(l) and j < len(r):
+        if l[i] <= r[j]: out.append(l[i]); i += 1
+        else: out.append(r[j]); j += 1
+    return out + l[i:] + r[j:]
+
+print(insertion_sort([5, 2, 4]), merge_sort([7, 3, 9, 2]))
+~out
+[2, 4, 5] [2, 3, 7, 9]
+~table
+Sort | Best | Average | Worst | Space | Stable
+Bubble | n (with early stop) | n² | n² | 1 | Yes
+Selection | n² | n² | n² | 1 | No
+Insertion | n | n² | n² | 1 | Yes
+Merge | n log n | n log n | n log n | n | Yes
+Quick | n log n | n log n | n² | log n | No
+~iq
+Merge sort or quick sort? :: Merge is stable and always O(n log n), but needs extra memory. Quick is usually faster in practice and sorts in place, with a rare O(n²) worst case.
+When is insertion sort a good choice? :: For small or nearly sorted lists, where it is close to O(n).
+What is a stable sort? :: Equal items keep their original order, which matters when sorting by a second field.
+~mis
+Saying quick sort is always O(n log n)
+~rev
+Simple: n². Merge, quick: n log n
+Insertion loves nearly sorted data
+~quiz
+Which is always O(n log n)? :: Merge sort :: Quick sort :: Bubble sort :: Insertion sort :: Quick sort can fall to O(n²).
+Nearly sorted list. Best simple choice? :: Insertion sort :: Selection sort :: Quick sort with first pivot :: Bubble without early stop :: It is close to O(n).
 
 === Bubble Sort | B | 9 | Sorting algorithms
 ~def Bubble sort compares **neighbours** and swaps them if they are in the wrong order. After each pass, the biggest remaining number reaches the end.
@@ -2074,111 +2221,7 @@ key and reverse
 Which sorts are stable? :: Merge and insertion :: Quick and heap :: Heap and merge :: Selection and quick :: The others swap over long distances.
 Sorting needs to be O(n log n) always, with O(1) space. Choose :: Heap sort :: Merge sort :: Quick sort :: Counting sort :: Merge needs O(n) space.
 
-=== Recursion | I | 9 | Techniques
-~def Recursion is when a function **calls itself** on a smaller problem.
-~detail
-You need a **base case** that stops, and a **recursive case** that moves towards it.
-Each call takes space on the **call stack**. Python stops at about 1,000 levels with RecursionError.
-Plain recursive Fibonacci repeats work and is O(2ⁿ). **Memoization** (saving answers) makes it O(n). That is the first step into dynamic programming.
-~how
-fact(3) :: Needs 3 × fact(2).
-fact(2) :: Needs 2 × fact(1).
-fact(1) :: Base case. Returns 1.
-Go back up :: 2 × 1 = 2, then 3 × 2 = 6.
-~world Asking the person in front of you which row it is. They ask the next one, until the first row answers “1”, and the answers come back.
-~code python
-from functools import lru_cache
-
-@lru_cache(None)
-def fib(n):
-    return n if n < 2 else fib(n - 1) + fib(n - 2)
-
-def power(b, e):              # O(log e)
-    if e == 0: return 1
-    half = power(b, e // 2)
-    return half * half * (b if e % 2 else 1)
-
-print(fib(50), power(2, 10))
-~out
-12586269025 1024
-~iq
-What happens without a base case? :: The function calls itself until the stack is full: RecursionError in Python, StackOverflowError in Java.
-Recursion or loop? :: Loops use less memory. Recursion is clearer for trees and divide-and-conquer.
-~mis
-Forgetting to return the recursive call
-~try
-Sum of digits with recursion. :: `return 0 if n == 0 else n % 10 + s(n // 10)`
-~rev
-Base case + smaller problem
-Memoization removes repeated work
-~quiz
-Space used by recursion of depth n is at least :: O(n) :: O(1) :: O(n²) :: Zero :: Each call has a frame on the stack.
-~fact
-Google “recursion”. For years Google has asked: “Did you mean: recursion?”
-Python stops at about 1,000 calls deep, to protect you.
-~ex python|Russian dolls
-Open a doll, and inside is a smaller doll. At the smallest one you stop.
----
-def open_doll(n):
-    if n == 0:                      ## Base case: nothing inside. Stop.
-        return "empty"
-    return f"doll{n}({open_doll(n - 1)})"   ## The same job, one size smaller.
-print(open_doll(3))
----
-doll3(doll2(doll1(empty)))
-~ex python|Before and after the call
-Lines before the call run on the way **down**. Lines after it run on the way **up**.
----
-def walk(n):
-    if n == 0:
-        return
-    print("down", n)
-    walk(n - 1)
-    print("up", n)
-walk(2)
----
-down 2
-down 1
-up 1
-up 2
-~ex python|Two calls: a tree of calls
-
----
-def ways(stairs):                    ## 1 or 2 steps at a time. How many ways?
-    if stairs <= 1:
-        return 1
-    return ways(stairs - 1) + ways(stairs - 2)   ## Last step was 1, or it was 2.
-print([ways(n) for n in range(1, 7)])
----
-[1, 2, 3, 5, 8, 13]
-~prob Power without **
-2, 10 → 1024. Use only about log n steps.
----
-x^10 = (x^5)², x^5 = x · (x²)²
----
-def power(x, n):
-    if n == 0:
-        return 1
-    half = power(x, n // 2)
-    return half * half * (x if n % 2 else 1)
-print(power(2, 10), power(3, 5))
----
-1024 243
-~prob Flatten any list
-[1, [2, [3, 4]], 5] → [1, 2, 3, 4, 5]
----
-Is the item a list? Then call yourself.
----
-def flat(a):
-    out = []
-    for x in a:
-        out += flat(x) if isinstance(x, list) else [x]
-    return out
-print(flat([1, [2, [3, 4]], 5]))
----
-[1, 2, 3, 4, 5]
-
-=== Trees | A | 12 | Non-linear structures
+=== Trees | A | 12 | Trees | non-linear-structures-trees
 ~def A tree is a structure of nodes with **one root** and children below, with no cycles.
 ~fig tree
 ~detail
@@ -2272,106 +2315,6 @@ def same(a, b):
 print(same(Node(1, Node(2)), Node(1, Node(2))), same(Node(1, Node(2)), Node(1, None, Node(2))))
 ---
 True False
-
-=== Graphs | A | 12 | Non-linear structures
-~def A graph is a set of **nodes** connected by **edges**. Unlike a tree, it can have cycles and no root.
-~fig graph
-~detail
-Types: directed or undirected, weighted or unweighted.
-Store as an **adjacency list** (dictionary of neighbours, good for few edges) or a **matrix** (n × n, good for many edges).
-**BFS** uses a queue and finds the shortest path when edges have no weight. **DFS** uses a stack or recursion.
-Always keep a **visited** set, or cycles will trap you.
-With weights, use **Dijkstra** (no negative weights).
-~how
-Start at A :: Queue: A. Visited: A.
-Take A :: Add its neighbours B and D.
-Take B :: Add C and E.
-Continue :: Each node is visited once. O(V + E).
-~world Metro stations and lines, or friends on Instagram.
-~code python
-from collections import deque
-G = {"A": ["B", "D"], "B": ["A", "C", "E"], "C": ["B", "E"], "D": ["A", "E"], "E": ["B", "C", "D"]}
-
-def shortest(s, t):
-    q, seen = deque([[s]]), {s}
-    while q:
-        path = q.popleft()
-        if path[-1] == t: return path
-        for n in G[path[-1]]:
-            if n not in seen:
-                seen.add(n); q.append(path + [n])
-print(shortest("A", "C"))
-~out
-['A', 'B', 'C']
-~table
-Point | BFS | DFS
-Uses | Queue | Stack or recursion
-Finds shortest path | Yes, unweighted | No
-Good for | Nearest things | Cycles, exploring all paths
-~iq
-What is the difference between BFS and DFS? :: BFS goes level by level with a queue and gives the shortest path in unweighted graphs. DFS goes deep first with a stack or recursion.
-What is the time complexity of BFS? :: O(V + E), because each node and edge is handled once.
-~mis
-Forgetting the visited set
-~rev
-BFS queue, DFS stack
-O(V + E)
-~quiz
-Shortest path without weights? :: BFS :: DFS :: Binary search :: Merge sort :: BFS reaches nearer nodes first.
-~fact
-Graph theory began in 1736, when Leonhard Euler asked if one can cross all seven bridges of Königsberg exactly once. Answer: no.
-~ex python|BFS: like a wave in water
-First all neighbours, then their neighbours. It finds the shortest way.
----
-from collections import deque
-g = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": ["E"], "E": []}
-def bfs(start):
-    seen, q, order = {start}, deque([start]), []
-    while q:
-        x = q.popleft()              ## The oldest one first.
-        order.append(x)
-        for y in g[x]:
-            if y not in seen:        ## Don't visit twice, or you run in circles.
-                seen.add(y)
-                q.append(y)
-    return order
-print(bfs("A"))
----
-['A', 'B', 'C', 'D', 'E']
-~ex python|DFS: like a maze
-Go as deep as possible, then come back.
----
-g = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": ["E"], "E": []}
-def dfs(x, seen):
-    seen.append(x)
-    for y in g[x]:
-        if y not in seen:
-            dfs(y, seen)             ## Go deeper first.
-    return seen
-print(dfs("A", []))
----
-['A', 'B', 'D', 'E', 'C']
-~prob Count the islands
-1 = land, 0 = water. [[1,1,0],[0,0,0],[0,1,1]] → 2
----
-Find land, count 1, then sink the whole island with DFS.
----
-def islands(g):
-    def sink(r, c):
-        if 0 <= r < len(g) and 0 <= c < len(g[0]) and g[r][c] == 1:
-            g[r][c] = 0
-            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                sink(r + dr, c + dc)
-    n = 0
-    for r in range(len(g)):
-        for c in range(len(g[0])):
-            if g[r][c] == 1:
-                n += 1
-                sink(r, c)
-    return n
-print(islands([[1, 1, 0], [0, 0, 0], [0, 1, 1]]))
----
-2
 
 === Tree Traversals | I | 13 | Trees
 ~def A traversal visits **every node once**. The name tells you when the **root** is visited.
@@ -3071,152 +3014,619 @@ O(length of the word)
 ~quiz
 Search time in a trie depends on :: The length of the word :: The number of words :: The height of a BST :: The alphabet only :: One step per letter.
 
-=== Big O Notation | B | 8 | Complexity
-~def Big O describes how the work **grows** as the input grows, normally in the worst case.
-~fig bigo
+=== Graphs | A | 12 | Graph algorithms | non-linear-structures-graphs
+~def A graph is a set of **nodes** connected by **edges**. Unlike a tree, it can have cycles and no root.
+~fig graph
 ~detail
-Drop constants: O(3n) is O(n). Keep the biggest term: O(n² + n) is O(n²).
-From fast to slow: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ), O(n!).
-Big O is an upper bound, Ω (omega) is a lower bound and Θ (theta) is a tight bound.
+Types: directed or undirected, weighted or unweighted.
+Store as an **adjacency list** (dictionary of neighbours, good for few edges) or a **matrix** (n × n, good for many edges).
+**BFS** uses a queue and finds the shortest path when edges have no weight. **DFS** uses a stack or recursion.
+Always keep a **visited** set, or cycles will trap you.
+With weights, use **Dijkstra** (no negative weights).
 ~how
-Find the loops :: How many times does each run?
-Nested → multiply :: Loop in a loop is n × n.
-One after another → add :: n + n is still O(n).
-Halving → log n :: Like binary search.
-~world Finding a page: O(1) if you have the number, O(log n) by opening in the middle, O(n) by turning each page.
+Start at A :: Queue: A. Visited: A.
+Take A :: Add its neighbours B and D.
+Take B :: Add C and E.
+Continue :: Each node is visited once. O(V + E).
+~world Metro stations and lines, or friends on Instagram.
 ~code python
-def f(a):            # O(n^2)
-    for x in a:      # n times
-        for y in a:  # n times each
-            print(x, y)
-~table
-n | log n | n | n log n | n²
-10 | 3 | 10 | 33 | 100
-1,000 | 10 | 1,000 | 10,000 | 1,000,000
-1,000,000 | 20 | 1,000,000 | 20,000,000 | 10¹²
-~iq
-What is Big O? :: A way to describe how time or space grows with input size, ignoring constants.
-Is O(n) always faster than O(n²)? :: For large input, yes. For very small input, constants can make the O(n²) code faster.
-~mis
-Giving Big O in seconds
-~rev
-Drop constants, keep the biggest term
-~quiz
-O(n² + 5n + 100) is :: O(n²) :: O(5n) :: O(n³) :: O(100) :: The biggest term wins.
-~fact
-The O stands for “Ordnung”, the German word for order. The mathematician Paul Bachmann used it first in 1894.
-~ex python|Watch the numbers grow
+from collections import deque
+G = {"A": ["B", "D"], "B": ["A", "C", "E"], "C": ["B", "E"], "D": ["A", "E"], "E": ["B", "C", "D"]}
 
----
-import math
-print("n    log n   n log n     n*n")
-for n in (8, 64, 1024):
-    print(f"{n:<5}{int(math.log2(n)):<8}{int(n * math.log2(n)):<12}{n * n}")
----
-n    log n   n log n     n*n
-8    3       24          64
-64   6       384         4096
-1024 10      10240       1048576
-~prob What is the complexity?
-Say it before you open the answer: `for i in range(n): for j in range(10): …`
----
-The inner loop is always 10. It doesn't grow.
----
-print("O(n), because 10 is a constant")
----
-O(n), because 10 is a constant
-
-=== Time Complexity | B | 6 | Complexity
-~def Time complexity counts **how many steps** an algorithm takes as input grows.
-~detail
-A rough guide for coding rounds, assuming about 10⁸ simple steps in a second in C++ (much fewer in Python): n up to 500 allows O(n³), up to 5,000 allows O(n²), and up to 10⁵ or 10⁶ needs O(n log n) or O(n).
-So the limits in the question tell you which solution is expected.
-~how
-Read the limit :: n ≤ 100,000.
-O(n²) = 10¹⁰ steps :: Too slow.
-O(n log n) ≈ 1.7 million :: Fine.
-Choose the idea :: Sort, hash map or two pointers.
-~world Choosing a bus or a flight depends on how far you must go.
-~code python
-# i doubles each time, so this is O(log n)
-i, steps = 1, 0
-while i < 1000:
-    i *= 2
-    steps += 1
-print(steps)
+def shortest(s, t):
+    q, seen = deque([[s]]), {s}
+    while q:
+        path = q.popleft()
+        if path[-1] == t: return path
+        for n in G[path[-1]]:
+            if n not in seen:
+                seen.add(n); q.append(path + [n])
+print(shortest("A", "C"))
 ~out
-10
+['A', 'B', 'C']
+~table
+Point | BFS | DFS
+Uses | Queue | Stack or recursion
+Finds shortest path | Yes, unweighted | No
+Good for | Nearest things | Cycles, exploring all paths
 ~iq
-What are best, average and worst case? :: For linear search: best O(1) if it is first, worst O(n) if it is last or missing, average about n/2, which is still O(n).
+What is the difference between BFS and DFS? :: BFS goes level by level with a queue and gives the shortest path in unweighted graphs. DFS goes deep first with a stack or recursion.
+What is the time complexity of BFS? :: O(V + E), because each node and edge is handled once.
 ~mis
-Ignoring the limits in the question
+Forgetting the visited set
 ~rev
-Limits hint at the solution
-Doubling or halving → log n
+BFS queue, DFS stack
+O(V + E)
 ~quiz
-for i in range(n): for j in range(10) is :: O(n) :: O(n²) :: O(10ⁿ) :: O(log n) :: 10 is a constant.
-~ex python|Read the loops
-
----
-def a(n):                 ## One loop: O(n)
-    c = 0
-    for _ in range(n): c += 1
-    return c
-def b(n):                 ## Two loops one after the other: n + n = O(n)
-    return a(n) + a(n)
-def d(n):                 ## i doubles: O(log n)
-    c, i = 0, 1
-    while i < n:
-        i *= 2
-        c += 1
-    return c
-def e(n):                 ## n times a halving: O(n log n)
-    return sum(d(n) for _ in range(n))
-print([f(16) for f in (a, b, d, e)], [f(32) for f in (a, b, d, e)])
----
-[16, 32, 4, 64] [32, 64, 5, 160]
+Shortest path without weights? :: BFS :: DFS :: Binary search :: Merge sort :: BFS reaches nearer nodes first.
 ~fact
-In a coding test, about 10⁷ to 10⁸ simple steps fit into one second in C++. In Python plan with about 10⁷.
+Graph theory began in 1736, when Leonhard Euler asked if one can cross all seven bridges of Königsberg exactly once. Answer: no.
+~ex python|BFS: like a wave in water
+First all neighbours, then their neighbours. It finds the shortest way.
+---
+from collections import deque
+g = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": ["E"], "E": []}
+def bfs(start):
+    seen, q, order = {start}, deque([start]), []
+    while q:
+        x = q.popleft()              ## The oldest one first.
+        order.append(x)
+        for y in g[x]:
+            if y not in seen:        ## Don't visit twice, or you run in circles.
+                seen.add(y)
+                q.append(y)
+    return order
+print(bfs("A"))
+---
+['A', 'B', 'C', 'D', 'E']
+~ex python|DFS: like a maze
+Go as deep as possible, then come back.
+---
+g = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": ["E"], "E": []}
+def dfs(x, seen):
+    seen.append(x)
+    for y in g[x]:
+        if y not in seen:
+            dfs(y, seen)             ## Go deeper first.
+    return seen
+print(dfs("A", []))
+---
+['A', 'B', 'D', 'E', 'C']
+~prob Count the islands
+1 = land, 0 = water. [[1,1,0],[0,0,0],[0,1,1]] → 2
+---
+Find land, count 1, then sink the whole island with DFS.
+---
+def islands(g):
+    def sink(r, c):
+        if 0 <= r < len(g) and 0 <= c < len(g[0]) and g[r][c] == 1:
+            g[r][c] = 0
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                sink(r + dr, c + dc)
+    n = 0
+    for r in range(len(g)):
+        for c in range(len(g[0])):
+            if g[r][c] == 1:
+                n += 1
+                sink(r, c)
+    return n
+print(islands([[1, 1, 0], [0, 0, 0], [0, 1, 1]]))
+---
+2
 
-=== Space Complexity | B | 5 | Complexity
-~def Space complexity is the **extra memory** an algorithm needs as input grows.
+=== Shortest Paths: Dijkstra | A | 13 | Graph algorithms
+~def Dijkstra finds the **cheapest way** from one place to all others, when the roads have different lengths (and none is negative).
 ~detail
-We usually count extra space, not the input itself.
-A few variables: O(1). A copy, a set or a dictionary: O(n). Recursion of depth d: O(d) on the stack.
-An **in-place** algorithm uses O(1) extra space.
+BFS counts **steps**. Dijkstra counts **cost**.
+Always go on from the nearest place that isn't finished. A **heap** gives it quickly.
+Time: O((V + E) log V). For negative roads use **Bellman–Ford**. For all pairs, **Floyd–Warshall**.
 ~how
-Count new lists and dicts :: How big can they grow?
-Count recursion depth :: Each call uses stack space.
-Take the biggest :: That is the answer.
-~world Cooking on one stove (in place), or using every pot in the kitchen.
+Start A :: cost 0, all others ∞
+A→B 4, A→C 1 :: C is nearer. Go on from C.
+C→B 2 :: 1 + 2 = 3 is better than 4!
+B is finished with 3 :: and so on.
+~dia chain Each round
+Take the nearest :: From the heap.
+Already finished? :: Skip it.
+Look at its roads :: cost + road
+Cheaper than before? :: Save it and push it.
+~world A navigation app. It doesn't take the way with the fewest turns, but the one with the least time.
 ~code python
-def reverse_copy(a): return a[::-1]     # O(n) extra
-def reverse_in_place(a): a.reverse()    # O(1) extra
+import heapq
+g = {"A": {"B": 4, "C": 1}, "B": {"D": 1}, "C": {"B": 2, "D": 5}, "D": {}}
+def dijkstra(start):
+    dist = {n: float("inf") for n in g}
+    dist[start] = 0
+    heap = [(0, start)]
+    while heap:
+        d, x = heapq.heappop(heap)          ## The nearest place.
+        if d > dist[x]:                     ## An old, worse entry.
+            continue
+        for y, road in g[x].items():
+            if d + road < dist[y]:          ## Found a cheaper way.
+                dist[y] = d + road
+                heapq.heappush(heap, (dist[y], y))
+    return dist
+print(dijkstra("A"))
+~out
+{'A': 0, 'B': 3, 'C': 1, 'D': 4}
+~prob Fewest steps in a maze
+0 = free, 1 = wall. From the top left to the bottom right.
+---
+All steps cost the same, so BFS is enough.
+---
+from collections import deque
+def maze(g):
+    n, m = len(g), len(g[0])
+    q, seen = deque([(0, 0, 1)]), {(0, 0)}
+    while q:
+        r, c, d = q.popleft()
+        if (r, c) == (n - 1, m - 1):
+            return d
+        for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= a < n and 0 <= b < m and g[a][b] == 0 and (a, b) not in seen:
+                seen.add((a, b))
+                q.append((a, b, d + 1))
+    return -1
+print(maze([[0, 0, 0], [1, 1, 0], [0, 0, 0]]))
+---
+5
 ~iq
-Give an example of a time-space trade-off. :: Two Sum: two loops need O(1) space and O(n²) time. A dictionary needs O(n) space and O(n) time.
+BFS or Dijkstra? :: BFS if every road costs the same. Dijkstra if the costs are different and not negative.
+Why does Dijkstra fail with negative roads? :: It thinks a finished place can't get cheaper. A negative road can break that.
 ~mis
-Forgetting the recursion stack
+Using DFS for the shortest way
 ~rev
-Extra memory only
-Hash map: O(n) space for O(n) time
+Same cost → BFS, different → Dijkstra, negative → Bellman–Ford
 ~quiz
-Merge sort's usual extra space is :: O(n) :: O(1) :: O(n²) :: O(log n) only :: It needs a temporary list for merging.
-~ex python|Same result, different memory
+Dijkstra uses a :: Heap :: Stack :: Trie :: Set only :: The nearest one first.
+Fewest metro stops :: BFS :: Dijkstra :: Bellman–Ford :: Sorting :: Each stop counts 1.
+
+=== Topological Sort and Union-Find | A | 13 | Graph algorithms
+~def **Topological sort** puts tasks into an order where everything needed comes first. **Union-find** answers quickly: are these two connected?
+~detail
+**Topological sort (Kahn):** count for each task how many others must come before it. Start with the ones that need 0. Works only without a circle.
+**Union-find:** each group has a boss. `find` gives the boss, `union` joins two groups. With path compression it is nearly O(1).
+**Kruskal** uses union-find to connect all cities with the cheapest cables (minimum spanning tree).
+~how
+Courses: Maths → ML → DL, Python → ML ::
+Need nothing :: Maths, Python
+Take them away :: ML needs nothing now.
+Take ML :: DL is free.
+Order :: Maths, Python, ML, DL
+~dia versus Two tools
+Topological sort | Union-find
+In which order? | In the same group?
+Arrows, no circle | No direction
+Courses, build steps | Friends, networks
+~world Getting dressed: socks before shoes. And union-find: “Who is the oldest of your family?” If two people name the same one, they are family.
+~code python
+from collections import deque
+def order(tasks, before):                    # before: (a, b) means a comes before b
+    need = {t: 0 for t in tasks}
+    nxt = {t: [] for t in tasks}
+    for a, b in before:
+        nxt[a].append(b)
+        need[b] += 1                         ## b waits for one more task.
+    q = deque(t for t in tasks if need[t] == 0)
+    out = []
+    while q:
+        t = q.popleft()
+        out.append(t)
+        for b in nxt[t]:
+            need[b] -= 1                     ## One thing less to wait for.
+            if need[b] == 0:
+                q.append(b)
+    return out if len(out) == len(tasks) else "circle!"
+print(order(["DL", "ML", "Maths", "Python"], [("Maths", "ML"), ("Python", "ML"), ("ML", "DL")]))
+print(order(["a", "b"], [("a", "b"), ("b", "a")]))
+~out
+['Maths', 'Python', 'ML', 'DL']
+circle!
+~ex python|Union-find
 
 ---
-def rev_new(a):                 ## A second list: O(n) extra space.
-    return a[::-1]
-def rev_same(a):                ## Only two fingers: O(1) extra space.
-    i, j = 0, len(a) - 1
-    while i < j:
-        a[i], a[j] = a[j], a[i]
-        i, j = i + 1, j - 1
-    return a
-print(rev_new([1, 2, 3]), rev_same([1, 2, 3]))
+boss = list(range(6))                 ## At first everybody is his own boss.
+def find(x):
+    while boss[x] != x:
+        boss[x] = boss[boss[x]]       ## Shorten the way for next time.
+        x = boss[x]
+    return x
+def union(a, b):
+    a, b = find(a), find(b)
+    if a == b:
+        return False                  ## Already together.
+    boss[a] = b
+    return True
+union(0, 1); union(1, 2); union(4, 5)
+print(find(0) == find(2), find(0) == find(4), len({find(x) for x in range(6)}), "groups")
 ---
-[3, 2, 1] [3, 2, 1]
+True False 3 groups
+~prob Cheapest network (Kruskal)
+Cables (cost, a, b): connect all 4 cities.
+---
+Sort by cost. Take a cable only if it joins two groups.
+---
+def mst(n, cables):
+    boss = list(range(n))
+    def find(x):
+        while boss[x] != x:
+            x = boss[x]
+        return x
+    total = 0
+    for cost, a, b in sorted(cables):
+        a, b = find(a), find(b)
+        if a != b:
+            boss[a] = b
+            total += cost
+    return total
+print(mst(4, [(1, 0, 1), (4, 0, 2), (3, 1, 2), (2, 2, 3), (5, 1, 3)]))
+---
+6
+~iq
+When is topological sort impossible? :: When there is a circle: a waits for b and b waits for a.
+How do you find a circle in a graph without directions? :: With union-find: if both ends of a new edge already have the same boss, the edge closes a circle.
+~mis
+Using topological sort on a graph with a circle
+~rev
+Order → Kahn, groups → union-find
+~quiz
+Install packages in the right order :: Topological sort :: Binary search :: Union-find :: Heap sort :: What is needed comes first.
+Union-find tells you if two items are :: In the same group :: Sorted :: Neighbours in a list :: Equal :: Same boss.
+
+=== Recursion | I | 9 | Dynamic programming | techniques-recursion
+~def Recursion is when a function **calls itself** on a smaller problem.
+~detail
+You need a **base case** that stops, and a **recursive case** that moves towards it.
+Each call takes space on the **call stack**. Python stops at about 1,000 levels with RecursionError.
+Plain recursive Fibonacci repeats work and is O(2ⁿ). **Memoization** (saving answers) makes it O(n). That is the first step into dynamic programming.
+~how
+fact(3) :: Needs 3 × fact(2).
+fact(2) :: Needs 2 × fact(1).
+fact(1) :: Base case. Returns 1.
+Go back up :: 2 × 1 = 2, then 3 × 2 = 6.
+~world Asking the person in front of you which row it is. They ask the next one, until the first row answers “1”, and the answers come back.
+~code python
+from functools import lru_cache
+
+@lru_cache(None)
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+def power(b, e):              # O(log e)
+    if e == 0: return 1
+    half = power(b, e // 2)
+    return half * half * (b if e % 2 else 1)
+
+print(fib(50), power(2, 10))
+~out
+12586269025 1024
+~iq
+What happens without a base case? :: The function calls itself until the stack is full: RecursionError in Python, StackOverflowError in Java.
+Recursion or loop? :: Loops use less memory. Recursion is clearer for trees and divide-and-conquer.
+~mis
+Forgetting to return the recursive call
+~try
+Sum of digits with recursion. :: `return 0 if n == 0 else n % 10 + s(n // 10)`
+~rev
+Base case + smaller problem
+Memoization removes repeated work
+~quiz
+Space used by recursion of depth n is at least :: O(n) :: O(1) :: O(n²) :: Zero :: Each call has a frame on the stack.
 ~fact
-Recursion also needs space. A function that calls itself n deep uses O(n) memory for the call stack.
+Google “recursion”. For years Google has asked: “Did you mean: recursion?”
+Python stops at about 1,000 calls deep, to protect you.
+~ex python|Russian dolls
+Open a doll, and inside is a smaller doll. At the smallest one you stop.
+---
+def open_doll(n):
+    if n == 0:                      ## Base case: nothing inside. Stop.
+        return "empty"
+    return f"doll{n}({open_doll(n - 1)})"   ## The same job, one size smaller.
+print(open_doll(3))
+---
+doll3(doll2(doll1(empty)))
+~ex python|Before and after the call
+Lines before the call run on the way **down**. Lines after it run on the way **up**.
+---
+def walk(n):
+    if n == 0:
+        return
+    print("down", n)
+    walk(n - 1)
+    print("up", n)
+walk(2)
+---
+down 2
+down 1
+up 1
+up 2
+~ex python|Two calls: a tree of calls
+
+---
+def ways(stairs):                    ## 1 or 2 steps at a time. How many ways?
+    if stairs <= 1:
+        return 1
+    return ways(stairs - 1) + ways(stairs - 2)   ## Last step was 1, or it was 2.
+print([ways(n) for n in range(1, 7)])
+---
+[1, 2, 3, 5, 8, 13]
+~prob Power without **
+2, 10 → 1024. Use only about log n steps.
+---
+x^10 = (x^5)², x^5 = x · (x²)²
+---
+def power(x, n):
+    if n == 0:
+        return 1
+    half = power(x, n // 2)
+    return half * half * (x if n % 2 else 1)
+print(power(2, 10), power(3, 5))
+---
+1024 243
+~prob Flatten any list
+[1, [2, [3, 4]], 5] → [1, 2, 3, 4, 5]
+---
+Is the item a list? Then call yourself.
+---
+def flat(a):
+    out = []
+    for x in a:
+        out += flat(x) if isinstance(x, list) else [x]
+    return out
+print(flat([1, [2, [3, 4]], 5]))
+---
+[1, 2, 3, 4, 5]
+
+=== Dynamic Programming from Zero | I | 18 | Dynamic programming
+~def Dynamic programming (DP) is **recursion that remembers**. Solve each small question once, write the answer down, and use it again.
+~why Many students fear it. But it is only one idea: don't do the same work twice.
+~detail
+Use it if: the big question is made of **smaller same questions**, and they **repeat**.
+**Top-down (memoization):** normal recursion + a notebook. **Bottom-up (tabulation):** fill a table from small to big.
+**Four steps:** 1. What does dp[i] mean? (one sentence!) 2. How do I get it from smaller ones? 3. What are the first values? 4. In which order do I fill it?
+Step 1 is the hardest and the most important.
+~how
+Stairs with 1 or 2 steps :: How many ways to stair 5?
+dp[i] :: Ways to reach stair i.
+Last step was 1 or 2 :: dp[i] = dp[i−1] + dp[i−2]
+Start :: dp[0] = 1, dp[1] = 1
+Fill :: 1, 1, 2, 3, 5, 8
+~dia versus Two ways to write it
+Top-down | Bottom-up
+Recursion + dictionary | Loop + table
+Starts with the big question | Starts with the smallest
+Easy to write first | No recursion limit
+@lru_cache | dp = [0] * (n + 1)
+~world Somebody asks: 1 + 1 + 1 + 1 + 1? You say 5. “And one more + 1?” You say 6 at once. You didn't count again, because you remembered the 5.
+~code python
+calls = 0
+def slow(n):                          # plain recursion
+    global calls
+    calls += 1
+    return 1 if n <= 1 else slow(n - 1) + slow(n - 2)
+print(slow(20), "with", calls, "calls")
+
+def fast(n):                          # DP with a table
+    dp = [1, 1]                       ## Ways to stair 0 and stair 1.
+    for i in range(2, n + 1):
+        dp.append(dp[i - 1] + dp[i - 2])   ## Only look at the notebook.
+    return dp[n]
+print(fast(20), "with 19 additions")
+~out
+10946 with 21891 calls
+10946 with 19 additions
+~ex python|Recursion with a notebook
+
+---
+def ways(n, book={}):
+    if n <= 1:
+        return 1
+    if n not in book:                        ## Not solved yet?
+        book[n] = ways(n - 1) + ways(n - 2)  ## Solve once and write it down.
+    return book[n]
+print(ways(50))
+---
+20365011074
+~ex python|The robber
+You can't rob two neighbouring houses. dp[i] = most money from the first i houses.
+---
+def rob(houses):
+    take, skip = 0, 0
+    for h in houses:
+        take, skip = skip + h, max(take, skip)   ## Rob this one, or leave it.
+    return max(take, skip)
+print(rob([2, 7, 9, 3, 1]), rob([5, 1, 1, 5]))
+---
+12 10
+~ex python|Smallest number of coins
+Now the coins 1, 3, 4 for 6 work correctly.
+---
+def coins(cs, x):
+    dp = [0] + [float("inf")] * x            ## dp[a] = fewest coins for the amount a.
+    for a in range(1, x + 1):
+        for c in cs:
+            if c <= a:
+                dp[a] = min(dp[a], dp[a - c] + 1)   ## Use coin c, plus the best rest.
+    return dp[x] if dp[x] < float("inf") else -1
+print(coins([1, 3, 4], 6), coins([5], 3))
+---
+2 -1
+~prob Cheapest way up the stairs
+cost [10, 15, 20] → 15. You may start at 0 or 1 and take 1 or 2 steps.
+---
+dp[i] = cost to stand on i = min(dp[i−1] + cost[i−1], dp[i−2] + cost[i−2])
+---
+def climb(cost):
+    a = b = 0
+    for i in range(2, len(cost) + 1):
+        a, b = b, min(b + cost[i - 1], a + cost[i - 2])
+    return b
+print(climb([10, 15, 20]), climb([1, 100, 1, 1, 1, 100, 1]))
+---
+15 4
+~prob In how many ways can you pay?
+Coins [1, 2, 5], amount 5 → 4
+---
+The coin loop is outside, so 1 + 2 and 2 + 1 count only once.
+---
+def ways(cs, x):
+    dp = [1] + [0] * x
+    for c in cs:
+        for a in range(c, x + 1):
+            dp[a] += dp[a - c]
+    return dp[x]
+print(ways([1, 2, 5], 5))
+---
+4
+~iq
+What is dynamic programming? :: Solving a problem from smaller equal problems and saving each result, so nothing is calculated twice.
+What are the two conditions? :: Overlapping subproblems: the same small question comes again. Optimal substructure: the best whole answer is made of best small answers.
+Memoization or tabulation? :: Memoization is recursion with a cache. Tabulation fills a table with loops and has no recursion limit.
+How do you start a DP question? :: I say in one sentence what dp[i] means. Then I write plain recursion, add a cache, and only then make a table.
+~mis
+Starting with the table before you know what dp[i] means
+~rev
+Meaning, formula, start, order
+Recursion → cache → table
+~quiz
+DP is recursion plus :: Memory :: Sorting :: A stack :: Luck :: Small answers are saved.
+Stairs with 1, 2 steps. Ways for 4? :: 5 :: 4 :: 8 :: 3 :: 1, 1, 2, 3, 5.
+
+=== Dynamic Programming: The Classics | A | 20 | Dynamic programming
+~def Five questions that companies love. If you understand their **tables**, you can solve many others.
+~detail
+**Knapsack:** take it or leave it, with a weight limit. **LCS:** longest common subsequence of two words. **LIS:** longest increasing subsequence. **Edit distance:** fewest changes between two words. **Grid paths:** from the corner to the corner.
+Two words or two limits → a table with **two** sides: dp[i][j].
+~how
+LCS of “ABC” and “AC” :: dp[i][j] = answer for the first i and the first j letters.
+Letters are equal :: 1 + the diagonal
+Not equal :: The bigger one of left and up
+Last cell :: 2 (“AC”)
+~dia split Which table?
+DP question
+One list :: dp[i]: robber, LIS
+Two words :: dp[i][j]: LCS, edit distance
+Items + limit :: dp[w]: knapsack, coins
+Grid :: dp[r][c]: paths
+~world Filling a school table: each cell needs only its neighbours. You never look at the whole page.
+~code python
+def lcs(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]     ## First row and column: empty word → 0.
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1              ## Same letter: diagonal + 1.
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])   ## Leave out one letter.
+    for row in dp:
+        print(row)
+    return dp[-1][-1]
+print(lcs("ABCD", "ACBD"))
+~out
+[0, 0, 0, 0, 0]
+[0, 1, 1, 1, 1]
+[0, 1, 1, 2, 2]
+[0, 1, 2, 2, 2]
+[0, 1, 2, 2, 3]
+3
+~ex python|Knapsack 0/1
+A bag for 5 kg. Each thing only once. Which ones give the most value?
+---
+def knapsack(items, limit):
+    dp = [0] * (limit + 1)                         ## dp[w] = best value with w kg.
+    for weight, value in items:
+        for w in range(limit, weight - 1, -1):     ## Backwards, so each item is used once.
+            dp[w] = max(dp[w], dp[w - weight] + value)   ## Leave it, or take it.
+        print(dp)
+    return dp[limit]
+print(knapsack([(1, 1), (3, 4), (4, 5)], 5))
+---
+[0, 1, 1, 1, 1, 1]
+[0, 1, 1, 4, 5, 5]
+[0, 1, 1, 4, 5, 6]
+6
+~ex python|Longest increasing subsequence
+
+---
+def lis(a):
+    dp = [1] * len(a)                      ## dp[i] = longest one that ends at i.
+    for i in range(len(a)):
+        for j in range(i):
+            if a[j] < a[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return max(dp), dp
+print(lis([10, 9, 2, 5, 3, 7, 101, 18]))
+---
+(4, [1, 1, 1, 2, 2, 3, 4, 4])
+~prob Edit distance
+"horse" → "ros" = 3
+---
+Same letter: diagonal. Otherwise 1 + the smallest of three neighbours.
+---
+def edit(a, b):
+    dp = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            dp[i][j] = dp[i - 1][j - 1] if a[i - 1] == b[j - 1] else 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    return dp[-1][-1]
+print(edit("horse", "ros"))
+---
+3
+~prob Paths in a grid
+3 × 3, only right and down → 6
+---
+ways[r][c] = from above + from the left
+---
+def paths(r, c):
+    row = [1] * c
+    for _ in range(r - 1):
+        for j in range(1, c):
+            row[j] += row[j - 1]
+    return row[-1]
+print(paths(3, 3), paths(3, 7))
+---
+6 28
+~prob Can the word be cut into known words?
+"applepenapple", ["apple", "pen"] → True
+---
+dp[i] = the first i letters can be cut.
+---
+def cut(s, words):
+    dp = [True] + [False] * len(s)
+    for i in range(1, len(s) + 1):
+        dp[i] = any(dp[i - len(w)] and s[:i].endswith(w) for w in words if len(w) <= i)
+    return dp[-1]
+print(cut("applepenapple", ["apple", "pen"]), cut("catsand", ["cat", "san"]))
+---
+True False
+~prob Split into two equal halves
+[1, 5, 11, 5] → True
+---
+Which sums can I reach? Is half of the total among them?
+---
+def halves(a):
+    if sum(a) % 2:
+        return False
+    can = {0}
+    for x in a:
+        can |= {s + x for s in can}
+    return sum(a) // 2 in can
+print(halves([1, 5, 11, 5]), halves([1, 2, 5]))
+---
+True False
+~iq
+Subsequence or substring? :: A substring is connected. A subsequence keeps the order but may leave letters out.
+Why does the knapsack loop go backwards? :: So dp[w − weight] is still the value without this item. Forwards, the item would be used many times.
+How do you make DP use less memory? :: If a row needs only the row before, I keep only one or two rows.
+~mis
+Mixing up i and i − 1 between the table and the word
+~rev
+Take or leave
+Same → diagonal, different → best neighbour
+~quiz
+LCS of "AB" and "BA" :: 1 :: 2 :: 0 :: 4 :: A or B, not both in the same order.
+Knapsack 0/1 has the time :: O(n × limit) :: O(n) :: O(log n) :: O(2) :: Each item with each weight.
 
 === How to Solve Any Coding Question | B | 12 | Coding round patterns
 ~def A **six-step plan** for questions you have never seen. Most freshers fail because they type too early, not because they know too little.
@@ -4154,413 +4564,3 @@ Timer, paper, one lesson
 ~quiz
 k-th largest of a stream: use a :: Min-heap with k items :: Stack :: Sorted list each time :: Queue :: The top is the answer.
 Several starting points in BFS: :: Put all into the queue first :: Run BFS for each :: Use DFS :: Sort them :: They spread together.
-
-=== Dynamic Programming from Zero | I | 18 | Dynamic programming
-~def Dynamic programming (DP) is **recursion that remembers**. Solve each small question once, write the answer down, and use it again.
-~why Many students fear it. But it is only one idea: don't do the same work twice.
-~detail
-Use it if: the big question is made of **smaller same questions**, and they **repeat**.
-**Top-down (memoization):** normal recursion + a notebook. **Bottom-up (tabulation):** fill a table from small to big.
-**Four steps:** 1. What does dp[i] mean? (one sentence!) 2. How do I get it from smaller ones? 3. What are the first values? 4. In which order do I fill it?
-Step 1 is the hardest and the most important.
-~how
-Stairs with 1 or 2 steps :: How many ways to stair 5?
-dp[i] :: Ways to reach stair i.
-Last step was 1 or 2 :: dp[i] = dp[i−1] + dp[i−2]
-Start :: dp[0] = 1, dp[1] = 1
-Fill :: 1, 1, 2, 3, 5, 8
-~dia versus Two ways to write it
-Top-down | Bottom-up
-Recursion + dictionary | Loop + table
-Starts with the big question | Starts with the smallest
-Easy to write first | No recursion limit
-@lru_cache | dp = [0] * (n + 1)
-~world Somebody asks: 1 + 1 + 1 + 1 + 1? You say 5. “And one more + 1?” You say 6 at once. You didn't count again, because you remembered the 5.
-~code python
-calls = 0
-def slow(n):                          # plain recursion
-    global calls
-    calls += 1
-    return 1 if n <= 1 else slow(n - 1) + slow(n - 2)
-print(slow(20), "with", calls, "calls")
-
-def fast(n):                          # DP with a table
-    dp = [1, 1]                       ## Ways to stair 0 and stair 1.
-    for i in range(2, n + 1):
-        dp.append(dp[i - 1] + dp[i - 2])   ## Only look at the notebook.
-    return dp[n]
-print(fast(20), "with 19 additions")
-~out
-10946 with 21891 calls
-10946 with 19 additions
-~ex python|Recursion with a notebook
-
----
-def ways(n, book={}):
-    if n <= 1:
-        return 1
-    if n not in book:                        ## Not solved yet?
-        book[n] = ways(n - 1) + ways(n - 2)  ## Solve once and write it down.
-    return book[n]
-print(ways(50))
----
-20365011074
-~ex python|The robber
-You can't rob two neighbouring houses. dp[i] = most money from the first i houses.
----
-def rob(houses):
-    take, skip = 0, 0
-    for h in houses:
-        take, skip = skip + h, max(take, skip)   ## Rob this one, or leave it.
-    return max(take, skip)
-print(rob([2, 7, 9, 3, 1]), rob([5, 1, 1, 5]))
----
-12 10
-~ex python|Smallest number of coins
-Now the coins 1, 3, 4 for 6 work correctly.
----
-def coins(cs, x):
-    dp = [0] + [float("inf")] * x            ## dp[a] = fewest coins for the amount a.
-    for a in range(1, x + 1):
-        for c in cs:
-            if c <= a:
-                dp[a] = min(dp[a], dp[a - c] + 1)   ## Use coin c, plus the best rest.
-    return dp[x] if dp[x] < float("inf") else -1
-print(coins([1, 3, 4], 6), coins([5], 3))
----
-2 -1
-~prob Cheapest way up the stairs
-cost [10, 15, 20] → 15. You may start at 0 or 1 and take 1 or 2 steps.
----
-dp[i] = cost to stand on i = min(dp[i−1] + cost[i−1], dp[i−2] + cost[i−2])
----
-def climb(cost):
-    a = b = 0
-    for i in range(2, len(cost) + 1):
-        a, b = b, min(b + cost[i - 1], a + cost[i - 2])
-    return b
-print(climb([10, 15, 20]), climb([1, 100, 1, 1, 1, 100, 1]))
----
-15 4
-~prob In how many ways can you pay?
-Coins [1, 2, 5], amount 5 → 4
----
-The coin loop is outside, so 1 + 2 and 2 + 1 count only once.
----
-def ways(cs, x):
-    dp = [1] + [0] * x
-    for c in cs:
-        for a in range(c, x + 1):
-            dp[a] += dp[a - c]
-    return dp[x]
-print(ways([1, 2, 5], 5))
----
-4
-~iq
-What is dynamic programming? :: Solving a problem from smaller equal problems and saving each result, so nothing is calculated twice.
-What are the two conditions? :: Overlapping subproblems: the same small question comes again. Optimal substructure: the best whole answer is made of best small answers.
-Memoization or tabulation? :: Memoization is recursion with a cache. Tabulation fills a table with loops and has no recursion limit.
-How do you start a DP question? :: I say in one sentence what dp[i] means. Then I write plain recursion, add a cache, and only then make a table.
-~mis
-Starting with the table before you know what dp[i] means
-~rev
-Meaning, formula, start, order
-Recursion → cache → table
-~quiz
-DP is recursion plus :: Memory :: Sorting :: A stack :: Luck :: Small answers are saved.
-Stairs with 1, 2 steps. Ways for 4? :: 5 :: 4 :: 8 :: 3 :: 1, 1, 2, 3, 5.
-
-=== Dynamic Programming: The Classics | A | 20 | Dynamic programming
-~def Five questions that companies love. If you understand their **tables**, you can solve many others.
-~detail
-**Knapsack:** take it or leave it, with a weight limit. **LCS:** longest common subsequence of two words. **LIS:** longest increasing subsequence. **Edit distance:** fewest changes between two words. **Grid paths:** from the corner to the corner.
-Two words or two limits → a table with **two** sides: dp[i][j].
-~how
-LCS of “ABC” and “AC” :: dp[i][j] = answer for the first i and the first j letters.
-Letters are equal :: 1 + the diagonal
-Not equal :: The bigger one of left and up
-Last cell :: 2 (“AC”)
-~dia split Which table?
-DP question
-One list :: dp[i]: robber, LIS
-Two words :: dp[i][j]: LCS, edit distance
-Items + limit :: dp[w]: knapsack, coins
-Grid :: dp[r][c]: paths
-~world Filling a school table: each cell needs only its neighbours. You never look at the whole page.
-~code python
-def lcs(a, b):
-    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]     ## First row and column: empty word → 0.
-    for i in range(1, len(a) + 1):
-        for j in range(1, len(b) + 1):
-            if a[i - 1] == b[j - 1]:
-                dp[i][j] = dp[i - 1][j - 1] + 1              ## Same letter: diagonal + 1.
-            else:
-                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])   ## Leave out one letter.
-    for row in dp:
-        print(row)
-    return dp[-1][-1]
-print(lcs("ABCD", "ACBD"))
-~out
-[0, 0, 0, 0, 0]
-[0, 1, 1, 1, 1]
-[0, 1, 1, 2, 2]
-[0, 1, 2, 2, 2]
-[0, 1, 2, 2, 3]
-3
-~ex python|Knapsack 0/1
-A bag for 5 kg. Each thing only once. Which ones give the most value?
----
-def knapsack(items, limit):
-    dp = [0] * (limit + 1)                         ## dp[w] = best value with w kg.
-    for weight, value in items:
-        for w in range(limit, weight - 1, -1):     ## Backwards, so each item is used once.
-            dp[w] = max(dp[w], dp[w - weight] + value)   ## Leave it, or take it.
-        print(dp)
-    return dp[limit]
-print(knapsack([(1, 1), (3, 4), (4, 5)], 5))
----
-[0, 1, 1, 1, 1, 1]
-[0, 1, 1, 4, 5, 5]
-[0, 1, 1, 4, 5, 6]
-6
-~ex python|Longest increasing subsequence
-
----
-def lis(a):
-    dp = [1] * len(a)                      ## dp[i] = longest one that ends at i.
-    for i in range(len(a)):
-        for j in range(i):
-            if a[j] < a[i]:
-                dp[i] = max(dp[i], dp[j] + 1)
-    return max(dp), dp
-print(lis([10, 9, 2, 5, 3, 7, 101, 18]))
----
-(4, [1, 1, 1, 2, 2, 3, 4, 4])
-~prob Edit distance
-"horse" → "ros" = 3
----
-Same letter: diagonal. Otherwise 1 + the smallest of three neighbours.
----
-def edit(a, b):
-    dp = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
-    for i in range(1, len(a) + 1):
-        for j in range(1, len(b) + 1):
-            dp[i][j] = dp[i - 1][j - 1] if a[i - 1] == b[j - 1] else 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
-    return dp[-1][-1]
-print(edit("horse", "ros"))
----
-3
-~prob Paths in a grid
-3 × 3, only right and down → 6
----
-ways[r][c] = from above + from the left
----
-def paths(r, c):
-    row = [1] * c
-    for _ in range(r - 1):
-        for j in range(1, c):
-            row[j] += row[j - 1]
-    return row[-1]
-print(paths(3, 3), paths(3, 7))
----
-6 28
-~prob Can the word be cut into known words?
-"applepenapple", ["apple", "pen"] → True
----
-dp[i] = the first i letters can be cut.
----
-def cut(s, words):
-    dp = [True] + [False] * len(s)
-    for i in range(1, len(s) + 1):
-        dp[i] = any(dp[i - len(w)] and s[:i].endswith(w) for w in words if len(w) <= i)
-    return dp[-1]
-print(cut("applepenapple", ["apple", "pen"]), cut("catsand", ["cat", "san"]))
----
-True False
-~prob Split into two equal halves
-[1, 5, 11, 5] → True
----
-Which sums can I reach? Is half of the total among them?
----
-def halves(a):
-    if sum(a) % 2:
-        return False
-    can = {0}
-    for x in a:
-        can |= {s + x for s in can}
-    return sum(a) // 2 in can
-print(halves([1, 5, 11, 5]), halves([1, 2, 5]))
----
-True False
-~iq
-Subsequence or substring? :: A substring is connected. A subsequence keeps the order but may leave letters out.
-Why does the knapsack loop go backwards? :: So dp[w − weight] is still the value without this item. Forwards, the item would be used many times.
-How do you make DP use less memory? :: If a row needs only the row before, I keep only one or two rows.
-~mis
-Mixing up i and i − 1 between the table and the word
-~rev
-Take or leave
-Same → diagonal, different → best neighbour
-~quiz
-LCS of "AB" and "BA" :: 1 :: 2 :: 0 :: 4 :: A or B, not both in the same order.
-Knapsack 0/1 has the time :: O(n × limit) :: O(n) :: O(log n) :: O(2) :: Each item with each weight.
-
-=== Shortest Paths: Dijkstra | A | 13 | Graph algorithms
-~def Dijkstra finds the **cheapest way** from one place to all others, when the roads have different lengths (and none is negative).
-~detail
-BFS counts **steps**. Dijkstra counts **cost**.
-Always go on from the nearest place that isn't finished. A **heap** gives it quickly.
-Time: O((V + E) log V). For negative roads use **Bellman–Ford**. For all pairs, **Floyd–Warshall**.
-~how
-Start A :: cost 0, all others ∞
-A→B 4, A→C 1 :: C is nearer. Go on from C.
-C→B 2 :: 1 + 2 = 3 is better than 4!
-B is finished with 3 :: and so on.
-~dia chain Each round
-Take the nearest :: From the heap.
-Already finished? :: Skip it.
-Look at its roads :: cost + road
-Cheaper than before? :: Save it and push it.
-~world A navigation app. It doesn't take the way with the fewest turns, but the one with the least time.
-~code python
-import heapq
-g = {"A": {"B": 4, "C": 1}, "B": {"D": 1}, "C": {"B": 2, "D": 5}, "D": {}}
-def dijkstra(start):
-    dist = {n: float("inf") for n in g}
-    dist[start] = 0
-    heap = [(0, start)]
-    while heap:
-        d, x = heapq.heappop(heap)          ## The nearest place.
-        if d > dist[x]:                     ## An old, worse entry.
-            continue
-        for y, road in g[x].items():
-            if d + road < dist[y]:          ## Found a cheaper way.
-                dist[y] = d + road
-                heapq.heappush(heap, (dist[y], y))
-    return dist
-print(dijkstra("A"))
-~out
-{'A': 0, 'B': 3, 'C': 1, 'D': 4}
-~prob Fewest steps in a maze
-0 = free, 1 = wall. From the top left to the bottom right.
----
-All steps cost the same, so BFS is enough.
----
-from collections import deque
-def maze(g):
-    n, m = len(g), len(g[0])
-    q, seen = deque([(0, 0, 1)]), {(0, 0)}
-    while q:
-        r, c, d = q.popleft()
-        if (r, c) == (n - 1, m - 1):
-            return d
-        for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
-            if 0 <= a < n and 0 <= b < m and g[a][b] == 0 and (a, b) not in seen:
-                seen.add((a, b))
-                q.append((a, b, d + 1))
-    return -1
-print(maze([[0, 0, 0], [1, 1, 0], [0, 0, 0]]))
----
-5
-~iq
-BFS or Dijkstra? :: BFS if every road costs the same. Dijkstra if the costs are different and not negative.
-Why does Dijkstra fail with negative roads? :: It thinks a finished place can't get cheaper. A negative road can break that.
-~mis
-Using DFS for the shortest way
-~rev
-Same cost → BFS, different → Dijkstra, negative → Bellman–Ford
-~quiz
-Dijkstra uses a :: Heap :: Stack :: Trie :: Set only :: The nearest one first.
-Fewest metro stops :: BFS :: Dijkstra :: Bellman–Ford :: Sorting :: Each stop counts 1.
-
-=== Topological Sort and Union-Find | A | 13 | Graph algorithms
-~def **Topological sort** puts tasks into an order where everything needed comes first. **Union-find** answers quickly: are these two connected?
-~detail
-**Topological sort (Kahn):** count for each task how many others must come before it. Start with the ones that need 0. Works only without a circle.
-**Union-find:** each group has a boss. `find` gives the boss, `union` joins two groups. With path compression it is nearly O(1).
-**Kruskal** uses union-find to connect all cities with the cheapest cables (minimum spanning tree).
-~how
-Courses: Maths → ML → DL, Python → ML ::
-Need nothing :: Maths, Python
-Take them away :: ML needs nothing now.
-Take ML :: DL is free.
-Order :: Maths, Python, ML, DL
-~dia versus Two tools
-Topological sort | Union-find
-In which order? | In the same group?
-Arrows, no circle | No direction
-Courses, build steps | Friends, networks
-~world Getting dressed: socks before shoes. And union-find: “Who is the oldest of your family?” If two people name the same one, they are family.
-~code python
-from collections import deque
-def order(tasks, before):                    # before: (a, b) means a comes before b
-    need = {t: 0 for t in tasks}
-    nxt = {t: [] for t in tasks}
-    for a, b in before:
-        nxt[a].append(b)
-        need[b] += 1                         ## b waits for one more task.
-    q = deque(t for t in tasks if need[t] == 0)
-    out = []
-    while q:
-        t = q.popleft()
-        out.append(t)
-        for b in nxt[t]:
-            need[b] -= 1                     ## One thing less to wait for.
-            if need[b] == 0:
-                q.append(b)
-    return out if len(out) == len(tasks) else "circle!"
-print(order(["DL", "ML", "Maths", "Python"], [("Maths", "ML"), ("Python", "ML"), ("ML", "DL")]))
-print(order(["a", "b"], [("a", "b"), ("b", "a")]))
-~out
-['Maths', 'Python', 'ML', 'DL']
-circle!
-~ex python|Union-find
-
----
-boss = list(range(6))                 ## At first everybody is his own boss.
-def find(x):
-    while boss[x] != x:
-        boss[x] = boss[boss[x]]       ## Shorten the way for next time.
-        x = boss[x]
-    return x
-def union(a, b):
-    a, b = find(a), find(b)
-    if a == b:
-        return False                  ## Already together.
-    boss[a] = b
-    return True
-union(0, 1); union(1, 2); union(4, 5)
-print(find(0) == find(2), find(0) == find(4), len({find(x) for x in range(6)}), "groups")
----
-True False 3 groups
-~prob Cheapest network (Kruskal)
-Cables (cost, a, b): connect all 4 cities.
----
-Sort by cost. Take a cable only if it joins two groups.
----
-def mst(n, cables):
-    boss = list(range(n))
-    def find(x):
-        while boss[x] != x:
-            x = boss[x]
-        return x
-    total = 0
-    for cost, a, b in sorted(cables):
-        a, b = find(a), find(b)
-        if a != b:
-            boss[a] = b
-            total += cost
-    return total
-print(mst(4, [(1, 0, 1), (4, 0, 2), (3, 1, 2), (2, 2, 3), (5, 1, 3)]))
----
-6
-~iq
-When is topological sort impossible? :: When there is a circle: a waits for b and b waits for a.
-How do you find a circle in a graph without directions? :: With union-find: if both ends of a new edge already have the same boss, the edge closes a circle.
-~mis
-Using topological sort on a graph with a circle
-~rev
-Order → Kahn, groups → union-find
-~quiz
-Install packages in the right order :: Topological sort :: Binary search :: Union-find :: Heap sort :: What is needed comes first.
-Union-find tells you if two items are :: In the same group :: Sorted :: Neighbours in a list :: Equal :: Same boss.

@@ -52,12 +52,20 @@ function StackQueue({ q }) {
     <div className="mt-3 flex flex-wrap gap-2"><button className="btn" disabled={a.length > 6} onClick={add}>{q ? 'Enqueue' : 'Push'} {n}</button><button className="btn alt" disabled={!a.length} onClick={() => setA(q ? a.slice(1) : a.slice(0, -1))}>{q ? 'Dequeue' : 'Pop'}</button></div>
     <p className="mt-3">The highlighted box leaves next. {q ? 'In a queue that is the oldest one.' : 'In a stack that is the newest one.'}</p></>
 }
+/** Every move of five sorts on the same numbers: [list, places to mark, what happens]. */
+const SORTS = {
+  Bubble(a, log) { for (let e = a.length - 1; e > 0; e--) { let sw = false; for (let j = 0; j < e; j++) { const [x, y] = [a[j], a[j + 1]]; if (x > y) { [a[j], a[j + 1]] = [y, x]; sw = true } log([j, j + 1], `Compare ${x} and ${y}: ${x > y ? 'swap them' : 'leave them'}`) } if (!sw) break; log([e], `${a[e]} is in its final place`) } },
+  Selection(a, log) { for (let i = 0; i < a.length - 1; i++) { let m = i; for (let j = i + 1; j < a.length; j++) if (a[j] < a[m]) m = j; log([m], `The smallest number from place ${i} on is ${a[m]}`); const same = m === i; [a[i], a[m]] = [a[m], a[i]]; log([i], same ? `${a[i]} is already in the right place` : `Swap ${a[i]} to place ${i}`) } },
+  Insertion(a, log) { for (let i = 1; i < a.length; i++) { const x = a[i]; log([i], `Take ${x}`); let j = i; while (j && a[j - 1] > x) { a[j] = a[j - 1]; a[j - 1] = x; j--; log([j, j + 1], `${a[j + 1]} is bigger, so ${x} moves left`) } if (j === i) log([i], `${x} stays here`) } },
+  Merge(a, log) { const go = (l, r) => { if (r - l < 2) return; const m = l + r >> 1; go(l, m); go(m, r); const A = a.slice(l, m), B = a.slice(m, r); for (let k = l; k < r; k++) a[k] = !B.length || (A.length && A[0] <= B[0]) ? A.shift() : B.shift(); log(Array.from({ length: r - l }, (_, k) => l + k), `Join two sorted parts: ${a.slice(l, r).join(', ')}`) }; go(0, a.length) },
+  Quick(a, log) { const go = (l, r) => { if (l >= r) return; const p = a[r]; log([r], `Pivot is ${p}`); let i = l; for (let j = l; j < r; j++) if (a[j] < p) { [a[i], a[j]] = [a[j], a[i]]; i++ } [a[i], a[r]] = [a[r], a[i]]; log([i], `Smaller ones are left of ${p}, bigger ones right. ${p} is in its final place`); go(l, i - 1); go(i + 1, r) }; go(0, a.length - 1) },
+}
 function Sort() {
-  const start = [7, 3, 9, 2, 5], [i, setI] = useState(0), steps = [[start, -1, 'Start']], a = [...start]
-  for (let x = 0; x < a.length; x++) for (let y = 0; y < a.length - 1 - x; y++) { const sw = a[y] > a[y + 1], t = `Compare ${a[y]} and ${a[y + 1]}: ${sw ? 'swap' : 'leave'}`; if (sw) [a[y], a[y + 1]] = [a[y + 1], a[y]]; steps.push([[...a], y, t]) }
+  const [kind, setKind] = useState('Bubble'), [i, setI] = useState(0), a = [7, 3, 9, 2, 5], steps = [[[...a], [], `Start with ${a.join(', ')}`]]
+  SORTS[kind](a, (at, t) => steps.push([[...a], at, t])); steps.push([[...a], a.map((_, k) => k), 'Sorted!'])
   const [arr, at, msg] = steps[i]
-  return <><div className="flex h-40 items-end gap-2">{arr.map((v, k) => <div key={k} className={`grid flex-1 place-items-start justify-center rounded-t-lg pt-1 font-bold ${k === at || (at >= 0 && k === at + 1) ? 'bg-deep text-card' : 'bg-tint'}`} style={{ height: v * 10 + 10 + '%' }}>{v}</div>)}</div><p className="my-3 font-semibold" aria-live="polite">{msg}</p>
-    <div className="flex flex-wrap gap-2"><button className="btn" disabled={i === steps.length - 1} onClick={() => setI(i + 1)}>Next step</button><button className="btn alt" disabled={!i} onClick={() => setI(i - 1)}>Back</button><button className="btn alt" onClick={() => setI(0)}>Restart</button></div></>
+  return <><div className="mb-5"><Chips label="Choose a sort" value={kind} onChange={v => { setKind(v); setI(0) }} items={Object.keys(SORTS).map(k => [k, k])} /></div><div className="flex h-40 items-end gap-2">{arr.map((v, k) => <div key={k} className={'grid flex-1 place-items-start justify-center rounded-t-lg pt-1 font-bold ' + (at.includes(k) ? 'bg-deep text-card' : 'bg-tint')} style={{ height: v * 10 + 10 + '%' }}>{v}</div>)}</div><p className="my-3 min-h-12 font-semibold" aria-live="polite">{msg}<span className="block text-[15px] font-normal text-soft">Step {i + 1} of {steps.length}</span></p>
+    <div className="flex gap-2"><button className="btn flex-1 whitespace-nowrap sm:flex-none" disabled={i === steps.length - 1} onClick={() => setI(i + 1)}>Next step</button><button className="btn alt" disabled={!i} onClick={() => setI(i - 1)}>Back</button><button className="btn alt" onClick={() => setI(0)}>Restart</button></div></>
 }
 function BinarySearch() {
   const A = [3, 8, 12, 19, 25, 31, 44, 50, 63], [t, setT] = useState(44), steps = []; let lo = 0, hi = 8

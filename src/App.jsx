@@ -35,6 +35,7 @@ export default function App() {
     <Route path="/code/mock" element={<CodeMock />} />
     <Route path="/code/:h" element={<CodeOne />} />
     <Route path="/learn/:id" element={<Subject />} />
+    <Route path="/learn/:id/topic/:topic" element={<Subject />} />
     <Route path="/learn/:id/:slug" element={<Reader />} />
     <Route path="/interview" element={<Interview />} />
     <Route path="/interview/random" element={<RandomQuestion />} />

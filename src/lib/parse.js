@@ -24,7 +24,7 @@ export const codesOf = p => p.blocks.flatMap(b => {
 export function parse(raw, prefix) {
   return raw.replace(/\r/g, '').split(/^=== /m).slice(1).map(chunk => {
     const nl = chunk.indexOf('\n')
-    const [title, lv, mins, group] = chunk.slice(0, nl).split('|').map(x => x.trim())
+    const [title, lv, mins, group, keep] = chunk.slice(0, nl).split('|').map(x => x.trim())
     const blocks = chunk.slice(nl + 1).split(/^~/m).slice(1).map(b => {
       const [, k, arg, text] = b.match(/^(\w+)[ \t]*([^\n]*)\n?([\s\S]*)$/)
       const o = { k, arg: arg.trim(), text: text.replace(/\s+$/, '') }
@@ -35,7 +35,7 @@ export function parse(raw, prefix) {
       if (k === 'mine') { const [project, title] = o.arg.split(' | '), [intro, code] = o.text.split(/^---$/m).map(x => x.replace(/^\n+|\s+$/g, '')); return { ...o, arg: title, project, intro, code } }
       return k === 'code' && o.text.includes(' ## ') ? { ...o, ...splitNotes(o.text) } : o
     })
-    const slug = slugify((group ? group + ' ' : '') + title)
+    const slug = keep || slugify((group ? group + ' ' : '') + title)
     return { id: `${prefix}/${slug}`, slug, title, level: LEVEL[lv] || '', mins: +mins || 0, group: group || '', blocks }
   })
 }

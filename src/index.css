@@ -53,3 +53,6 @@ svg text { font-family:Figtree,sans-serif; }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 code.i { overflow-wrap: anywhere; }
+
+/* code on a phone: half the visual indent, so more of each line fits (copying keeps the real spaces) */
+:root{--indent:.5}@media(min-width:640px){:root{--indent:1}}
