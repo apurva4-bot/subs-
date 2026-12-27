@@ -1,0 +1,337 @@
+=== longest-palindrome | Longest Palindromic Substring | Medium | String
+~task Find the longest part of a string that reads the same from both sides. If there are several, return the first one.
+~example "babad" gives "bab" ("aba" also has length 3, but it comes later). "cbbd" gives "bb".
+~limits The string has 1 to 1000 letters or digits.
+~step Understand | Which word is a substring of "babad"?
++ "bab" :: Right. The letters stand next to each other in the string.
+- "bbd" :: These letters are in the string, but not next to each other. That is a subsequence.
+- "dab" :: The order is wrong. A substring keeps the order.
+~step Plan | Checking every substring needs about n³ steps. What is a better idea?
++ Take every letter as the middle and grow to both sides :: Yes. There are 2n - 1 middles, and each one grows at most n steps. So the time is O(n²), and we need no extra table.
+- Sort the letters first :: Sorting destroys the order, and then substrings are lost.
+- Compare only the first and the last letter :: "abca" starts and ends with a, but it isn't a palindrome.
+~step Edge cases | What must the code handle besides a middle letter, as in "aba"?
++ A middle between two letters, as in "abba" :: Right. Even palindromes have no middle letter, so we start once at (i, i) and once at (i, i + 1).
+- Negative numbers :: The input is a string, so there are no numbers.
+- An unsorted string :: The order of the string is simply given. We don't sort.
+~step Prompt | Which message gives the assistant the most help?
++ Write solve(s) in Python. Grow around each middle, for odd and even length. Return the first longest palindrome. Time O(n²), extra space O(1). :: Good. It names the function, the method, the special case, the result and the limits.
+- Give me the longest palindrome code :: Too vague. You would get some code, but you couldn't say whether it fits.
+- Solve this problem, make it the best and fastest one :: “Best” says nothing. Name the method and the complexity.
+~prompt Write solve(s) in Python. It returns the longest palindromic substring. For each index, grow to both sides while the letters are equal. Do it for odd length (i, i) and for even length (i, i + 1). If two have the same length, return the first one. Time O(n²), extra space O(1). Then test it with "babad", "cbbd" and "a".
+~py
+def solve(s):
+    best = ""
+    for i in range(len(s)):
+        for l, r in ((i, i), @@(i, i)|||(i, i + 1)@@):
+            while l >= 0 and r < len(s) and s[l] == s[r]:
+                l -= 1
+                r += 1
+            if r - l - 1 > len(best):
+                best = s[l + 1:r]
+    return best
+~tests
+'babad' ==> 'bab'
+'cbbd' ==> 'bb'
+'abba' ==> 'abba'
+'a' ==> 'a'
+~hint "babad" works, but "cbbd" doesn't. What is different about them?
+~why The assistant forgot the even palindromes: it starts at (i, i) twice. The second start must be (i, i + 1).
+~rule Test AI code with your edge case first, not with the example from the task.
+~say The generated code handled only odd palindromes. My even-length test failed, so I corrected the second start position. The time is O of n squared.
+
+=== lowest-common-ancestor | Lowest Common Ancestor | Medium | Trees
+~task You get a binary tree and two values p and q from it. Find the lowest node that has both of them below it. A node also counts as its own ancestor.
+~example Tree: 3 on top, 5 and 1 below it, then 6, 2 (under 5) and 0, 8 (under 1). For 5 and 1 the answer is 3. For 5 and 2 the answer is 5.
+~limits 2 to 100,000 nodes. All values are different, and p and q are in the tree.
+~step Understand | In the example tree, what is the answer for p = 6 and q = 2?
++ 5 :: Right. 5 is the lowest node that has both below it.
+- 3 :: 3 is above both, but it isn't the lowest one.
+- 6 :: 2 is not below 6.
+~step Plan | What should the recursive function do at each node?
++ Ask left and right. If both find something, this node is the answer :: Yes. p is on one side and q on the other, so they meet exactly here.
+- Compare the values and go left or right :: That works only in a binary search tree. This is a normal binary tree.
+- Count all nodes :: The number of nodes says nothing about p and q.
+~step Edge cases | What if p itself is above q, as with 5 and 2?
++ Stop at p and return it :: Right. A node can be its own ancestor, so the first one that we meet is the answer.
+- Go on until q is found and return q :: q is lower than p, so it isn't above p.
+- Return None :: The task says that a node counts as its own ancestor.
+~step Prompt | Which message gives the assistant the most help?
++ Write solve(root, p, q) for a normal binary tree, not a search tree. Use one recursive walk. If left and right both return a node, return the current one. Time O(n). :: Good. “Not a search tree” stops the most common wrong solution.
+- Write LCA in Python :: The assistant may think of a search tree, and it doesn't know your function name.
+- Fix my tree :: There is no tree and no task in this message.
+~prompt Write solve(root, p, q) in Python. root is a normal binary tree, not a search tree. Return the lowest node that has both values below it; a node can be its own ancestor. Use one recursive walk: stop at None, p or q, ask both children, and if both return a node, return the current node. Time O(n), space O(h) for the call stack.
+~pre
+~py
+def solve(root, p, q):
+    if not root or root.val in (p, q):
+        return root
+    left = solve(root.left, p, q)
+    right = solve(root.right, p, q)
+    if left and right:
+        return @@left|||root@@
+    return left or right
+~tests
+tree([3, 5, 1, 6, 2, 0, 8]), 5, 1 ==> 3
+tree([3, 5, 1, 6, 2, 0, 8]), 5, 2 ==> 5
+tree([3, 5, 1, 6, 2, 0, 8]), 6, 2 ==> 5
+tree([3, 5, 1, 6, 2, 0, 8]), 0, 8 ==> 1
+~hint p was found on the left and q on the right. Which node is above both?
+~why If both sides return something, p and q meet at the current node. So the answer is root, not the left child.
+~rule Ask for each return: which node is this, in plain words?
+~say When both sides find a node, the current node is the lowest common ancestor. The generated code returned the left child, so I corrected it. The time is O of n.
+
+=== merge-intervals | Merge Overlapping Times | Medium | Sorting
+~task You get a list of times [start, end]. Join all times that overlap or touch.
+~example [[1, 3], [2, 6], [8, 10]] gives [[1, 6], [8, 10]].
+~limits 1 to 10,000 times. They can come in any order.
+~step Understand | What happens to [1, 4] and [4, 5]?
++ They become [1, 5] :: Right. They touch at 4, and the task says to join those too.
+- They stay separate :: They share the point 4, so they touch.
+- They become [4, 4] :: That is only the shared part. We want everything together.
+~step Plan | What makes this problem easy?
++ Sort by start time, then compare each time with the last joined one :: Yes. After sorting, an overlap can only be with the last one. Sorting costs O(n log n).
+- Compare every time with every other :: It works, but it needs O(n²), and joined times must be checked again.
+- Sort by length :: The length doesn't tell us which times are next to each other.
+~step Edge cases | Which input is easy to forget?
++ One time lies inside another, like [1, 10] and [2, 3] :: Right. The end must stay 10. So we need the bigger end, not simply the new one.
+- A list with two times :: That is the normal case.
+- Times without overlap :: Also normal: we simply add them.
+~step Prompt | Which message gives the assistant the most help?
++ Write solve(times). Sort by start. If the start is <= the last end, set the last end to the bigger one. Touching times are joined. O(n log n). :: Good. It says what touching means and how the end is chosen.
+- Merge the list :: Merge how? This could mean joining two lists.
+- Write the code for [[1, 3], [2, 6], [8, 10]] :: An example alone is dangerous. The code may fit only these numbers.
+~prompt Write solve(times) in Python. Each item is [start, end], in any order. Sort by start. Walk through the list: if the start is smaller than or equal to the end of the last joined time, set that end to the maximum of both ends. Otherwise add a new one. Touching times are joined. Time O(n log n). Test it with one time inside another.
+~py
+def solve(times):
+    times.sort()
+    out = [times[0]]
+    for start, end in times[1:]:
+        if start <= out[-1][1]:
+            out[-1][1] = @@end|||max(out[-1][1], end)@@
+        else:
+            out.append([start, end])
+    return out
+~tests
+[[1, 3], [2, 6], [8, 10]] ==> [[1, 6], [8, 10]]
+[[1, 10], [2, 3]] ==> [[1, 10]]
+[[4, 5], [1, 4]] ==> [[1, 5]]
+~hint Which test has one time inside another?
+~why [2, 3] lies inside [1, 10]. The code sets the end to 3 and makes the time shorter. We need the bigger of both ends.
+~rule “The last one” and “the biggest one” are not always the same.
+~say After sorting by start, I merge with the last interval. I take the maximum of both ends, because one interval can lie inside another.
+
+=== number-of-islands | Count the Islands | Medium | Graph
+~task A grid has 1 for land and 0 for water. Count the islands. Land is connected up, down, left and right, not diagonally.
+~example [[1, 1, 0], [0, 0, 0], [0, 0, 1]] has 2 islands.
+~limits Up to 300 rows and 300 columns.
+~step Understand | How many islands are in [[1, 0], [0, 1]]?
++ 2 :: Right. The two 1s touch only at a corner, and that doesn't count.
+- 1 :: Diagonal doesn't connect land here.
+- 0 :: Each single 1 is an island too.
+~step Plan | How do you avoid counting one island many times?
++ At a new 1, count it and mark the whole island as visited :: Yes. Each cell is visited once, so the time is O(rows × columns).
+- Count all the 1s :: That counts cells, not islands.
+- Count only the rows with a 1 :: One island can go over many rows.
+~step Edge cases | What can go wrong at the border of the grid?
++ In Python, row -1 doesn't crash: it means the last row :: Right, and that is a nasty one. So we check 0 <= r before we read the cell.
+- Nothing, Python stops by itself :: Python reads grid[-1] without any error.
+- The border is always water :: Nobody promised that.
+~step Prompt | Which message gives the assistant the most help?
++ Write solve(grid) with 0 and 1 as numbers. Use a stack, not recursion. Connect in 4 directions, check the borders, and mark visited cells. O(rows × columns). :: Good. With 90,000 cells, recursion could be too deep in Python. A stack is safe.
+- Write a DFS :: DFS for what? The rule for “connected” is missing.
+- Count islands, please :: The assistant doesn't know the grid values or the directions.
+~prompt Write solve(grid) in Python. The grid holds the numbers 0 and 1. Count the groups of 1 that are connected in 4 directions, not diagonally. Use a stack instead of recursion, because the grid can have 90,000 cells. Check the borders before you read a cell, and set visited land to 0. Time O(rows × columns).
+~py
+def solve(grid):
+    rows, cols = len(grid), len(grid[0])
+    count = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 1:
+                count += 1
+                stack = [(r, c)]
+                while stack:
+                    x, y = stack.pop()
+                    if (@@x < rows and y < cols|||0 <= x < rows and 0 <= y < cols@@
+                            and grid[x][y] == 1):
+                        grid[x][y] = 0
+                        stack += [(x + 1, y), (x - 1, y),
+                                  (x, y + 1), (x, y - 1)]
+    return count
+~tests
+[[1, 1, 0], [0, 0, 0], [0, 0, 1]] ==> 2
+[[1, 0], [0, 1]] ==> 2
+[[1], [0], [1]] ==> 2
+[[0, 0]] ==> 0
+~hint In [[1], [0], [1]], which cell does x - 1 mean at the first row?
+~why At row 0 the code also looks at row -1. In Python that is the last row, so the top and the bottom land become one island.
+~rule In Python, a negative index is not an error. Check 0 <= index yourself.
+~say The border check missed negative indexes, which Python accepts. I added the lower limit, and the test with land on both borders passed.
+
+=== group-anagrams | Group the Anagrams | Medium | Hash map
+~task Put words with the same letters into one group. Keep the order in which the words come.
+~example ["eat", "tea", "tan", "ate", "nat"] gives [["eat", "tea", "ate"], ["tan", "nat"]].
+~limits Up to 10,000 words with small letters. A word can be empty.
+~step Understand | Are "aab" and "abb" anagrams?
++ No, the counts of the letters are different :: Right. The same letters are not enough. Each letter must come equally often.
+- Yes, both use a and b :: Count them: two a and one b, against one a and two b.
+- Yes, both have 3 letters :: The length alone says nothing.
+~step Plan | What can be the key of the dictionary?
++ The sorted letters of the word :: Yes. "eat" and "tea" both become "aet". For n words with k letters, the time is O(n · k log k).
+- The first letter :: "eat" and "tea" start with different letters.
+- The length of the word :: "cat" and "dog" would land in one group.
+~step Edge cases | What about two empty words, ["", ""]?
++ They form one group :: Right. Both have the key "", and that is a normal key.
+- They cause an error :: Sorting an empty word is no problem.
+- They are left out :: The task doesn't say so. Every word needs a group.
+~step Prompt | Which message gives the assistant the most help?
++ Write solve(words). Use a dict with the sorted letters as the key. Keep the input order in the groups. Empty words are allowed. Return a list of lists. :: Good. It gives the key idea, the order, the edge case and the return type.
+- Group these words :: Group by what? First letter, length, letters?
+- Use a hashmap :: That is a tool, not the task.
+~prompt Write solve(words) in Python. Group words that are anagrams. Use a dict: the key is the word with its letters sorted, as a string, and the value is the list of words. Keep the order of the input. Words can be empty. Return the groups as a list of lists. Time O(n · k log k) for n words with k letters.
+~py
+def solve(words):
+    groups = {}
+    for w in words:
+        key = "".join(sorted(@@set(w)|||w@@))
+        groups.setdefault(key, []).append(w)
+    return list(groups.values())
+~tests
+['eat', 'tea', 'tan', 'ate'] ==> [['eat', 'tea', 'ate'], ['tan']]
+['aab', 'ab', 'abb'] ==> [['aab'], ['ab'], ['abb']]
+['', ''] ==> [['', '']]
+~hint What does set("aab") give?
+~why A set keeps every letter only once. So "aab", "ab" and "abb" all get the key "ab" and land in one group.
+~rule A set forgets how often something comes. If counts matter, don't use a set.
+~say The generated key used a set, so repeated letters were lost. I sorted the full word instead, and my test with "aab" and "abb" passed.
+
+=== product-except-self | Product Without the Number Itself | Medium | Arrays
+~task For each place, return the product of all the other numbers. Don't use division.
+~example [1, 2, 3, 4] gives [24, 12, 8, 6].
+~limits 2 to 100,000 numbers. Zeros and negative numbers are allowed.
+~step Understand | What is the result for [2, 0, 5]?
++ [0, 10, 0] :: Right. Only the place of the zero gets a product without the zero: 2 × 5.
+- [0, 0, 0] :: At the zero itself we leave the zero out.
+- An error, because of the zero :: We don't divide, so zero is fine.
+~step Plan | How do you do it in O(n) without division?
++ Product of everything on the left × product of everything on the right :: Yes. One walk from the left and one from the right. Extra space is O(1), if the result list is not counted.
+- Two loops: for each place multiply all the others :: Correct, but O(n²). With 100,000 numbers that is far too slow.
+- Multiply everything and divide by the number :: Division is not allowed, and a zero would crash it.
+~step Edge cases | What is the product to the left of the first number?
++ 1 :: Right. Nothing is there, and 1 doesn't change a product.
+- 0 :: Then every product would become 0.
+- The first number itself :: The number itself must stay out.
+~step Prompt | Which message gives the assistant the most help?
++ Write solve(a) without division. First save the products from the left, then multiply by the products from the right. Start both with 1. O(n) time. Zeros are allowed. :: Good. It gives the method, the start value, the limit and the edge case.
+- Multiply the array :: That gives one number. We need a list.
+- Do it without division :: Do what? The task itself is missing.
+~prompt Write solve(a) in Python. It returns a list in which each place holds the product of all the other numbers. Division is not allowed. Walk from the left and save the product of everything before each place, then walk from the right and multiply by the product of everything after it. Both products start with 1. Time O(n), no extra list besides the result. Test it with one zero.
+~py
+def solve(a):
+    n = len(a)
+    out = [1] * n
+    left = 1
+    for i in range(n):
+        out[i] = left
+        left *= a[i]
+    right = 1
+    for i in range(n - 1, -1, -1):
+@@        right *= a[i]
+        out[i] *= right|||        out[i] *= right
+        right *= a[i]@@
+    return out
+~tests
+[1, 2, 3, 4] ==> [24, 12, 8, 6]
+[2, 0, 5] ==> [0, 10, 0]
+[3, 4] ==> [4, 3]
+~hint In the second loop, is the number itself inside `right` when it is used?
+~why The code multiplies `right` by the number first and uses it after that. So the number itself is part of the product.
+~rule “Everything before me” means: use the value first, then add yourself.
+~say I use prefix and suffix products. The generated code updated the suffix before using it, so the element itself was included. I swapped the two lines.
+
+=== house-robber | Best Sum Without Neighbours | Medium | Dynamic programming
+~task Choose numbers from a list so that the sum is as big as possible. You can't take two numbers that stand next to each other.
+~example [2, 7, 9, 3, 1] gives 12, from 2 + 9 + 1.
+~limits 1 to 100 numbers, all 0 or bigger.
+~step Understand | What is the answer for [5, 1, 1, 5]?
++ 10 :: Right: the first and the last 5. Between them two numbers are left out, and that is allowed.
+- 6 :: 5 + 1 is possible, but it is not the best.
+- 12 :: That takes all numbers, and neighbours are not allowed.
+~step Plan | What do you decide at each number?
++ Take it and add the best sum of two places before, or leave it and keep the last best :: Yes. best = max(last, two before + number). That is O(n) time and O(1) space.
+- Always take the biggest number first :: For [4, 5, 4] that gives 5, but 4 + 4 = 8 is better.
+- Take either all even or all odd places :: [5, 1, 1, 5] shows that this fails. It gives only 6.
+~step Edge cases | Which input is easy to forget?
++ A list with only one number :: Right. Code that reads a[1] directly would crash.
+- A list with 100 numbers :: 100 is small, no problem.
+- Numbers that are equal :: Equal numbers need no special rule.
+~step Prompt | Which message gives the assistant the most help?
++ Write solve(a). At each number take max(last best, best two before + number). Keep only two variables. O(n) time, O(1) space. The list can have one item. :: Good. The rule for one step is inside, so you can check the code against it.
+- Use DP :: That names only the topic. The rule is missing.
+- Find the maximum sum :: The rule about neighbours is missing, so you would get sum(a).
+~prompt Write solve(a) in Python. Return the biggest sum of numbers where no two are neighbours. Use dynamic programming with two variables: the best sum up to the last place, and the best sum up to the place before it. At each number: new best = max(last, before + number). Time O(n), space O(1). The list has at least one number.
+~py
+def solve(a):
+    before = last = 0
+    for x in a:
+@@        before = last
+        last = max(last, before + x)|||        before, last = last, max(last, before + x)@@
+    return last
+~tests
+[2, 7, 9, 3, 1] ==> 12
+[5, 1, 1, 5] ==> 10
+[4] ==> 4
+~hint When `last` is calculated, does `before` still have its old value?
+~why `before` is changed first, so the next line adds the number to the last best. That takes neighbours too, and the answer is simply the full sum.
+~rule If two values depend on each other, change them in one line: a, b = b, a + b.
+~say The generated code overwrote one variable before it was used. I updated both in one line. The solution needs O of n time and constant space.
+
+=== rotated-search | Search in a Rotated List | Medium | Binary search
+~task A sorted list was turned at some place, for example [4, 5, 6, 0, 1, 2]. Return the index of the target, or -1. It must be O(log n).
+~example [4, 5, 6, 0, 1, 2] and target 0 give 3. Target 3 gives -1.
+~limits 1 to 5,000 different numbers.
+~step Understand | Which list is a rotated sorted list?
++ [5, 6, 1, 2, 3] :: Right. It is 1, 2, 3, 5, 6, cut once and turned.
+- [5, 1, 6, 2, 3] :: Here the order breaks more than once.
+- [3, 2, 1] :: That is sorted backwards.
+~step Plan | The list isn't fully sorted. Why does binary search still work?
++ One half around the middle is always sorted :: Yes. We check whether the target lies in the sorted half. If not, we take the other one. Each step halves the list: O(log n).
+- It doesn't, we must check each number :: That works in O(n), but the task asks for O(log n).
+- Because we sort the list first :: Sorting costs O(n log n), and the old indexes are lost.
+~step Edge cases | Which case breaks many solutions?
++ Two numbers, like [3, 1] with target 1 :: Right. Then lo and mid are the same place, so a[lo] <= a[mid] needs the equal sign.
+- A target in the middle :: This is found at once.
+- A list that was not turned :: It works as well: the left half is always sorted.
+~step Prompt | Which message gives the assistant the most help?
++ Write solve(a, target) with binary search. At each step find the sorted half and check whether the target is inside it. Different numbers only. Return -1 if missing. O(log n). :: Good. “Different numbers only” matters: with equal numbers the method changes.
+- Write binary search :: You would get the normal version, and it fails on a turned list.
+- Find 0 in [4, 5, 6, 0, 1, 2] :: a.index(0) would answer this, and it needs O(n).
+~prompt Write solve(a, target) in Python. a is a sorted list of different numbers that was rotated once. Use binary search: look at the middle, decide which half is sorted (use <= for the left half), check whether the target lies inside it, and continue there or in the other half. Return the index, or -1. Time O(log n). Test it with [3, 1] and target 1.
+~py
+def solve(a, target):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == target:
+            return mid
+        if @@a[lo] < a[mid]|||a[lo] <= a[mid]@@:
+            if a[lo] <= target < a[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:
+            if a[mid] < target <= a[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+~tests
+[4, 5, 6, 0, 1, 2], 0 ==> 3
+[3, 1], 1 ==> 1
+[4, 5, 6, 0, 1, 2], 3 ==> -1
+[1], 1 ==> 0
+~hint For [3, 1], what are lo and mid in the first step?
+~why With two numbers, lo and mid are both 0. `3 < 3` is false, so the code thinks that the right half is sorted and goes the wrong way.
+~rule Test binary search with one and two numbers. Most mistakes hide there.
+~say One half is always sorted, so I can still halve the search. The generated code used a strict comparison and failed for two elements. I changed it to less than or equal.

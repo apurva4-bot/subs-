@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "debug": "python3 tools/debug.py",
     "trace": "node tools/trace.mjs",
     "dev": "vite",
     "build": "vite build",

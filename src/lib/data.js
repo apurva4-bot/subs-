@@ -1,4 +1,5 @@
 import { parse, questions, codesOf } from './parse.js'
+import { BUGS, GUIDED } from './debug.js'
 import python from '../content/python.txt?raw'
 import java from '../content/java.txt?raw'
 import sql from '../content/sql.txt?raw'
@@ -104,6 +105,7 @@ export const dueCodes = s => CODES.filter(c => { const v = s[c.key]?.v; return v
 
 const text = new Map(ALL.map(p => [p.id, (p.title + ' ' + p.subjectName + ' ' + p.blocks.map(b => b.arg + ' ' + b.text).join(' ')).toLowerCase()]))
 const DICT = GLOSSARY.flatMap(g => g.terms.map(t => ({ id: 'dictionary', title: t[0], subjectName: 'AI Dictionary: ' + t[1], accent: 'ai' })))
+const DEBUG = [...BUGS.map(b => ({ id: 'debug/' + b.id, title: 'Debug: ' + b.title, subjectName: 'Debugging round', accent: 'hr' })), ...GUIDED.map(b => ({ id: 'debug/ai/' + b.id, title: b.title, subjectName: 'AI-assisted coding', accent: 'ai' }))]
 export function search(q) {
   const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean)
   if (!words.length) return []
@@ -112,7 +114,7 @@ export function search(q) {
     if (!words.every(w => body.includes(w))) return null
     const score = words.reduce((n, w) => n + (t === w ? 60 : t.startsWith(w) ? 30 : t.includes(w) ? 20 : 0) + Math.min(8, body.split(w).length), 0) + (p.subject ? 5 : 0)
     return { p, score }
-  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 10).map(x => x.p).concat(DICT.filter(d => words.every(w => d.title.toLowerCase().includes(w))).slice(0, 3))
+  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 10).map(x => x.p).concat(DICT.filter(d => words.every(w => d.title.toLowerCase().includes(w))).slice(0, 3), DEBUG.filter(d => words.every(w => (d.title + ' ' + d.subjectName).toLowerCase().includes(w))).slice(0, 4))
 }
 
 // Suggested order for "Recommended next": the interview-critical chapters first.

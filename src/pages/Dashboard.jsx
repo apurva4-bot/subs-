@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Trash2, CalendarPlus, Sparkles, Shuffle } from 'lucide-react'
+import { BUGS, GUIDED } from '../lib/debug.js'
 import { useStore, set, streak, keys, daysAgo, today } from '../lib/store.js'
 import { SUBJECTS, CHAPTERS, TRACKS, doneCount, pct, pageById, recommend, CODES, dueCodes, QUESTIONS, FACTS } from '../lib/data.js'
 import { Today } from '../components/Badges.jsx'
@@ -58,6 +59,7 @@ export default function Dashboard() {
     </div>
     <div className="grid gap-5 md:grid-cols-2"><Link to="/questions" className="a-java flex items-center gap-4 rounded-[18px] bg-tint p-5"><span className="flex-1"><strong className="font-display text-xl">Question Bank</strong><span className="mb-2 mt-0.5 block text-[15px]">{canSay} of {QUESTIONS.length} questions ready</span><span className="block rounded-full bg-card p-0.5"><Bar value={pct(canSay, QUESTIONS.length)} label="Questions ready" h={8} /></span></span><ArrowRight className="flex-none text-deep" /></Link>
     <Link to="/code" className="a-python flex items-center gap-4 rounded-[18px] bg-tint p-5"><span className="flex-1"><strong className="font-display text-xl">Code Practice</strong><span className="mb-2 mt-0.5 block text-[15px]">{dueCodes(s).length ? `${dueCodes(s).length} to repeat today` : `${known} of ${CODES.length} programs remembered`}</span><span className="block rounded-full bg-card p-0.5"><Bar value={pct(known, CODES.length)} label="Programs remembered" h={8} /></span></span><ArrowRight className="flex-none text-deep" /></Link></div>
+    <Link to="/debug" className="a-hr flex items-center gap-4 rounded-[18px] bg-tint p-5"><span className="flex-1"><strong className="font-display text-xl">Debug & AI Round</strong><span className="mb-2 mt-0.5 block text-[15px]">{keys(s, 'bug:').length} of {BUGS.length} bugs fixed, {keys(s, 'guide:').length} of {GUIDED.length} AI problems done</span><span className="block rounded-full bg-card p-0.5"><Bar value={pct(keys(s, 'bug:').length, BUGS.length)} label="Bugs fixed" h={8} /></span></span><ArrowRight className="flex-none text-deep" /></Link>
     <div className="grid gap-5 lg:grid-cols-2"><Interviews s={s} />
       <section className="card p-5"><h2 className="mb-3 text-[22px] font-bold">Recently studied</h2>{seen.length ? <ul>{seen.slice(0, 5).map(p => <li key={p.id} className={`a-${p.accent} border-b border-line last:border-0`}><Link className="flex min-h-12 items-center gap-3 hover:text-deep" to={'/' + p.id}><span className="h-7 w-2 flex-none rounded-full bg-deep" /><span className="flex-1 font-semibold leading-tight">{p.title}</span><span className="text-sm text-soft">{p.subjectName}</span></Link></li>)}</ul> : <Empty>Chapters you open will show up here.</Empty>}</section></div>
     <div className="grid items-start gap-5 lg:grid-cols-2"><section className="card p-5"><h2 className="mb-4 text-[22px] font-bold">Progress by subject</h2><div className="space-y-4">{SUBJECTS.map(b => <SubjectBar key={b.id} subject={b} s={s} />)}</div></section>

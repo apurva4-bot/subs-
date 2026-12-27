@@ -11,6 +11,7 @@ import Revision from './pages/Revision.jsx'
 import Progress from './pages/Progress.jsx'
 import { CodeHub, CodeOne, CodeMock } from './pages/CodePractice.jsx'
 import { QuestionBank, OneQuestion } from './pages/Questions.jsx'
+import { DebugHub, DebugOne, DebugMock, GuidedOne } from './pages/Debug.jsx'
 import Dictionary from './pages/Dictionary.jsx'
 import BadgesPage from './pages/BadgesPage.jsx'
 import Profile from './pages/Profile.jsx'
@@ -31,6 +32,10 @@ export default function App() {
     <Route path="/questions" element={<QuestionBank />} />
     <Route path="/questions/:slug" element={<OneQuestion />} />
     <Route path="/dictionary" element={<Dictionary />} />
+    <Route path="/debug" element={<DebugHub />} />
+    <Route path="/debug/mock" element={<DebugMock />} />
+    <Route path="/debug/ai/:id" element={<GuidedOne />} />
+    <Route path="/debug/:id" element={<DebugOne />} />
     <Route path="/code" element={<CodeHub />} />
     <Route path="/code/mock" element={<CodeMock />} />
     <Route path="/code/:h" element={<CodeOne />} />

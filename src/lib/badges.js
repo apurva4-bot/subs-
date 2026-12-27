@@ -4,11 +4,11 @@ import { today, daysAgo } from './store.js'
 
 const n = (s, p) => Object.keys(s).filter(k => k.startsWith(p) && s[k].v)
 export const LEAGUES = [['Bronze', 0, '#b0703c', '#f3d3b5'], ['Silver', 150, '#6f7b8c', '#dfe5ec'], ['Gold', 400, '#a87800', '#ffe48a'], ['Sapphire', 900, '#2358b8', '#c4dbff'], ['Emerald', 1800, '#0f7a55', '#b5f0d6'], ['Ruby', 3200, '#b01f45', '#ffc6d3'], ['Diamond', 5000, '#5a3fc0', '#dcd3ff']]
-export const POINTS = [['Finish a chapter', 10], ['Solve a practice problem', 5], ['Remember a program', 4], ['Get a question ready', 3], ['Each right quiz answer', 2], ['Each day that you study', 5], ['All three missions of a day', 15]]
+export const POINTS = [['Finish a chapter', 10], ['Solve a practice problem', 5], ['Remember a program', 4], ['Fix a bug or finish an AI task', 5], ['Get a question ready', 3], ['Each right quiz answer', 2], ['Each day that you study', 5], ['All three missions of a day', 15]]
 export function points(s) {
   const quiz = n(s, 'quiz:').reduce((t, k) => t + (s[k].v.best || 0), 0)
   return n(s, 'done:').length * 10 + n(s, 'solved:').length * 5 + n(s, 'code:').filter(k => s[k].v.lv >= 1).length * 4
-    + [...n(s, 'qb:'), ...n(s, 'cv:')].filter(k => s[k].v === 2).length * 3 + quiz * 2 + n(s, 'day:').length * 5 + n(s, 'star:').length * 15
+    + [...n(s, 'qb:'), ...n(s, 'cv:')].filter(k => s[k].v === 2).length * 3 + [...n(s, 'bug:'), ...n(s, 'guide:')].length * 5 + quiz * 2 + n(s, 'day:').length * 5 + n(s, 'star:').length * 15
 }
 export function league(p) {
   const i = LEAGUES.findLastIndex(l => p >= l[1]), next = LEAGUES[i + 1]
@@ -34,7 +34,8 @@ export const GROUPS = [
     ['py10', 'Python walker', 'Finish 10 Python chapters', 'Footprints', 'python', chapters('python', 10)], ['pyall', 'Python master', 'Finish every Python chapter', 'Crown', 'python', chapters('python')],
     ['ds10', 'Structure builder', 'Finish 10 DSA chapters', 'Blocks', 'dsa', chapters('dsa', 10)], ['dsall', 'DSA master', 'Finish every DSA chapter', 'Crown', 'dsa', chapters('dsa')],
     ['p10', 'Problem solver', 'Solve 10 problems', 'Puzzle', 'sql', count('solved:', 10)], ['p50', 'Fifty solved', 'Solve 50 problems', 'Trophy', 'sql', count('solved:', 50)], ['p150', 'Drive ready', 'Solve 150 problems', 'Medal', 'sql', count('solved:', 150)],
-    ['c25', 'Good memory', 'Remember 25 programs', 'Brain', 'ai', count('code:', 25, v => v.lv >= 1)], ['c100', 'Code in the head', 'Remember 100 programs', 'BrainCircuit', 'ai', count('code:', 100, v => v.lv >= 1)] ]],
+    ['c25', 'Good memory', 'Remember 25 programs', 'Brain', 'ai', count('code:', 25, v => v.lv >= 1)], ['c100', 'Code in the head', 'Remember 100 programs', 'BrainCircuit', 'ai', count('code:', 100, v => v.lv >= 1)],
+    ['bug5', 'Bug hunter', 'Fix 5 broken programs', 'Bug', 'hr', count('bug:', 5)], ['bug20', 'Bug master', 'Fix 20 broken programs', 'BugOff', 'hr', count('bug:', 20)], ['ai4', 'AI co-pilot', 'Finish 4 AI-assisted problems', 'Bot', 'ai', count('guide:', 4)] ]],
   ['Subjects', [
     ['sqlall', 'Query queen', 'Finish every SQL chapter', 'Database', 'sql', chapters('sql')], ['oopall', 'Object thinker', 'Finish every OOP chapter', 'Boxes', 'oop', chapters('oop')], ['gitall', 'Git hero', 'Finish every Git & GitHub chapter', 'GitBranch', 'git', chapters('git')],
     ['dlall', 'Deep diver', 'Finish every Deep Learning chapter', 'Waypoints', 'dl', chapters('dl')], ['ch100', 'A hundred chapters', 'Finish 100 chapters', 'Library', 'web', s => [doneCount(s, CHAPTERS), 100]], ['wide', 'Curious mind', 'Finish a chapter in every subject', 'Compass', 'web', s => [SUBJECTS.filter(b => doneCount(s, b.pages)).length, SUBJECTS.length]] ]],
