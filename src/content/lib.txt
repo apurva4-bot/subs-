@@ -1,0 +1,320 @@
+=== The Map of Python Libraries | B | 8 | Overview
+~def A library is **a box of ready tools**. You write `import`, and you don't build the hammer yourself.
+~dia chain The way of the data through the boxes
+NumPy :: Fast numbers
+Pandas :: Tables
+Matplotlib, Seaborn :: Pictures
+scikit-learn :: Classic machine learning
+PyTorch, TensorFlow :: Deep learning
+FastAPI, Streamlit :: Show it to the world
+~table Which box for which job?
+Job | Library | Import
+Numbers and matrices | NumPy | import numpy as np
+Tables | Pandas | import pandas as pd
+Simple charts | Matplotlib | import matplotlib.pyplot as plt
+Nice statistics charts | Seaborn | import seaborn as sns
+Charts to click | Plotly | import plotly.express as px
+Statistics | SciPy, statsmodels | from scipy import stats
+Machine learning | scikit-learn | from sklearn... import ...
+Boosting | XGBoost, LightGBM, CatBoost | import xgboost as xgb
+Deep learning | PyTorch, TensorFlow | import torch
+Text | NLTK, spaCy | import nltk
+Ready models | Transformers | from transformers import pipeline
+RAG | LangChain, ChromaDB | import chromadb
+Pictures | OpenCV, Pillow | import cv2
+Explain a model | SHAP, LIME | import shap
+Save a model | joblib | import joblib
+Track experiments | MLflow | import mlflow
+API and demo | FastAPI, Streamlit | from fastapi import FastAPI
+~world A kitchen: knife, pan, oven. You need all three for a meal, and each does one job.
+~detail
+The import name isn't always the install name: `pip install scikit-learn` but `import sklearn`; `opencv-python` but `cv2`; `pillow` but `PIL`.
+~iq
+Which libraries do you use for a machine learning project? :: NumPy and Pandas for data, Matplotlib or Seaborn for charts, scikit-learn for models, and FastAPI or Streamlit to show it.
+What is the difference between a library and a framework? :: I call a library. A framework calls my code. NumPy is a library, FastAPI is a framework.
+What is a virtual environment? :: A separate folder with the libraries of one project, so that versions of two projects don't fight.
+~mis
+Listing libraries on a resume that you can't use in five lines of code
+~rev
+NumPy, Pandas, Matplotlib, sklearn, PyTorch, FastAPI
+~quiz
+How do you import scikit-learn? :: import sklearn :: import scikit-learn :: import scikit :: import learn :: The install name is different.
+Which one is for tables? :: Pandas :: OpenCV :: NLTK :: joblib :: DataFrames are tables.
+
+=== NumPy and Pandas in One Page | B | 10 | Data
+~def **NumPy** is a fast box of numbers. **Pandas** is a table like in Excel, but with code.
+~code python
+import numpy as np
+import pandas as pd
+a = np.array([[1, 2, 3], [4, 5, 6]])
+print(a.shape, a.mean(axis=0), a @ np.array([1, 0, 1]))     # size, mean per column, matrix times vector
+df = pd.DataFrame({"city": ["Pune", "Nagpur", "Pune", None], "price": [100, 80, 120, 90]})
+print(df.isna().sum().to_dict())
+df["city"] = df["city"].fillna("unknown")
+print(df[df["price"] > 85].sort_values("price")["price"].tolist())
+print(df.groupby("city")["price"].mean().to_dict())
+~out
+(2, 3) [2.5 3.5 4.5] [ 4 10]
+{'city': 1, 'price': 0}
+[90, 100, 120]
+{'Nagpur': 80.0, 'Pune': 110.0, 'unknown': 90.0}
+~table The commands you need every day
+Job | NumPy | Pandas
+Make | np.array, np.zeros, np.arange | pd.DataFrame, pd.read_csv
+Look | .shape, .dtype | .head(), .info(), .describe()
+Choose | a[0, 1], a[a > 3] | df["x"], df.loc, df.iloc
+Change form | .reshape, .T | .melt, .pivot_table
+Calculate | .mean(axis=0), np.dot | .groupby().agg()
+Join | np.vstack, np.concatenate | pd.merge, pd.concat
+Gaps | np.isnan | .isna(), .fillna(), .dropna()
+~world NumPy is a box of eggs: everything is the same and packed tight. Pandas is a school register: names, dates and marks side by side.
+~detail
+**Vectorisation:** `a * 2` changes all numbers at once, without a Python loop. **Broadcasting:** a small array is stretched to fit a bigger one.
+`axis=0` goes **down** the rows and gives one result per column. `axis=1` goes **across** and gives one per row.
+~iq
+Why is NumPy faster than a list? :: All values have one type and lie side by side in memory, and the loop runs in C.
+loc or iloc? :: loc uses names, iloc uses positions. loc includes the end, iloc doesn't.
+~mis
+Mixing up axis 0 and axis 1
+Looping over a DataFrame row by row when one line would do
+~rev
+shape, axis, groupby, merge, fillna
+~quiz
+df.iloc[0:2] gives :: 2 rows :: 3 rows :: 2 columns :: An error :: The end position isn't included.
+a.mean(axis=0) gives one value per :: Column :: Row :: Cell :: Table :: It goes down the rows.
+
+=== Matplotlib, Seaborn and Plotly | B | 8 | Data
+~def Three boxes for charts: **Matplotlib** can do everything, **Seaborn** is short and pretty, **Plotly** can be clicked.
+~table Which one?
+Point | Matplotlib | Seaborn | Plotly
+Good for | Full control | Statistics from a DataFrame | Websites, dashboards
+Code | Longer | Short | Short
+Interactive | Little | No | Yes: zoom, hover
+Example | plt.plot(x, y) | sns.histplot(df, x="age") | px.line(df, x="day", y="sales")
+~code python
+import matplotlib
+matplotlib.use("Agg")                          # draw without a window
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots(1, 2, figsize=(8, 3))   # one picture with two charts
+ax[0].plot([1, 2, 3], [40, 55, 70], marker="o")
+ax[0].set(title="Marks", xlabel="Test", ylabel="Marks")
+ax[1].bar(["AI", "CSE"], [60, 30])
+fig.tight_layout()
+fig.savefig("/tmp/marks.png")
+print(len(ax), "charts saved,", ax[0].get_title())
+~out
+2 charts saved, Marks
+~table Chart for the question
+Question | Seaborn
+How is one number spread? | histplot, boxplot
+Two numbers together? | scatterplot, regplot
+Groups? | barplot, countplot
+Many correlations? | heatmap(df.corr(numeric_only=True), annot=True)
+Everything with everything? | pairplot
+~world Matplotlib is paper and pens. Seaborn is a stencil. Plotly is a tablet that answers your finger.
+~iq
+Figure or axes? :: The figure is the whole picture. Axes is one chart in it.
+When do you use Seaborn? :: For quick statistical charts from a DataFrame. It is built on Matplotlib, so I can still change details with plt.
+~mis
+No title and no axis names
+~rev
+figure = paper, axes = one chart
+~quiz
+Which one can you zoom in the browser? :: Plotly :: Seaborn :: Matplotlib picture :: NumPy :: It makes interactive charts.
+Best chart for a correlation table? :: Heatmap :: Pie :: Line :: Histogram :: Colour shows strong and weak.
+
+=== scikit-learn Completely Clear | B | 12 | Machine learning
+~def scikit-learn is the box for classic machine learning. **All models work the same way: `fit`, then `predict`.**
+~dia chain One pipeline
+Split :: train_test_split
+Prepare :: SimpleImputer, StandardScaler, OneHotEncoder
+Model :: LogisticRegression()
+Learn :: .fit(X_train, y_train)
+Guess :: .predict(X_test)
+Check :: classification_report
+Tune :: GridSearchCV
+Save :: joblib.dump
+~code python
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+df = pd.DataFrame({"age": [20, 25, None, 40, 52, 60, 23, 47], "city": ["A", "B", "A", "B", "B", "A", "A", "B"], "buys": [0, 0, 0, 1, 1, 1, 0, 1]})
+prep = ColumnTransformer([
+    ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), ["age"]),   # numbers: fill, scale
+    ("cat", OneHotEncoder(handle_unknown="ignore"), ["city"]),                             # words: 0 and 1
+])
+pipe = make_pipeline(prep, LogisticRegression())
+search = GridSearchCV(pipe, {"logisticregression__C": [0.1, 1, 10]}, cv=2).fit(df[["age", "city"]], df["buys"])
+print("best C:", search.best_params_["logisticregression__C"])
+print("new people:", search.predict(pd.DataFrame({"age": [22, 55], "city": ["A", "C"]})).tolist())
+~out
+best C: 0.1
+new people: [0, 1]
+~table Where is what?
+Module | Inside
+sklearn.model_selection | train_test_split, cross_val_score, GridSearchCV
+sklearn.preprocessing | StandardScaler, MinMaxScaler, OneHotEncoder
+sklearn.linear_model | LinearRegression, Ridge, Lasso, LogisticRegression
+sklearn.tree | DecisionTreeClassifier, plot_tree
+sklearn.ensemble | RandomForest, AdaBoost, GradientBoosting, IsolationForest
+sklearn.svm | SVC, SVR
+sklearn.neighbors | KNeighborsClassifier
+sklearn.naive_bayes | GaussianNB, MultinomialNB
+sklearn.cluster | KMeans, DBSCAN, AgglomerativeClustering
+sklearn.mixture | GaussianMixture
+sklearn.decomposition | PCA, TruncatedSVD
+sklearn.feature_extraction.text | CountVectorizer, TfidfVectorizer
+sklearn.metrics | accuracy_score, f1_score, confusion_matrix
+~world A coffee machine with many buttons. Espresso or latte: you always put a cup under it and press.
+~iq
+fit, transform and fit_transform? :: fit learns, for example the mean. transform uses it. fit_transform does both. On test data only transform, else you leak information.
+Why use a Pipeline? :: All steps stay together, nothing leaks from the test, and one object can be saved and used later.
+What does GridSearchCV do? :: It tries every combination of settings with cross-validation and keeps the best one.
+~mis
+Calling fit on the test data
+Scaling before the split
+~rev
+fit, transform, predict, score
+Pipeline against leakage
+~quiz
+On test data you call :: transform :: fit :: fit_transform :: split :: The rules come from the training data.
+Where is KMeans? :: sklearn.cluster :: sklearn.svm :: sklearn.metrics :: sklearn.tree :: It makes clusters.
+
+=== SciPy, Statsmodels and Boosting Libraries | I | 8 | Machine learning
+~def **SciPy** has tests and maths. **Statsmodels** explains a regression with p-values. **XGBoost, LightGBM and CatBoost** win on tables.
+~code python
+from scipy import stats
+old = [52, 55, 48, 60, 51, 58, 49, 54]
+new = [60, 63, 57, 66, 58, 65, 59, 61]
+t, p = stats.ttest_ind(new, old)               # are the two means really different?
+print("p-value", round(float(p), 4), "-> real difference" if p < 0.05 else "-> could be chance")
+r, p = stats.pearsonr([1, 2, 3, 4, 5], [40, 50, 55, 65, 75])
+print("correlation", round(float(r), 2))
+~out
+p-value 0.0011 -> real difference
+correlation 0.99
+~table Which boosting library?
+Point | XGBoost | LightGBM | CatBoost
+Strong at | Good everywhere | Very big data, speed | Many word columns
+Grows | Level by level (default) | Best leaf first | Same question per level
+Word columns | Possible, or encode them | Built in | Best built in
+Start | XGBClassifier() | LGBMClassifier() | CatBoostClassifier()
+~dia versus scikit-learn or statsmodels
+scikit-learn | statsmodels
+Goal: predict | Goal: explain
+Gives a score | Gives p-values, intervals
+model.fit(X, y) | sm.OLS(y, X).fit().summary()
+~world SciPy is the judge: real or chance? Boosting is the athlete: wins the race, but doesn't talk much.
+~iq
+When do you use statsmodels? :: When I must explain which columns matter, with coefficients, p-values and confidence intervals.
+Is XGBoost part of scikit-learn? :: No, it is its own library, but it has the same fit and predict.
+~mis
+Forgetting `sm.add_constant(X)` in statsmodels: then the line has no start value
+~rev
+SciPy tests, statsmodels explains, boosting predicts
+~quiz
+p-value 0.002 means :: Hardly chance :: 0.2% accuracy :: No difference :: A bad model :: Such a difference is rare by chance alone.
+Many word columns and little time: try :: CatBoost :: SciPy :: OpenCV :: Plotly :: It handles categories itself.
+
+=== PyTorch, TensorFlow and Keras | I | 10 | Deep learning
+~def Both are boxes for neural networks. **Keras** is the easy front of TensorFlow. **PyTorch** feels like normal Python and is loved in research.
+~code python
+import torch
+from torch import nn
+torch.manual_seed(0)
+X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])
+y = torch.tensor([[0.], [1.], [1.], [0.]])                 # XOR: one line can't solve it
+net = nn.Sequential(nn.Linear(2, 8), nn.Tanh(), nn.Linear(8, 1))
+opt, loss_fn = torch.optim.Adam(net.parameters(), lr=0.05), nn.BCEWithLogitsLoss()
+for step in range(300):
+    loss = loss_fn(net(X), y)      # 1 guess and measure
+    opt.zero_grad()                # 2 clear old gradients
+    loss.backward()                # 3 who is to blame?
+    opt.step()                     # 4 correct
+print((net(X).sigmoid() > 0.5).int().flatten().tolist())
+print("numbers to learn:", sum(p.numel() for p in net.parameters()))
+~out
+[0, 1, 1, 0]
+numbers to learn: 33
+~dia versus Side by side
+PyTorch | TensorFlow with Keras
+You write the loop | model.fit() does it
+class Net(nn.Module) | keras.Sequential([...])
+Research, Hugging Face | Phones, older products
+DataLoader | tf.data
+TorchVision, TorchAudio | TF Lite (now LiteRT), TF.js
+~world Keras is an automatic car. PyTorch is a manual one: more to do, but you feel every gear.
+~iq
+What does loss.backward() do? :: It calculates the gradient of the loss for each weight, with the chain rule.
+Why zero_grad()? :: PyTorch adds new gradients to the old ones. Without clearing, the steps are wrong.
+What is a tensor? :: An array with many dimensions, like in NumPy, but it can run on a GPU and store gradients.
+~mis
+Forgetting `model.eval()` and `torch.no_grad()` when you only test
+~rev
+Guess, zero, backward, step
+~quiz
+Which line changes the weights? :: opt.step() :: loss.backward() :: opt.zero_grad() :: net(X) :: backward only calculates.
+Keras is :: The easy front of TensorFlow :: A database :: A chart library :: Part of NumPy :: It hides the training loop.
+
+=== Libraries for Text, Pictures and Going Live | I | 10 | Deep learning
+~def For text: **NLTK, spaCy, Transformers**. For pictures: **OpenCV, Pillow, Albumentations**. To go live: **FastAPI, Streamlit, joblib, MLflow, ONNX**.
+~table Text
+Library | In one line | Typical line
+NLTK | Learning box for language | word_tokenize(text)
+spaCy | Fast and ready for real work | nlp("Riya lives in Pune").ents
+Gensim | Word2Vec and topics | Word2Vec(sentences)
+Transformers | Thousands of ready models | pipeline("sentiment-analysis")
+PEFT | Cheap fine-tuning with LoRA | get_peft_model(model, config)
+Sentence-Transformers | A sentence becomes a vector | model.encode(texts)
+LangChain | Connects model, search and tools | retriever.invoke(question)
+ChromaDB, FAISS | Search in vectors | collection.query(...)
+~table Pictures
+Library | In one line | Typical line
+Pillow | Open, resize, save | Image.open("a.png").resize((224, 224))
+OpenCV | Everything with pictures and video | cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+scikit-image | Science with pictures | filters.sobel(img)
+Albumentations | Change photos for training | A.HorizontalFlip(p=0.5)
+Ultralytics | YOLO in three lines | YOLO(weights).predict("street.jpg")
+Diffusers | Make pictures from text | pipe("a red bicycle")
+~table Going live and explaining
+Library | In one line
+joblib, pickle | Save a model in a file
+FastAPI | An API around your model
+Streamlit, Gradio | A small web page in pure Python
+MLflow | Writes down every experiment
+ONNX | One format for many programs
+SHAP, LIME | Which column made this decision?
+Gymnasium | Small worlds for reinforcement learning (once OpenAI Gym)
+Stable-Baselines3 | Ready PPO, A2C and DQN
+PySpark | Tables that are too big for one computer
+~code python
+import re
+from collections import Counter
+text = "The cats are running. The cat runs fast!"
+words = re.findall(r"[a-z]+", text.lower())          ## What NLTK's tokenizer does, very simply.
+stop = {"the", "are"}
+left = [w for w in words if w not in stop]           ## Stop words out.
+def stem(w):                                         ## A tiny stemmer. The real one has many more rules.
+    for end in ("ning", "s"):
+        if w.endswith(end) and len(w) - len(end) >= 3: return w[:-len(end)]
+    return w
+print(Counter(stem(w) for w in left))
+~out
+Counter({'cat': 2, 'run': 2, 'fast': 1})
+~world NLTK is a school book, spaCy is a tool belt, and Transformers is a team of experts that you can call.
+~iq
+NLTK or spaCy? :: NLTK is good for learning and has many methods. spaCy is faster and gives one ready pipeline for real products.
+How do you put a model online? :: Save it with joblib, load it once in FastAPI, write a POST endpoint that checks the input and returns the prediction, and then deploy it.
+Is it safe to load any pickle file? :: No. A pickle file can run code when it is loaded. Only load files from people you trust.
+~mis
+OpenCV reads colours as BGR, not RGB: faces turn blue
+Loading the model again for every request
+~rev
+spaCy, Transformers, OpenCV, FastAPI, joblib
+~quiz
+Colours look wrong after cv2.imread. Why? :: OpenCV uses BGR :: The file is broken :: Too few pixels :: Python is slow :: Blue and red are swapped.
+Which library makes an API? :: FastAPI :: Pillow :: NLTK :: SHAP :: It answers requests.

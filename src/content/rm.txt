@@ -1,0 +1,619 @@
+=== What is Research? | B | 8 | Unit 1: Research basics
+~def Research is a **careful, planned search for new knowledge**. You ask a question, collect facts, study them, and share an answer that others can check.
+~detail
+In college, research means a **systematic** study: planned steps, honest data, and a written report with sources.
+“Re-search” means to **search again**: you look at a topic again and find something that was not known before.
+Good research is **systematic, logical, based on evidence, and repeatable**. If someone repeats your steps, they should get a similar result.
+~dia split Main objectives of research
+Why do we do research?
+Explore :: Get to know something new. What do students use AI tools for?
+Describe :: Show how things are. 60% use them every week.
+Explain :: Find the cause. Why do they use them?
+Predict :: Say what comes next. How many will use them in 2030?
+Solve :: Fix a real problem. Build a tool that finds wrong answers.
+~world You can't find your keys. You ask “where?”, check one room after another, remember where you looked, and finally tell your family. Question, method, data, result.
+~table How research moves technology and solves real problems
+Area | Research question | What came out of it
+Health | Can a photo show skin disease early? | Tools that support doctors
+Language | Can a model read all words at once? | Transformers, and later chatbots
+Farming | Which plants need water today? | Sensors that save water
+Transport | Where will traffic get stuck? | Live routes on your phone
+~iq
+Q3. What is research? Explain its meaning in an academic context. :: Research is a systematic search for new knowledge. In academics it means a planned study: define a problem, read earlier work, collect and analyse data, and write a report with references, so that others can check it.
+Q4. Describe the main objectives of research. :: To explore something new, to describe a situation, to explain causes, to predict what will happen, and to solve practical problems. Write one example for each.
+Q9. How does research contribute to technology? :: It gives new ideas, tests them, and improves old systems. Example: the transformer paper of 2017 was research, and today's language models are built on it. Research also makes products safer, cheaper and faster.
+Q10. Why is research important for real-world problems? :: It replaces guessing with evidence. It finds the real cause, compares solutions, and shows which one works. Example: a study finds which area has dirty water, so the right place is repaired.
+~mis
+Saying “research is searching on Google”: reading is only one step
+Giving objectives without examples
+~rev
+Systematic, evidence, repeatable
+Explore, describe, explain, predict, solve
+~quiz
+Which word fits research best? :: Systematic :: Random :: Secret :: Quick :: Research follows planned steps.
+“Why did sales fall?” belongs to which objective? :: Explain :: Describe :: Decorate :: Copy :: It asks for a cause.
+
+=== Types of Research | B | 10 | Unit 1: Research basics
+~def Research has different types, because questions are different. We sort it by **goal**, by **data**, and by **method**.
+~dia split Three ways to sort research
+Research
+By goal :: Basic (to understand) or applied (to solve a problem)
+By data :: Qualitative (words) or quantitative (numbers)
+By method :: Descriptive, analytical, experimental, exploratory
+~table Types with examples
+Type | In one line | Example
+Basic | Knowledge for its own sake | How does memory work in the brain?
+Applied | Solves a practical problem | An app that helps people remember medicine
+Descriptive | Shows how things are | Survey: how many students use laptops?
+Analytical | Studies facts that already exist | Reasons for dropouts from old records
+Exploratory | First look at a new topic | What do people expect from home robots?
+Experimental | Change one thing, measure another | Does more light make plants taller?
+Conceptual | Works with ideas and theory | A new definition of fairness in AI
+Empirical | Works with observation and data | Measuring the speed of two apps
+~dia versus Qualitative and quantitative
+Qualitative | Quantitative
+Words, opinions, pictures | Numbers
+Asks why and how | Asks how many and how much
+Interviews, group talks | Surveys, tests, sensors
+Small group, deep | Large group, wide
+Result: themes | Result: charts and statistics
+Why do users leave the app? | 35% of users leave in week one
+~dia versus Basic and applied
+Basic (fundamental) | Applied
+Goal: understand | Goal: solve a problem now
+Result is general | Result is for one situation
+Often no direct use at first | Direct use
+How do neurons learn? | Detect cracks in a road
+~world Basic research asks why bread rises. Applied research makes a bread that stays fresh for five days. Quantitative counts how many people liked it. Qualitative asks them why.
+~iq
+Q1. Explain the different types of research with examples. :: Sort them: by goal basic and applied; by data qualitative and quantitative; by method descriptive, analytical, exploratory and experimental. Write one line and one example for each, as in the table.
+Q7. Differentiate between qualitative and quantitative research. :: Qualitative uses words and asks why, with interviews and small groups. Quantitative uses numbers and asks how much, with surveys and statistics. Many studies use both; that is called mixed methods.
+Q8. Distinguish between fundamental and applied research. :: Fundamental research increases knowledge without an immediate use. Applied research uses knowledge to solve a specific problem. Basic results often become useful later.
+~mis
+Thinking basic means easy: it means fundamental
+Writing a comparison as two paragraphs. A table gets the points across faster
+~rev
+Basic or applied, words or numbers
+Table with at least five differences
+~quiz
+“Build a model that finds fake reviews” is :: Applied research :: Basic research :: Conceptual research :: No research :: It solves a practical problem.
+Interviews with eight users give mostly :: Qualitative data :: Quantitative data :: Random numbers :: Secondary data :: You collect words and reasons.
+
+=== The Research Process | B | 9 | Unit 1: Research basics
+~def The research process is the **row of steps from a question to a report**. Each step prepares the next one.
+~dia chain The flowchart to draw in the exam
+Choose the problem :: What exactly do I want to know?
+Read the literature :: What do others already know?
+Write the hypothesis :: What do I expect?
+Plan the design :: Which method, which sample?
+Collect data :: Survey, experiment, records
+Analyse data :: Tables, charts, statistics
+Test the hypothesis :: Was I right?
+Conclude :: What does it mean?
+Write the report :: So that others can check it
+~detail
+Draw the boxes with arrows **from top to bottom**, and write one sentence next to each box.
+Add **one arrow back**: if the hypothesis fails, or data is missing, you return to an earlier step. That shows that you understood it.
+~how
+1. Problem :: Do short videos make studying harder?
+2. Literature :: Earlier papers looked at school children, not at college students.
+3. Hypothesis :: More than two hours a day goes together with lower marks.
+4. Design and sample :: Survey of 120 students from three branches.
+5. Collect :: Hours per day and last semester's marks.
+6. Analyse :: Correlation and a scatter plot.
+7. Conclude :: There is a weak negative link. It doesn't prove a cause.
+8. Report :: With limits and references.
+~world Cooking a new dish: decide what to cook, look at recipes, guess what will taste good, plan, buy, cook, taste, and write the recipe down.
+~iq
+Q2. Using a flowchart, explain the steps of the research process. :: Draw nine boxes: problem, literature review, hypothesis, design, data collection, analysis, hypothesis test, conclusion, report. Explain each in one or two lines and use one example through all the steps. Add an arrow back for corrections.
+Why does the literature review come before the design? :: It shows what is already known, which methods worked, and where the gap is.
+~mis
+Collecting data before the question is clear
+Using a new example for each step: one example for all is easier to follow
+~rev
+Problem, literature, hypothesis, design, data, analysis, test, conclusion, report
+~quiz
+What comes directly after choosing the problem? :: Literature review :: Report :: Data analysis :: Conclusion :: First see what is known.
+Why is there an arrow back in the flowchart? :: Steps may need correction :: It looks better :: Reports go first :: Data is never needed :: Research is not a straight line.
+
+=== Ethics in Research | B | 8 | Unit 1: Research basics
+~def Research ethics are **the rules of honest and fair research**: tell the truth, respect people, and give credit.
+~dia map The rules in groups
+# With data
+No fabrication :: Don't invent data.
+No falsification :: Don't change or hide results.
+# With people
+Consent :: People know what they agree to, and may stop.
+Privacy :: No names, safe storage.
+No harm :: Nobody gets hurt.
+# With authors
+No plagiarism :: Give credit to every source.
+Fair authorship :: Name those who really worked on it.
+~detail
+**Fabrication** is inventing data. **Falsification** is changing data or leaving out what doesn't fit. **Plagiarism** is using the work of others without credit.
+These three are the classic forms of **research misconduct**. The short form is FFP.
+~world Fabrication: you write marks for a test that nobody took. Falsification: you change a 4 into a 9. Plagiarism: you hand in your friend's paper with your name.
+~table What happens if you break the rules?
+Who suffers | How
+Other researchers | They build on wrong results and lose years
+The public | A wrong medicine study can hurt patients
+The researcher | Paper withdrawn, degree or job lost
+Science | People stop trusting it
+~iq
+Q5. What is meant by ethics in research, and why is it important? :: Ethics are the rules of honest and fair research: true data, consent, privacy, no harm, and credit. They are important because others trust and use the results, and because people who take part must be protected.
+Q6. Why should researchers avoid data fabrication and plagiarism? :: Invented data leads to wrong decisions and can hurt people. Plagiarism steals the work of others. Both destroy trust, and the paper can be withdrawn and the career can end. Honest mistakes can be corrected, but cheating can't be excused.
+~mis
+Mixing up fabrication (invent) and falsification (change)
+Forgetting the rights of the people who take part
+~rev
+FFP: fabrication, falsification, plagiarism
+Consent, privacy, no harm
+~quiz
+You delete three results that don't fit, and say nothing. That is :: Falsification :: Fabrication :: Consent :: Sampling :: You changed the picture that the data gives.
+What must people give before they take part? :: Informed consent :: Money :: Their password :: A hypothesis :: They must know what they agree to.
+
+=== Literature Review and Sources | B | 9 | Unit 2: Literature and problem
+~def A literature review is **reading, comparing and summing up what others have already found** about your topic.
+~why It saves you from doing work that is already done, and it shows the **gap** that your study can fill.
+~dia versus Primary and secondary sources
+Primary | Secondary
+First-hand | About the work of others
+Written by the person who did the study | Written by someone who read the studies
+Research paper, thesis, patent, raw data | Review article, textbook, encyclopedia
+New results | Overview and explanation
+Use it to prove a point | Use it to get started
+~table Sources of literature
+Source | Good for | Where
+Journals | Checked results | IEEE Xplore, ScienceDirect
+Conference papers | Newest ideas, mainly in computing | ACM, NeurIPS
+Books | Basics | Library
+Theses | Details of one topic | Shodhganga
+Patents | Technical inventions | Patent databases
+Reports | Numbers and trends | Government sites, WHO
+Search tools | Finding all of these | Google Scholar
+~how
+1. Search :: Two or three keywords: “skin lesion” AND “transfer learning”
+2. Filter :: Read title and abstract. Keep ten of fifty.
+3. Read and note :: Method, data, result, weakness.
+4. Compare :: One table with a row for each paper.
+5. Find the gap :: Nobody tested it on Indian skin tones.
+6. Write :: By theme, not paper by paper.
+~world Before you buy a phone, you read reviews. The test lab is a primary source. A blog that compares ten tests is a secondary source.
+~iq
+Q11. Compare primary and secondary sources of literature. :: Primary sources are first-hand: papers, theses, patents, raw data. Secondary sources explain or sum up primary ones: review articles and textbooks. Start with secondary to understand, and cite primary to prove.
+Q12. What is a literature review? Explain its importance. :: It is a critical summary of earlier work on a topic. It gives background, avoids repeating work, shows good methods, finds the research gap, and supports your own hypothesis.
+Q13. Explain the different sources of literature. :: Journals, conference papers, books, theses, patents, reports and online databases. Say what each is good for, and mark them as primary or secondary.
+~mis
+Writing one paragraph per paper without comparing them
+Trusting a page without an author or a date
+~rev
+Primary = first-hand, secondary = about others
+Search, filter, note, compare, gap, write
+~quiz
+A review article about 40 papers is :: A secondary source :: A primary source :: Raw data :: A patent :: It sums up the work of others.
+What is a research gap? :: Something not studied yet :: A missing page :: A spelling mistake :: A break between classes :: Your study can fill it.
+
+=== Research Problem and Questions | B | 10 | Unit 2: Literature and problem
+~def A research problem is **one clear thing that we don't know yet or that doesn't work well**, and that we can study.
+~dia chain From a wide topic to one question
+Topic :: AI in education
+Smaller :: Chatbots for homework
+Gap :: Few studies ask first-year students
+Problem :: We don't know if chatbots help first-years in programming
+Question :: Do first-years who use a chatbot solve more tasks in two weeks?
+~table A good research problem is …
+Criterion | Ask yourself | Bad example
+Clear | Can a friend repeat it? | “Something with AI”
+Specific | Who, what, where? | “Problems of students”
+Researchable | Can I get data? | “Is life beautiful?”
+Feasible | Time, money, skills? | “Test it in 40 countries”
+Relevant | Who needs the answer? | “Colour of my pens”
+New | Not answered already? | “Does smoking harm?”
+Ethical | Is anyone hurt? | “Give half the class wrong notes”
+~detail
+**Research questions** turn the problem into something that you can answer. They tell you which data you need, which method fits, and where to stop.
+Three kinds: **descriptive** (what is?), **comparative** (which is better?), **relationship** (does A go with B?).
+~world “I feel ill” is a topic. “My left knee hurts when I climb stairs” is a problem. Now the doctor can do something.
+~iq
+Q14. What is a research problem? Explain with an example. :: It is a clear gap or difficulty that can be studied. Example: “Road potholes in the city are reported late. Can phone photos find them automatically?” It is specific, and data can be collected.
+Q15. Describe the process of formulating a research problem. :: Choose a wide topic, read the literature, find the gap, make the topic smaller, check time and data, and write the final statement. Show it with one example, from “AI in education” to one exact question.
+Q16. Explain the criteria of a good research problem. :: Clear, specific, researchable, feasible, relevant, new and ethical. Write one line for each, and one bad example.
+Q17. What are research questions, and why are they important? :: They are the exact questions that the study will answer. They keep the study in focus, decide the data and the method, and in the end you check whether you answered them.
+~mis
+Choosing a topic that is too wide
+Writing a question that yes or no answers without any data
+~rev
+Topic, gap, problem, question
+Clear, specific, researchable, feasible, relevant, new, ethical
+~quiz
+Which one is a good research problem? :: Can phone photos find potholes in Pune? :: Something about roads :: Are roads nice? :: All roads of the world :: It is specific, and it can be studied.
+What does feasible mean? :: You can really do it :: It is famous :: It is secret :: It is expensive :: Time, money and skills are enough.
+
+=== Referencing and Citation | B | 9 | Unit 2: Literature and problem
+~def A **citation** is the short mark in the text, such as [1]. A **reference** is the full entry at the end. Together they show **whose idea it is**.
+~dia chain From the text to the source
+In the text :: Transformers use only attention [1].
+Number :: [1] points to the list
+Reference list :: Authors, title, where, year
+The reader :: Can find and check the paper
+~table One paper, two styles
+Part | IEEE | APA
+In the text | [1] | (Vaswani et al., 2017)
+Order of the list | As they appear in the text | Alphabet, by last name
+Authors | A. Vaswani et al. | Vaswani, A., Shazeer, N., …
+Year | Near the end | Directly after the authors
+Used in | Engineering, computing | Psychology, social science
+~detail
+Titles of journals and books are written in italics. **IEEE, journal paper:** [1] A. Author, “Title of the paper,” Journal Name, vol. 5, no. 2, pp. 10–18, 2024.
+**IEEE, book:** [2] I. Goodfellow, Y. Bengio, and A. Courville, Deep Learning. Cambridge, MA, USA: MIT Press, 2016.
+**IEEE, conference:** [3] A. Vaswani et al., “Attention is all you need,” in Advances in Neural Information Processing Systems, vol. 30, 2017.
+A **bibliography** may also list what you read but did not cite. A reference list holds only what you cited.
+Tools such as **Zotero** and **Mendeley** build the list for you. Check it, because they make mistakes.
+~world Like a post on social media: “Photo by Riya”. You may use it, but you say who took it.
+~iq
+Q18. Explain the basics of referencing in a research report. :: Each idea from others gets a citation in the text and a full entry in the list: author, title, where it was published, year, pages. Use one style everywhere, and check that each citation has an entry.
+Q19. How does referencing help to avoid plagiarism? :: It separates your ideas from the ideas of others and gives them credit. For exact words, also use quotation marks. For your own wording of an idea, you still need the citation.
+Q20. Why is citation important? Explain one standard style. :: It gives credit, proves claims, and lets readers check. IEEE uses numbers in square brackets in the order of appearance, and a numbered list at the end. Write one journal and one book example.
+~mis
+Mixing two styles in one report
+Citing a paper that you haven't read
+~rev
+Citation in the text, reference at the end
+IEEE: [1], order of appearance
+~quiz
+In IEEE style, the citation in the text looks like :: [1] :: (Rao, 2020) :: Rao :: Rao, p. 5 :: Numbers in square brackets.
+You explain an idea in your own words. Do you need a citation? :: Yes, always :: Only for long ideas :: No :: Only in books :: The idea still belongs to someone else.
+
+=== Research Design | B | 9 | Unit 3: Design and data
+~def A research design is **the plan of the study**: what you measure, on whom, how, and how you will analyse it.
+~why A house without a plan gets crooked walls. A study without a design gets data that can't answer the question.
+~table The three main types
+Point | Exploratory | Descriptive | Experimental
+Question | What is going on? | How is it exactly? | What causes what?
+When | New topic, little known | Topic is known | You can control things
+Method | Interviews, reading | Survey, observation | Two groups, one change
+Control | None | Little | High
+Result | Ideas, a hypothesis | Numbers, a picture | Cause and effect
+Example | Why do students avoid maths? | 45% study less than an hour | Does a daily quiz raise marks?
+~detail
+A design contains: the question, variables, sample, method of data collection, analysis, time and budget.
+In an experiment, the **control group** gets no change. People are put into groups **by chance** (randomisation), so both groups are similar.
+~world Moving to a new city. Exploratory: you walk around. Descriptive: you draw a map. Experimental: you try two ways to work and measure the time.
+~iq
+Q21. What is research design? Explain its meaning and importance. :: It is the plan for collecting and analysing data. It saves time and money, reduces errors and bias, makes the result trustworthy, and lets others repeat the study.
+Q22. Explain exploratory, descriptive and experimental design. :: Exploratory looks at something new and gives ideas. Descriptive measures how things are. Experimental changes one variable under control and shows cause and effect. Give one example for each and the comparison table.
+~mis
+Claiming a cause from a survey: only an experiment shows it well
+Forgetting the control group
+~rev
+Exploratory finds ideas, descriptive measures, experimental proves causes
+~quiz
+Only this design is made to show cause and effect: :: Experimental :: Exploratory :: Descriptive :: Literature review :: One thing is changed under control.
+What does the control group get? :: No change :: The best change :: More questions :: Money :: You compare against it.
+
+=== Hypothesis and Variables | B | 11 | Unit 3: Design and data
+~def A hypothesis is **a clear guess that you can test**. Variables are **the things that can change** in your study.
+~dia versus Independent and dependent variable
+Independent | Dependent
+The cause | The effect
+You change it | You measure it
+Hours of sleep | Marks in the test
+Amount of water | Height of the plant
+Learning rate | Accuracy of the model
+~table Types of hypotheses
+Type | Meaning | Example
+Null (H0) | There is no effect | A quiz doesn't change marks
+Alternative (H1) | There is an effect | A quiz changes marks
+Directional | Says in which direction | A quiz raises marks
+Non-directional | Only says “different” | Marks differ
+Simple | One cause, one effect | Sleep and marks
+Complex | Several causes or effects | Sleep, food and marks
+~detail
+A good hypothesis is **clear, testable, specific, simple, based on earlier knowledge**, and it can turn out to be **wrong**.
+**Control variables** stay the same: same test, same time. An **extraneous variable** disturbs from outside, such as noise.
+We never “prove” H1. We say: the data is strong enough to **reject H0**, or it isn't.
+~world “If I water the plant every day, it grows taller.” Water is what you change. Height is what you measure. The same pot and the same sun are the controls.
+~iq
+Q23. What is a hypothesis? Explain its role. :: It is a testable statement about what we expect. It gives the study a direction, tells which data is needed, and links theory with data. At the end we reject H0 or we don't.
+Q24. Characteristics of a good hypothesis and its types. :: Clear, testable, specific, simple, based on knowledge, and possible to disprove. Types: null, alternative, directional, non-directional, simple and complex.
+Q25. Explain independent and dependent variables with examples. :: The independent variable is changed by the researcher, and the dependent variable is measured. Example: the learning rate is independent and the accuracy is dependent. All other settings stay the same.
+~mis
+Mixing them up. Say: “I change the independent one, and I depend on the result.”
+Writing a question instead of a statement
+~rev
+H0 = no effect
+Independent = cause, dependent = effect
+~quiz
+“Does light change plant height?” What is the dependent variable? :: Plant height :: Light :: The pot :: The question :: It is measured.
+Which one is a null hypothesis? :: The app doesn't change sales :: The app raises sales :: Is the app good? :: Sales are fun :: H0 says that there is no effect.
+
+=== Methods of Data Collection | B | 8 | Unit 3: Design and data
+~def Data collection is **getting the facts** that answer your question. **Primary data** you collect yourself. **Secondary data** already exists.
+~table The methods
+Method | How | Good | Weak
+Questionnaire | Same questions for many | Cheap, fast | People may not be honest
+Interview | Talk with one person | Deep answers | Takes long
+Observation | Watch and note | Real behaviour | You don't see the reason
+Experiment | Change and measure | Shows causes | Not always possible
+Focus group | 6 to 10 people discuss | Many ideas | Loud people win
+Sensors and logs | Machines record | Exact, all day | Privacy
+Records (secondary) | Use existing data | Saves time | May be old or not fit
+~how
+Question :: Do students eat breakfast?
+How many? :: Questionnaire, 200 students
+Why not? :: Interviews with ten of them
+Is it true? :: Count the visitors in the canteen
+Together :: Three methods that check each other
+~world A detective asks people (interview), watches the house (observation), and reads old files (secondary data).
+~iq
+Q26. Explain the different methods of data collection. :: First primary and secondary data. Primary: questionnaire, interview, observation, experiment, focus group. Secondary: records, reports, papers and datasets. Give one advantage and one limit for each.
+What makes a good question in a survey? :: Short, clear, one thing at a time, and not leading. “Don't you love our app?” is leading.
+What is a pilot test? :: A small try with a few people, to find unclear questions before the real survey.
+~mis
+Two questions in one: “Is it fast and cheap?”
+Using old data without saying where it is from
+~rev
+Primary = mine, secondary = exists already
+~quiz
+Data from a government website is :: Secondary :: Primary :: Experimental :: Fake :: Someone else collected it.
+Which method shows behaviour, but not the reason? :: Observation :: Interview :: Focus group :: Open question :: You only see what people do.
+
+=== Sampling Methods | B | 10 | Unit 3: Design and data
+~def You can't ask everybody. **Sampling** is choosing a **small group that stands for all**. All = population, chosen = sample.
+~dia map Two families
+# Probability: chance decides
+Simple random :: Every person has the same chance.
+Systematic :: Every 10th name on the list.
+Stratified :: Groups first, then random in each group.
+Cluster :: Choose whole classes by chance.
+# Non-probability: you decide
+Convenience :: Whoever is near.
+Purposive :: Experts that you choose.
+Quota :: Until you have 50 women and 50 men.
+Snowball :: One person brings the next.
+~dia versus The differences
+Probability | Non-probability
+Chosen by chance | Chosen by the researcher
+Chance is known | Chance is unknown
+Little bias | More bias
+Result counts for the population | Only for this group
+Needs a list, costs more | Fast and cheap
+For surveys and tests | For first ideas
+~code python
+import random
+random.seed(1)
+students = {"AI": list(range(1, 61)), "CSE": list(range(61, 91)), "ME": list(range(91, 101))}
+everyone = [s for group in students.values() for s in group]  ## 100 students
+print("random    ", sorted(random.sample(everyone, 10)))       ## Pure chance.
+print("systematic", everyone[4::10])                           ## Start at the 5th, then every 10th.
+for name, group in students.items():                           ## Stratified: 10% of each branch.
+    print("stratified", name, sorted(random.sample(group, len(group) // 10)))
+~out
+random     [9, 16, 18, 33, 58, 61, 64, 73, 84, 98]
+systematic [5, 15, 25, 35, 45, 55, 65, 75, 85, 95]
+stratified AI [2, 7, 14, 25, 32, 51]
+stratified CSE [73, 87, 89]
+stratified ME [97]
+~world Tasting soup: you stir and take one spoon. The spoon is the sample, and stirring makes it random.
+~iq
+Q27. Explain the various sampling methods. :: Probability: simple random, systematic, stratified, cluster. Non-probability: convenience, purposive, quota, snowball. One line and one example for each.
+Q28. Differentiate between probability and non-probability sampling. :: In probability sampling, chance decides and every member has a known chance, so results count for the population. In non-probability sampling, the researcher chooses: it is faster, but it has more bias.
+What is the difference between stratified and cluster sampling? :: Stratified takes some people from every group. Cluster takes all people from some groups.
+~mis
+Asking only friends and then talking about “all students”
+Mixing up stratified and cluster
+~rev
+Random, systematic, stratified, cluster
+Convenience, purposive, quota, snowball
+~quiz
+Every 10th customer is asked. This is :: Systematic :: Snowball :: Quota :: Cluster :: A fixed step through a list.
+Which method has the most bias? :: Convenience :: Simple random :: Stratified :: Systematic :: You take whoever is near.
+
+=== Tabulation of Data | B | 7 | Unit 4: Analysis and report
+~def Tabulation means **putting raw data into rows and columns**, so that you can read and compare it.
+~dia chain From chaos to a table
+Raw data :: B, A, C, B, B, A, C, B
+Edit :: Remove mistakes
+Code and sort :: Groups A, B, C
+Count :: A 2, B 4, C 2
+Table :: Title, heads, source
+Read it :: Half of all students got a B
+~code python
+from collections import Counter
+grades = list("BACBBACB")
+count = Counter(grades)                    ## Tally: how often does each grade come?
+print("Grade | Students | Percent")
+for g in sorted(count):
+    print(f"{g:5} | {count[g]:8} | {100 * count[g] / len(grades):.0f}%")
+print("Total |", " " * 5, len(grades), "| 100%")  ## The total is your check.
+~out
+Grade | Students | Percent
+A     |        2 | 25%
+B     |        4 | 50%
+C     |        2 | 25%
+Total |       8 | 100%
+~table Parts of a good table
+Part | Job
+Number and title | Says what it shows
+Column heads with units | Hours, %, kg
+Body | The numbers
+Total | A check
+Source and note | Where the data is from
+~world Laundry. A pile on the floor is raw data. Folded clothes in labelled drawers are a table.
+~iq
+Q29. Describe the process of tabulating data and its role. :: Edit, classify, code, count, and write it in rows and columns with title, heads, units, total and source. It makes data short, easy to compare, ready for statistics, and shows mistakes.
+What is the difference between simple and cross tabulation? :: A simple table shows one variable. A cross table shows two together, such as grade by branch.
+~mis
+No units in the column heads
+Percentages that don't add up to 100 without a note
+~rev
+Edit, classify, count, table, read
+~quiz
+A table shows grade and gender together. It is a :: Cross table :: Simple table :: Pie chart :: Raw list :: Two variables at once.
+Why do you write a total? :: As a check :: To fill space :: For decoration :: For the title :: A wrong total shows a mistake.
+
+=== Averages and Spread for the Exam | B | 12 | Unit 4: Analysis and report
+~def **Central tendency** tells where the middle is: mean, median, mode. **Dispersion** tells how far the values lie apart: range, variance, standard deviation.
+~how
+Data :: 2, 4, 4, 4, 5, 5, 7, 9 (n = 8)
+Mean :: Sum 40 ÷ 8 = 5
+Median :: Middle two are 4 and 5, so 4.5
+Mode :: 4, because it comes three times
+Range :: 9 − 2 = 7
+Squared distances :: 9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = 32
+Variance :: 32 ÷ 8 = 4
+Standard deviation :: √4 = 2
+~detail
+For a **sample**, divide by **n − 1** instead of n: 32 ÷ 7 ≈ 4.57, and the root is about 2.14. Look at which one your question asks for, and write it down.
+~code python
+import statistics as st
+data = [2, 4, 4, 4, 5, 5, 7, 9]
+print("mean", st.mean(data), "median", st.median(data), "mode", st.mode(data))
+print("range", max(data) - min(data))
+print("SD of the population", st.pstdev(data))        ## Divide by n.
+print("SD of a sample", round(st.stdev(data), 2))     ## Divide by n - 1.
+a, b = [49, 50, 51], [0, 50, 100]                     ## Same mean, very different data.
+print(st.mean(a), round(st.pstdev(a), 1), "|", st.mean(b), round(st.pstdev(b), 1))
+~out
+mean 5 median 4.5 mode 4
+range 7
+SD of the population 2.0
+SD of a sample 2.14
+50 0.8 | 50 40.8
+~dia versus The differences
+Central tendency | Dispersion
+Where is the middle? | How far apart?
+Mean, median, mode | Range, variance, SD
+One typical value | How sure is this value?
+Average marks: 50 | Most are between 40 and 60
+~world Two buses arrive after 10 minutes on average. Bus A needs 9 to 11, bus B needs 1 to 30. Same mean, but you trust bus A.
+~iq
+Q30. Explain the measures of central tendency, with mean, median and mode. :: Mean is the sum divided by the number. Median is the middle value after sorting. Mode is the most frequent value. Then calculate: for 2, 4, 4, 4, 5, 5, 7, 9 the mean is 5, the median 4.5, the mode 4.
+Q31. Explain the measures of dispersion, with range and standard deviation. :: Range is maximum minus minimum. Variance is the mean of the squared distances from the mean, and the standard deviation is its root. For the same data: range 7, SD 2.
+Q32. Why are measures of dispersion important for reading data? :: The mean alone hides the differences. Dispersion shows how reliable the mean is, lets you compare groups, and shows outliers.
+Q33. Distinguish between central tendency and dispersion. :: One gives the typical value, the other the spread around it. Example: 49, 50, 51 and 0, 50, 100 have the same mean 50, but very different SD.
+~mis
+Finding the median without sorting first
+Forgetting the root: variance isn't the standard deviation
+~rev
+Mean, median, mode
+Range, variance, SD
+~quiz
+One very rich person enters the room. Which value changes the least? :: Median :: Mean :: Range :: Standard deviation :: The median only looks at the middle.
+SD is 0. What does this mean? :: All values are equal :: The mean is 0 :: Data is missing :: The range is 1 :: No value is away from the mean.
+
+=== Charts for Research Data | B | 7 | Unit 4: Analysis and report
+~def A chart shows **a pattern at one look**. A table shows **exact numbers**. Good reports use both.
+~table Which chart for what?
+Chart | Shows | Use it for | Avoid it for
+Bar chart | Comparison of groups | Students per branch | Many small groups
+Pie chart | Parts of a whole | Share of budget, up to 5 parts | Comparing similar parts
+Histogram | Spread of one number | Marks in ranges of 10 | Names or groups
+Line graph | Change over time | Sales per month | Groups without order
+~dia versus Bar chart and histogram
+Bar chart | Histogram
+Groups: AI, CSE, ME | Ranges: 0–10, 10–20
+Gaps between bars | Bars touch
+Order can change | Order is fixed
+~code python
+import statistics as st
+marks = [35, 42, 48, 51, 55, 57, 58, 62, 64, 66, 71, 83]
+for low in range(30, 90, 10):                       ## Each range of 10 marks is one bar.
+    n = sum(low <= m < low + 10 for m in marks)
+    print(f"{low}-{low + 9} {'#' * n} {n}")
+~out
+30-39 # 1
+40-49 ## 2
+50-59 #### 4
+60-69 ### 3
+70-79 # 1
+80-89 # 1
+~world A table is a phone book. A chart is a map. To call someone, you need the book. To see where people live, you need the map.
+~iq
+Q34. How do graphs and charts make data easier to interpret than tables? :: The eye sees length, direction and size faster than it reads numbers. Trends, differences and outliers are visible at once, and people without statistics understand them too. Tables stay better for exact values.
+Q35. Compare bar charts, pie charts, histograms and line graphs. :: Bar compares groups, pie shows parts of a whole, histogram shows the spread of one number, line shows change over time. Draw a small sketch of each in the exam.
+~mis
+A bar axis that doesn't start at 0: small differences look huge
+No title, no axis names, no units
+~rev
+Groups: bar. Parts: pie. Spread: histogram. Time: line.
+~quiz
+Temperature for each day of a month needs a :: Line graph :: Pie chart :: Table only :: Word cloud :: It changes over time.
+In a histogram, the bars :: Touch each other :: Have gaps :: Are round :: Have no order :: The ranges follow each other.
+
+=== Writing a Project Report | B | 9 | Unit 4: Analysis and report
+~def A research report tells **what you asked, what you did, what you found, and what it means**, so that others can check it.
+~dia chain The structure
+Title page and abstract :: 200 words: the whole study
+Introduction :: Problem, goal, questions
+Literature review :: What is known, where is the gap
+Methodology :: Data, tools, steps
+Results :: Tables and charts, without opinion
+Discussion :: What it means, limits
+Conclusion :: Answer and next steps
+References and appendix :: Sources, code, survey
+~table Outline: “Finding potholes in phone photos with deep learning”
+Section | What goes in
+1 Introduction | Late repairs, the goal, two research questions
+2 Literature review | Six papers in one table; gap: photos in rain [1], [2]
+3 Methodology | 1,200 photos, 80/20 split, YOLO, mAP as the measure
+4 Results | mAP table, chart of the loss, example photos
+5 Discussion | Works in daylight, weak at night; privacy of number plates
+6 Conclusion | Answer to each question, next step: night photos
+References | IEEE style, in the order of the text
+Appendix | Code link, labelling rules
+~detail
+**Results** say what you found: “Accuracy was 84%.” **Discussion** says what it means: “It fails at night because we had few night photos.”
+Write the **abstract last**, although it comes first.
+~world A trip report: where and why, what others said about the place, how you went, what you saw, what you learned.
+~iq
+Q36. Prepare an outline for a technology-based project report. :: Take one topic, such as potholes with deep learning, and fill every section with one line, as in the table. Show the citation [1] in the text and one full IEEE reference.
+Q37. Suggest a suitable structure for a research project report. :: Front part: title page, certificate, abstract, contents. Main part: introduction, literature review, methodology, results, discussion, conclusion. End part: references and appendix. One line for each.
+~mis
+Mixing results with opinions
+Writing an abstract that has no result in it
+~rev
+Introduction, literature, method, results, discussion, conclusion, references
+~quiz
+Which part do you write last? :: Abstract :: Introduction :: Method :: Literature review :: You can sum up only when all is done.
+“It fails at night because we had few night photos” belongs in :: Discussion :: Results :: References :: Title :: It explains the result.
+
+=== Plagiarism and How to Prevent It | B | 8 | Unit 4: Analysis and report
+~def Plagiarism is **using words, ideas, pictures or code of others as if they were your own**.
+~table Types
+Type | What happens
+Direct | Copying word for word
+Mosaic | Mixing copied parts, changing a few words
+Paraphrasing | Own words, but no source
+Self-plagiarism | Handing in your own old work as new
+Accidental | You forgot the source or the quotation marks
+Source-based | Wrong or invented sources
+~table Checklist, with the reason
+Check | Why it helps
+I noted the source while reading | Later you don't remember it
+Exact words are in quotation marks | The reader sees what isn't yours
+Ideas in my own words have a citation too | The idea is still not yours
+Every [n] is in the reference list | Readers can check it
+Pictures, data and code have a source | They are work too
+I ran a similarity check | It finds parts you forgot
+I used AI only as my college allows, and I said so | Honest, and AI can invent sources
+I started early | Hurry leads to copying
+~how
+Read :: Understand the paragraph
+Close it :: Don't look at it any more
+Write :: Your own sentence
+Compare :: Is it different enough?
+Cite :: Add [3]
+~world Singing a song by someone else is fine. Saying “I wrote it” is not.
+~iq
+Q38. What is plagiarism? Explain its types and how to prevent it. :: It is using the work of others without credit. Types: direct, mosaic, paraphrasing without a source, self-plagiarism, accidental, source-based. Prevention: note sources, quote, paraphrase properly, cite, use a similarity tool, plan time.
+Q39. Prepare a checklist to prevent plagiarism and justify each measure. :: Write eight checks in a table with a reason for each: note sources, quotation marks, citations for ideas, complete list, sources for pictures and code, similarity check, honest use of AI, enough time.
+Is a similarity of 15% plagiarism? :: Not automatically. The number also counts quotes, references and common phrases. Someone must read the report. The limit depends on your college.
+~mis
+Changing three words and calling it paraphrasing
+Thinking a source isn't needed for pictures or code
+~rev
+Quote or rewrite, but always cite
+~quiz
+You hand in last year's project again as new work. This is :: Self-plagiarism :: Fair use :: Mosaic :: No problem :: Your own old work must be named too.
+Best way to paraphrase? :: Read, close it, write, compare, cite :: Change every third word :: Translate and back :: Use smaller letters :: The words are then really yours.

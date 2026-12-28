@@ -1,0 +1,703 @@
+=== IoT, Arduino and Embedded Systems | B | 10 | Devices
+~def An **embedded system** is a small computer inside a thing, such as a washing machine. **IoT** connects such things to the internet. **Arduino** is a cheap board to learn it.
+~dia chain From the room to your phone
+Sensor :: Measures 31 °C
+Board (Arduino, ESP32) :: Reads it, decides
+Protocol (MQTT) :: Sends a small message
+Broker or cloud :: Collects and stores
+Data processing :: Average, alarm
+App :: “The room is too hot”
+~code python
+readings = [24.1, 24.3, 24.2, 85.0, 24.4, 24.6]          ## 85.0 is a mistake of the sensor.
+last, ok = [], []
+for t in readings:
+    last = (last + [t])[-3:]                             ## Only the last three: a sliding window.
+    middle = sorted(last)[len(last) // 2]                ## The median ignores one crazy value.
+    ok.append(middle)
+print(ok)
+print("alarm" if ok[-1] > 30 else "all fine")
+~out
+[24.1, 24.3, 24.2, 24.3, 24.4, 24.6]
+all fine
+~table Protocols
+Name | Good for
+MQTT | Small messages: publish and subscribe
+HTTP | Simple, but bigger messages
+CoAP | Tiny devices
+Bluetooth LE | Near, little battery
+LoRaWAN | Kilometres, few data
+Zigbee | Many lamps at home
+~detail
+An Arduino program is written in a kind of **C++** and has two parts: `setup()` runs once, `loop()` runs again and again.
+**Edge computing:** the board decides itself and sends only what matters. That saves data and time.
+~world A smart garden: the soil sensor feels “dry”, the board opens the water, and your phone tells you.
+~iq
+What is the difference between IoT and an embedded system? :: Embedded: a computer inside a device for one job. IoT: such devices connected by a network.
+Why MQTT and not HTTP? :: Its messages are very small, the connection stays open, and one message can reach many receivers.
+~mis
+Sending every raw value to the cloud
+~rev
+Sensor, board, protocol, cloud, app
+~quiz
+In Arduino, what runs again and again? :: loop() :: setup() :: main.py :: MQTT :: setup runs only once.
+MQTT works with :: Publish and subscribe :: Tables :: Pull requests :: Cookies :: A broker passes messages on.
+
+=== C Programming Basics | B | 9 | Programming
+~def C is an old, small and very fast language. **You manage the memory yourself.** Operating systems and Arduino boards use it.
+~code c
+#include <stdio.h>
+void add_one(int *p) { *p = *p + 1; }   /* p holds an address */
+int main(void) {
+    int marks[3] = {40, 55, 70};
+    int sum = 0;
+    for (int i = 0; i < 3; i++) sum += marks[i];
+    add_one(&sum);                      /* give the address of sum */
+    printf("%d\n", sum);
+    printf("%.1f\n", sum / 3.0);        /* 3.0, else the decimals are cut off */
+    return 0;
+}
+~out
+166
+55.3
+~dia versus C and Python
+C | Python
+You write the type: int x | x = 5 is enough
+Compiled, very fast | Interpreted, slower
+Pointers, malloc and free | Memory is cleaned for you
+Array has a fixed size | List can grow
+~detail
+**Pointer:** a variable that holds an address. `&x` = where does x live? `*p` = what lives there?
+**malloc** asks for memory, **free** gives it back. If you forget it: a **memory leak**.
+A string in C is an array of characters with `\0` at the end.
+~world Python is a hotel: somebody cleans your room. C is your own flat: more freedom, but you clean it.
+~iq
+What is a pointer? :: A variable that stores the address of another one. With it, a function can change the original value.
+Call by value or by reference in C? :: C always copies the value. To change the original, I give its address.
+What is a segmentation fault? :: The program touches memory that doesn't belong to it, for example through a wrong pointer.
+~mis
+Writing = instead of ==
+Reading past the end of an array: C doesn't warn you
+~rev
+& = address, * = value there
+~quiz
+int *p = &x; What is *p? :: The value of x :: The address of p :: 0 :: The type :: The star goes to the place.
+You call malloc. What must you also call? :: free :: print :: loop :: import :: Give the memory back.
+
+=== TypeScript, React Native and npm | B | 9 | Programming
+~def **TypeScript** is JavaScript with types. **React Native** builds phone apps with React. **npm** brings the packages.
+~table Side by side
+Topic | You know | New
+TypeScript | let price = 5 | let price: number = 5
+React Native | <div>, <p>, CSS | <View>, <Text>, StyleSheet
+npm | pip install | npm install
+~code ts
+type Shoe = { name: string; price: number; colour?: string }   // ? = may be missing
+
+function total(shoes: Shoe[]): number {
+  return shoes.reduce((sum, s) => sum + s.price, 0)
+}
+total([{ name: "Heel", price: 3000 }])     // fine
+// total([{ name: "Heel", price: "3000" }]) → error before the program even starts
+~detail
+Browsers don't know TypeScript. It is **compiled to JavaScript**, and the types disappear.
+React Native shows **real buttons of the phone**, not a website in a box. One code for Android and iOS. **Expo** is the easiest start.
+**package.json** lists what you need. **package-lock.json** holds the exact versions. **node_modules** doesn't belong in Git. In `^4.18.2` the ^ allows newer versions below 5.
+**Frontend frameworks:** React, Angular, Vue, Svelte.
+~world TypeScript is a label on each jar: nobody puts salt in the tea. npm is the delivery service.
+~iq
+Why TypeScript? :: It finds many mistakes while I write, helps the editor, and makes big projects easier to read.
+React or React Native? :: The same ideas: components, props, state. React draws HTML, React Native draws phone elements.
+What is the difference between dependencies and devDependencies? :: The first are needed when the app runs. The second only while building it, such as a test tool.
+~mis
+Using `any` everywhere: then the types are useless
+Uploading node_modules to GitHub
+~rev
+Types, View and Text, package.json
+~quiz
+What does the browser run? :: JavaScript :: TypeScript :: Python :: C :: The types are removed first.
+In React Native, text must be inside :: <Text> :: <div> :: <p> :: <html> :: There is no HTML on the phone.
+
+=== Processes, Threads and Deadlock Detection | I | 9 | Programming
+~def **Multithreading**: several workers in one kitchen. **Multiprocessing**: several kitchens. **Deadlock**: two workers wait for each other for ever.
+~dia versus Threads and processes
+Multithreading | Multiprocessing
+Share the memory | Own memory
+Light, quick to start | Heavier
+In standard Python: good for waiting (web, files) | Good for calculating
+One crash can hurt all | One crash hurts only itself
+~detail
+Normal Python has the **GIL**: only one thread runs Python code at a time. So threads help when you **wait**, and processes help when you **calculate**. Newer versions also offer a build without the GIL.
+Four conditions for a **deadlock**, all together: mutual exclusion, hold and wait, no taking away, circular wait. Break one, and it can't happen.
+**Detection:** draw who waits for whom. If there is a **circle**, it is a deadlock.
+~code python
+waits = {"P1": "P2", "P2": "P3", "P3": "P1", "P4": "P1"}      ## P1 waits for P2, and so on.
+def circle(start):
+    path = [start]
+    while path[-1] in waits:
+        nxt = waits[path[-1]]
+        if nxt in path: return path[path.index(nxt):] + [nxt]  ## We came back: a deadlock.
+        path.append(nxt)
+print(circle("P4"))
+del waits["P3"]                                                ## Stop P3's request.
+print(circle("P4"))
+~out
+['P1', 'P2', 'P3', 'P1']
+None
+~world Two children with one paper and one pencil. Each holds one thing and waits for the other. Nobody draws.
+~iq
+When threads, when processes in Python? :: Threads for waiting, such as downloads. Processes for heavy calculation, because of the GIL.
+How do you prevent a deadlock? :: Always take the locks in the same order, or use a time limit.
+Prevention, avoidance, detection? :: Prevention breaks one of the four conditions. Avoidance checks before giving (banker's algorithm). Detection finds the circle and then stops one process.
+~mis
+Expecting threads to make a calculation in normal Python faster
+~rev
+Wait: threads. Calculate: processes. Circle: deadlock
+~quiz
+100 downloads: take :: Threads :: Processes only :: One loop :: A deadlock :: Mostly waiting.
+A circle in the wait graph means :: Deadlock :: Speed :: A free lock :: A crash of the disk :: Each one waits for the next.
+
+=== Databases of Every Kind | I | 11 | Data
+~def There is more than MySQL: **SQLite, PostgreSQL, MongoDB, Neo4j, object-oriented and multi-model databases**. Each fits another job.
+~table Which one?
+Database | In one line | Use
+SQLite | One file, no server | Apps, tests, small tools
+PostgreSQL | Strong, free, relational, also JSON | Serious web apps
+MongoDB | Documents like JSON | Changing forms of data
+Neo4j | Points and arrows | Friends, recommendations
+Object-oriented (ObjectDB, db4o) | Stores objects directly | Rare today, exam question
+Multi-model (ArangoDB, Azure Cosmos DB) | Documents, graph, key-value in one | Many kinds in one app
+~table What does an administrator do?
+Job | PostgreSQL | MongoDB | Neo4j
+Users and rights | CREATE ROLE, GRANT | db.createUser() | CREATE USER
+Backup | pg_dump | mongodump | neo4j-admin database dump
+Why slow? | EXPLAIN ANALYZE | .explain() | PROFILE
+Faster | CREATE INDEX | createIndex() | CREATE INDEX
+Copies | Streaming replication | Replica set | Cluster
+~dia chain Replication
+Primary :: All writes go here
+Log :: Each change is written down
+Replicas :: Copy the changes, answer reads
+Primary dies :: A replica takes over (failover)
+~code python
+import sqlite3
+db = sqlite3.connect(":memory:")                             ## A whole database in the memory.
+db.execute("CREATE TABLE marks (name TEXT, mark INT CHECK (mark <= 100))")
+db.executemany("INSERT INTO marks VALUES (?, ?)", [("Riya", 81), ("Aman", 67)])   ## ? protects against SQL injection.
+print(db.execute("SELECT name FROM marks WHERE mark > ?", (70,)).fetchall())
+try:
+    db.execute("INSERT INTO marks VALUES ('Zoya', 120)")
+except sqlite3.IntegrityError as e:
+    print("refused:", e)                                     ## The database protects its own rules.
+~out
+[('Riya',)]
+refused: CHECK constraint failed: mark <= 100
+~detail
+**Replication** copies the same data to several machines: safety and faster reads. **Sharding** splits different data over machines: more space and more writes.
+A replica is **not a backup**: if you delete something by mistake, it is deleted there too.
+~world Replication: three copies of one book in three libraries. Sharding: books A–K here, L–Z there.
+~iq
+SQLite or PostgreSQL? :: SQLite for one user or a small app, because it is only a file. PostgreSQL if many people write at the same time and I need rights and big data.
+What is an object-oriented database? :: It stores objects with their classes and links directly, without turning them into tables. An ORM solves the same problem with a relational database.
+What is a multi-model database? :: One system that supports several models, such as documents and graphs.
+~mis
+Calling a replica a backup
+~rev
+File, tables, documents, graph
+~quiz
+A mobile app needs a small local database: :: SQLite :: Neo4j cluster :: PostgreSQL server :: Hadoop :: One file, no server.
+“Friends of friends” is easy in :: Neo4j :: SQLite :: Redis :: Excel :: It follows arrows.
+
+=== Big Data: Spark and the Data Lake | I | 9 | Data
+~def Data is **big** when one computer isn't enough. **Spark** shares the work over many computers. A **data lake** stores everything as it is.
+~dia chain The way of a data engineer
+Sources :: App, shop, sensors
+Load :: Every hour, or as a stream
+Lake: raw :: Never change it
+Lake: clean :: Repaired, checked
+Warehouse :: Tidy tables for questions
+Dashboard and models :: Analysts, ML engineers
+~code python
+from collections import Counter
+from functools import reduce
+parts = [["tea milk", "tea"], ["milk bread tea"]]                       ## Two "computers" with their own lines.
+mapped = [Counter(w for line in p for w in line.split()) for p in parts]   ## Map: each counts alone.
+print(mapped)
+print(reduce(lambda a, b: a + b, mapped))                                ## Reduce: put the results together.
+~out
+[Counter({'tea': 2, 'milk': 1}), Counter({'milk': 1, 'bread': 1, 'tea': 1})]
+Counter({'tea': 3, 'milk': 2, 'bread': 1})
+~dia versus Lake and warehouse
+Data lake | Data warehouse
+Everything, raw: logs, photos | Only tidy tables
+Schema when you read | Schema when you write
+Cheap | More expensive
+Data scientists | Analysts, managers
+Risk: a data swamp | Risk: slow to change
+~detail
+**The V's:** volume (much), velocity (fast), variety (many kinds), veracity (true?), value (useful?).
+**Spark is lazy:** `filter` and `select` only make a plan. The work starts with an **action** such as `count` or `show`.
+In PySpark: `df.groupBy("city").sum("price").show()`. **Shuffle** means moving rows between computers. It is the slow part.
+~world Counting all cars in a city: each friend counts one street (map), and you add it up (reduce).
+~iq
+Why is Spark faster than Hadoop MapReduce? :: It keeps data in memory between the steps, while MapReduce writes to the disk each time.
+What does a data engineer do? :: Builds the pipes: collect, clean, store, check, so that data arrives in time and is right.
+Transformation or action? :: Transformations such as filter only plan. Actions such as count start the work.
+~mis
+Using Spark for a file with 10,000 rows: Pandas is faster there
+~rev
+Map, shuffle, reduce
+Lake raw, warehouse tidy
+~quiz
+Which one starts the work in Spark? :: count() :: filter() :: select() :: withColumn() :: It is an action.
+Raw photos and logs belong in :: A data lake :: A warehouse :: A pie chart :: SQLite :: It takes everything as it is.
+
+=== Recommendation Systems | I | 10 | Data
+~def They guess **what you will like next**: by similar things, by similar people, or by both (**hybrid**).
+~dia versus Two ways
+Content-based | Collaborative
+Similar things | Similar people
+You liked an action film → more action films | People like you also liked X
+Works for a new film | A new film has no likes yet
+Always more of the same | Can surprise you
+~code python
+from math import sqrt
+likes = {"Riya": {"Dangal": 5, "Lagaan": 4, "Tumbbad": 1}, "Aman": {"Dangal": 5, "Lagaan": 5, "Swades": 5}, "Zoya": {"Tumbbad": 5, "Stree": 5, "Dangal": 1}}
+def similar(a, b):                                           ## Cosine similarity of two people.
+    dot = sum(likes[a][f] * likes[b][f] for f in likes[a].keys() & likes[b].keys())
+    size = lambda p: sqrt(sum(v * v for v in likes[p].values()))
+    return dot / (size(a) * size(b))
+me, score = "Riya", {}
+for other in likes:
+    if other == me: continue
+    s = similar(me, other)
+    print(other, round(s, 2))
+    for film, stars in likes[other].items():
+        if film not in likes[me]: score[film] = round(s * stars, 2)   ## Similar people count more.
+print(score)
+same_kind = {"Swades": 0.8, "Stree": 0.1}                    ## Content score: how near is it to her films?
+print("hybrid:", {f: round(0.6 * score[f] / 5 + 0.4 * same_kind[f], 2) for f in score})
+~out
+Aman 0.8
+Zoya 0.22
+{'Swades': 4.01, 'Stree': 1.08}
+hybrid: {'Swades': 0.8, 'Stree': 0.17}
+~table Problems
+Problem | Help
+Cold start: a new user | Ask for three favourites, show popular ones
+Cold start: a new film | Content-based
+Empty table (sparsity) | Matrix factorisation
+Always the same (filter bubble) | Mix in something new
+~world Your friend knows that you like spicy food (content). Your cousin has the same taste as you, so you order what she orders (collaborative).
+~iq
+What is a hybrid recommender? :: It joins content and collaborative scores, for example with weights. So it also works for new items and still surprises.
+What is the cold start problem? :: Without history there is nothing to compare for a new user or item.
+How do you measure it? :: Precision@K, recall@K or NDCG offline, and an A/B test with real users.
+~mis
+Recommending what the person has just bought
+~rev
+Things, people, both
+~quiz
+A brand-new film without ratings needs :: Content-based :: Collaborative :: Nothing works :: Deleting :: Its description is known.
+“People like you also bought” is :: Collaborative :: Content-based :: Clustering of photos :: Tabulation :: It uses other people.
+
+=== SDLC, Testing and Quality | B | 10 | Building software
+~def The **SDLC** (software development life cycle) is the way from an idea to a running program. **Testing** shows mistakes before the user does.
+~dia loop The life cycle
+Requirements :: What does the user need?
+Design :: Tables, screens, API
+Build :: Write the code
+Test :: Does it do the right thing?
+Release :: Give it to the users
+Care :: Repair, improve, and again
+~dia versus Waterfall and agile
+Waterfall | Agile (Scrum)
+All steps once, in a row | Small rounds of 2 weeks
+Plan is fixed | Plan can change
+User sees it at the end | User sees it every round
+Good if everything is clear | Good if things change
+~table Kinds of tests
+Test | Checks | Example
+Unit | One function | total([2, 3]) is 5
+Integration | Parts together | API writes into the database
+System | The whole program | Register, buy, pay
+Acceptance | The user is happy | The shop owner tries it
+Regression | Old things still work | All tests after every change
+Performance | Many users | 500 requests per second
+~code python
+def ticket(age):
+    if age < 0: raise ValueError("age")
+    return 0 if age < 6 else 50 if age < 18 else 100
+cases = [(0, 0), (5, 0), (6, 50), (17, 50), (18, 100)]     ## Test the borders: mistakes live there.
+for age, want in cases:
+    assert ticket(age) == want, age
+try:
+    ticket(-1)
+except ValueError:
+    print("wrong age is refused")
+print(len(cases) + 1, "tests passed")
+~out
+wrong age is refused
+6 tests passed
+~detail
+**Verification:** are we building it right? **Validation:** are we building the right thing?
+**Black box:** you only see input and output. **White box:** you know the code.
+**Severity** = how bad. **Priority** = how soon. A wrong logo on the home page: low severity, high priority.
+~world Building a house: talk, plan, build, inspect, move in, repair.
+~iq
+Explain the SDLC. :: Requirements, design, development, testing, deployment, maintenance. In agile these steps repeat in small rounds.
+QA or testing? :: Testing finds mistakes in the product. Quality assurance improves the way of working, so that fewer mistakes happen.
+What is regression testing? :: Running old tests again after a change, to see that nothing else broke.
+~mis
+Testing only the normal case and not the borders
+~rev
+Need, design, build, test, release, care
+~quiz
+Which test is for one function? :: Unit test :: System test :: Acceptance test :: Load test :: The smallest part.
+“Are we building the right thing?” is :: Validation :: Verification :: Compilation :: Regression :: Does it fit the need?
+
+=== Security, Login and Compliance | I | 11 | Building software
+~def Information security protects three things: **secret, correct, available** (CIA: confidentiality, integrity, availability).
+~dia versus Two words that everybody mixes up
+Authentication | Authorization
+Who are you? | What may you do?
+Password, fingerprint, code | Admin may delete, user may read
+First | Second
+Error 401 | Error 403
+~table API security: attack and protection
+Attack | What happens | Protection
+SQL injection | Text becomes a command | Parameters (?), never joined strings
+XSS | Foreign script on your page | Escape output
+Broken access | /orders/7 of somebody else | Check the owner in the backend
+Password guessing | 1,000 tries | Rate limit, second factor
+Stolen token | Used by others | HTTPS, short life
+Secrets in Git | Key is public | .env, change the key at once
+~code python
+import hashlib, hmac, os
+def store(password):
+    salt = os.urandom(16)                                                  ## Different for each user.
+    return salt, hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 200_000)   ## Slow on purpose.
+def check(password, salt, saved):
+    new = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 200_000)
+    return hmac.compare_digest(new, saved)
+salt, saved = store("mango-tree-42")
+print(check("mango-tree-42", salt, saved), check("mango", salt, saved))
+print("same password, same hash?", store("mango-tree-42")[1] == saved)     ## No, because of the salt.
+~out
+True False
+same password, same hash? False
+~detail
+**API design in short:** nouns in the address (`/orders/7`), the verb is the method (GET, POST, PUT, DELETE), clear status codes, versions (`/v1`), pages for long lists.
+**Compliance** means following rules: **DPDP Act** (personal data in India), **GDPR** (Europe), **ISO 27001** (security management), **PCI DSS** (card data). A **certification** is the proof by an auditor.
+~world A hotel. At the desk you show your passport: authentication. Your card opens only room 12: authorization.
+~iq
+Authentication or authorization? :: Authentication checks who you are. Authorization checks what you may do. Login first, then rights.
+Why hash passwords and not encrypt them? :: Encryption can be turned back with the key. A hash can't, so even a stolen database doesn't show the passwords directly.
+What is the principle of least privilege? :: Everybody gets only the rights that the job needs.
+~mis
+Checking the role only in the frontend
+~rev
+Who are you, what may you do
+Salt, slow hash, HTTPS
+~quiz
+You are logged in, but may not delete. The status is :: 403 :: 401 :: 404 :: 200 :: Known, but not allowed.
+What stops SQL injection? :: Parameters :: Longer passwords :: More tables :: CSS :: Data never becomes a command.
+
+=== People and Computers: HCI and HMI | B | 7 | Building software
+~def **HCI** asks how people and computers work well together. **HMI** is the panel between a person and a machine. **Human factors** fit things to people, not people to things.
+~table Four words
+Word | About | Example
+HCI | Computers and people | Is the button easy to find?
+HMI | Machines and people | The screen on a factory machine
+Human factors, ergonomics | Body and mind | Is the red stop button big enough?
+Customer experience (CX) | The whole way of a customer | Advert, shop, delivery, help
+~detail
+**Rules of good screens (after Jakob Nielsen):** show what is happening, use words that people know, let them undo, look the same everywhere, prevent mistakes, show instead of making them remember, help with errors in plain words.
+**CX is measured** with CSAT (happy?), NPS (would you recommend us?) and churn (how many leave?).
+**Usability test:** five people, one task, you watch and don't help.
+~code python
+answers = [10, 9, 9, 8, 7, 6, 3, 10, 9, 5]               ## "Would you recommend us?" 0 to 10
+fans = sum(a >= 9 for a in answers)
+critics = sum(a <= 6 for a in answers)                   ## 7 and 8 are neutral.
+print("NPS =", (fans - critics) * 100 // len(answers))
+~out
+NPS = 20
+~world A door with a handle says “pull”, a flat plate says “push”. If you need a sign, the door is badly designed.
+~iq
+What is the difference between UI, UX and CX? :: UI is the screen, UX is how it feels to use the product, CX is the whole way with the company.
+How do you test usability? :: Give a few people a real task, watch where they stop, repair it, and test again.
+~mis
+Thinking “pretty” is the same as “easy to use”
+~rev
+Show, undo, same, simple words
+~quiz
+The touch panel of a machine is an :: HMI :: NPS :: SDK :: ETL :: Human-machine interface.
+“Undo” helps because :: People make mistakes :: It is fast :: It looks nice :: It saves power :: Nobody is afraid to try.
+
+=== CRM and CMS Projects | B | 8 | Building software
+~def A **CRM** stores everything about customers. A **CMS** (web content management system) lets you change a website without code, such as WordPress.
+~table Three words that sound the same
+Word | Meaning | Example
+Implementation | Bring the CRM into a company | Plan, move the data, teach the team
+Customization | Make it fit | New field “size of the company”, own steps for a sale
+Integration | Connect it | Email, website form, billing
+~dia chain Bringing a CRM into a company
+Ask :: How do you sell today?
+Set up :: Users, roles, fields
+Move data :: Clean first, then import
+Connect :: Email, website, billing
+Teach :: Short training, one contact person
+Measure :: Is it used every day?
+~code python
+import json
+form = '{"Name": "Riya Shah", "E-Mail": "RIYA@X.IN "}'                 ## Comes from the website.
+names = {"Name": "full_name", "E-Mail": "email"}                         ## Mapping: their words, our words.
+crm = {"riya@x.in": {"full_name": "R. Shah", "calls": 2}}
+data = {names[k]: v.strip() for k, v in json.loads(form).items()}
+key = data["email"] = data["email"].lower()                              ## Same person? Compare a clean email.
+crm.setdefault(key, {}).update(data)                                     ## Update, don't make a double.
+print(crm)
+~out
+{'riya@x.in': {'full_name': 'Riya Shah', 'calls': 2, 'email': 'riya@x.in'}}
+~world A CRM is the shopkeeper's memory. A CMS is a notice board: anybody with the key can pin a new sheet.
+~iq
+What does CRM integration mean? :: Connecting the CRM with other systems, usually through APIs or webhooks, so that data doesn't have to be typed twice.
+What is a headless CMS? :: It only stores the content and gives it out through an API. The website or the app decides how it looks.
+Why do CRM projects fail? :: Bad data, too many fields, and people who don't use it. So: start small and train the team.
+~mis
+Importing old data without cleaning: then every customer is there twice
+~rev
+Implement, customize, integrate
+~quiz
+A new field for your company is :: Customization :: Integration :: Replication :: Compilation :: You make it fit.
+WordPress is a :: CMS :: CRM :: IDE :: GPU :: It manages content.
+
+=== Azure Machine Learning and AI Jobs | I | 8 | Work life
+~def **Azure Machine Learning** is Microsoft's workshop in the cloud: data, training, model list and web address in one place.
+~dia chain From data to a web address
+Workspace :: The project room
+Data asset :: Named and versioned data
+Compute :: Rent a machine, it switches off alone
+Job :: Your training script runs there
+Model registry :: Version 1, 2, 3
+Endpoint :: An address that answers
+~table Same idea in three clouds
+Need | Azure | AWS | Google Cloud
+ML workshop | Azure Machine Learning | SageMaker | Vertex AI
+Files | Blob Storage | S3 | Cloud Storage
+Functions | Azure Functions | Lambda | Cloud Run functions
+~table Who does what?
+Job | Main work | Shows it with
+Data engineer | Pipes and storage | A pipeline that runs every night
+Data scientist | Questions and models | An analysis with a decision
+ML engineer | Models that run safely | A model behind an API with tests
+AI engineer | Apps with ready models | A RAG chatbot with sources
+~detail
+**Visual Studio Code** is a light editor for every language. **Visual Studio** is a big IDE, mainly for C# and C++. They aren't the same.
+Names in the cloud change often. Look at the official page before an interview.
+~world Renting a kitchen: you bring the recipe, use the big oven for two hours, and pay only for that time.
+~iq
+Why train in the cloud? :: Big machines for a short time, everything is versioned, and the team works in one place.
+AI engineer or ML engineer? :: An ML engineer trains and runs models. An AI engineer builds apps with ready models, prompts and RAG. Many companies mix the two.
+~mis
+Forgetting to switch off the machine: it costs money
+~rev
+Data, compute, job, registry, endpoint
+~quiz
+Which one is Amazon's? :: SageMaker :: Vertex AI :: Azure ML :: Colab :: AWS belongs to Amazon.
+An endpoint is :: An address that answers :: A training script :: A bill :: A label :: Apps send data there.
+
+=== Soft Skills: Presenting, Solving, Creating | B | 7 | Work life
+~def Presentation, problem solving and creativity can be **practised like code**: small steps, again and again.
+~table Show it, don't say it
+Skill | Weak | Strong
+Presentation | “I have good communication skills” | “I explained our project to 60 people in 8 minutes”
+Problem solving | “I solve problems” | “Search took 4 s. I added an index: 0.3 s”
+Creativity | “I am creative” | “We had no photos, so we drew the products ourselves”
+~how
+Presentation :: One idea per slide, big letters
+First sentence :: The problem, not your name
+Middle :: Three points
+Show :: One example or a demo
+End :: What should people remember?
+Questions :: “I don't know, but I would check …”
+~dia chain Solving a problem (after George Pólya)
+Understand :: Say it in your own words
+Plan :: Have I seen something similar?
+Do it :: One step after another
+Look back :: Is it right? Can it be simpler?
+~world Learning to swim: nobody learned it from a book alone.
+~iq
+Tell me about a problem that you solved. :: Use STAR: situation, task, action, result. Two sentences for the action, one number for the result. Use only a true story.
+How do you prepare a presentation? :: I ask who listens, choose one message, build three points, and practise aloud with a clock.
+~mis
+Reading the slides aloud
+Inventing a number: the next question will find it
+~rev
+Problem, three points, one demo, one message
+~quiz
+What comes last in Pólya's four steps? :: Look back :: Plan :: Understand :: Do it :: Check and make it simpler.
+Best proof of a skill? :: A true example :: A long list :: A big word :: Five stars :: Facts stay in the memory.
+
+=== Every Skill in One Table | B | 15 | Work life
+~def A long skill list is only useful if **you can say one good sentence about each word**. Here is that sentence, and where to learn more.
+~why Cover the second column with your hand. If you can't explain a word, learn it or take it out of your profile.
+~table AI and machine learning
+Skill | In one line | Learn it in
+Artificial Intelligence | Machines do things that need thinking | AI & ML
+Artificial Intelligence Engineer | Builds apps with AI models | Azure and AI Jobs
+Machine Learning | Learns rules from examples | ML Algorithms
+Machine Learning Algorithm | The recipe that learns | ML Algorithms
+Machine Learning Engineer | Makes models run safely | Azure and AI Jobs
+Machine Learning Software | Tools such as scikit-learn, MLflow | Python Libraries
+Supervised Learning | With answers | ML Algorithms
+Unsupervised Learning | Without answers | ML Algorithms
+Semi Supervised Learning | A few answers | ML Algorithms
+Reinforcement Learning | By reward | ML Algorithms
+Decision Trees | One question after another | ML Algorithms
+Principal Component Analysis | Many columns become few | ML Algorithms
+Regularization Techniques | Stop learning by heart: L1, L2, dropout | Deep Learning
+Transfer Learning | Start with a trained model | Deep Learning
+Deep Learning | Networks with many layers | Deep Learning
+Neural Networks | Small helpers in rows | ML Algorithms
+Artificial Neural Networks | The simple, fully connected kind | Deep Learning
+Neural Network Architecture | How the layers are arranged | Deep Learning
+Long Short Term Memory | A cell with gates that remembers | Deep Learning
+Long Short Term Memory Networks | RNNs built from such cells | Deep Learning
+TensorFlow | Google's deep learning library | Python Libraries
+Scikit Learn | Classic ML in Python | Python Libraries
+Microsoft Azure Machine Learning | ML workshop in the cloud | Azure and AI Jobs
+Recommendation Systems | What will you like next? | Recommendation Systems
+Hybrid Recommendation Systems | Things and people together | Recommendation Systems
+~table Language and pictures
+Skill | In one line | Learn it in
+Natural Language Processing | Computers work with text | NLP & RAG
+Large Language Models | Guess the next word, very well | AI & ML
+Transformers | Networks with attention | Advanced Deep Learning
+Prompt Engineering | Ask an AI clearly | NLP & RAG
+Text Analysis | Find facts and mood in text | NLP & RAG
+Text Mining | Find patterns in many texts | Data Mining
+Data Tokenization | Cut text into pieces. In security: replace secrets with a stand-in | NLP & RAG
+Data Lemmatization | running → run | NLP & RAG
+Data Retrieval | Get the right data back | Information Retrieval
+Computer Vision | Computers understand pictures | Computer Vision
+Computer Vision Toolkit | OpenCV, YOLO, Pillow | Python Libraries
+OpenCV | Library for pictures and video | Computer Vision
+Image Processing | Change a picture: blur, edges | Computer Vision
+Image Recognition | What is in the picture? | Computer Vision
+Image Classification | One label for the picture | Deep Learning
+Face Detection | Where is a face? Not: whose | Computer Vision
+~table Data
+Skill | In one line | Learn it in
+Data Science | From a question to a decision | Data Science
+Data Science Toolkit | Python, SQL, Pandas, notebooks | Python Libraries
+Data Science Workflow | Question, data, model, use | Data Science
+Data Engineer | Builds the pipes for data | Big Data
+Data Mining | Find patterns in much data | Data Mining
+Data Mining Software | Weka, Orange, RapidMiner | Data Mining
+Data Cleaning | Repair wrong and missing values | Data Mining
+Hypothesis Testing | Real, or only chance? | Statistics
+Pandas | Tables in Python | Python Libraries
+NumPy | Fast arrays | Python Libraries
+Matplotlib | Charts in Python | Python Libraries
+Power BI | Dashboards by Microsoft | Data Analytics
+Big data | Too much for one computer | Big Data
+Data Lake | Raw data, everything in one place | Big Data
+Apache Spark | Many computers work together | Big Data
+~table Databases
+Skill | In one line | Learn it in
+Relational Database | Tables with keys | SQL & DBMS
+Relational Database Management | Care for tables, rights, backups | SQL & DBMS
+Relational Database Management System | The program: MySQL, PostgreSQL | SQL & DBMS
+Sql | The language for tables | SQL & DBMS
+SQL Programming | Queries, procedures, triggers | SQL & DBMS
+PostgreSQL Database Management | A strong free database | Databases of Every Kind
+SQLite | A database in one file | Databases of Every Kind
+NoSQL | Not only tables | NoSQL
+NoSQL Database | Documents, keys, columns, graphs | NoSQL
+NoSQL Database Management System | The program: MongoDB, Redis | NoSQL
+MongoDB NoSQL Database Management System | Documents like JSON | NoSQL
+MongoDB Administration | Users, backup, indexes, copies | Databases of Every Kind
+Neo4j Database Administration | The same for a graph database | Databases of Every Kind
+Object Oriented Database Management System | Stores objects directly | Databases of Every Kind
+Multi Model Database Management System | Several models in one | Databases of Every Kind
+Replication | The same data on several machines | NoSQL
+Data Replication | Copying it and keeping it equal | NoSQL
+~table Programming and web
+Skill | In one line | Learn it in
+Python Programming Language | Easy to read, good for data | Python
+C Programming | Fast, you manage the memory | C Programming Basics
+JavaScript Programming | The language of the browser | Web Development
+TypeScript Programming | JavaScript with types | TypeScript
+Node.js | JavaScript on the server | Node.js
+Npm Package Manager | Brings packages | TypeScript
+React Native | Phone apps with React | TypeScript
+HTML | Structure of a page | Web Development
+Hypertext Markup Language | The long name of HTML | Web Development
+CSS | Look of a page | Web Development
+Cascading Style Sheets | The long name of CSS | Web Development
+Web development | Frontend and backend | Web Development
+Frontend Development | What the user sees | Web Development
+Frontend Frameworks | React, Angular, Vue | Web Development
+Web Content Management System | Change a site without code | CRM and CMS
+Application Programming Interface | How programs talk to each other | Web Development
+Application Programming Interface Design | Clear addresses, methods, codes | Security, Login
+API Security | Who may ask for what? | Security, Login
+Data Structures | Ways to store data | DSA
+Algorithms | Steps to solve a problem | DSA
+Data Structures & Algorithms | Both together | DSA
+Object Oriented Programming | Classes and objects | OOP
+~table Computers, software and tools
+Skill | In one line | Learn it in
+Computer Science | How computers calculate | OS and DSA
+Computer Systems | Processor, memory, operating system | Operating Systems
+Information Technology | Computers for a company | Cloud & Tools
+Operating Systems | Shares the machine among programs | Operating Systems
+Multithreading | Many workers, one memory | Processes, Threads
+Multiprocessing | Many workers, own memory | Processes, Threads
+Deadlock | All wait for each other | Operating Systems
+Deadlock Detection | Find the circle | Processes, Threads
+Software Engineering | Build software with a plan | SDLC, Testing
+Software Development | Write, test, release | SDLC, Testing
+Software Development Life Cycle | From need to care | SDLC, Testing
+Testing and Quality Assurance | Find mistakes, and prevent them | SDLC, Testing
+Git | Saves every version | Git & GitHub
+Git Version Control | Commits, branches, merges | Git & GitHub
+Git Version Control System | The same tool, long name | Git & GitHub
+Version Control System | Tools such as Git, SVN | Git & GitHub
+GitHub | Git in the web, for teams | Git & GitHub
+Kubernetes | Looks after many containers | Cloud & Tools
+Visual Studio Code | Light editor | Cloud & Tools
+Visual Studio | Big IDE for C# and C++ | Azure and AI Jobs
+~table Security, devices and people
+Skill | In one line | Learn it in
+Authentication | Who are you? | Security, Login
+Authentication and Authorization | Who are you, what may you do? | Security, Login
+Cybersecurity Information Security | Secret, correct, available | Security, Login
+Certification and Compliance | Follow rules, and prove it | Security, Login
+Internet of Things | Things with internet | IoT, Arduino
+Internet of Things Protocol | MQTT, CoAP, LoRaWAN | IoT, Arduino
+Internet of Things Data Processing | Clean, sum up, alarm | IoT, Arduino
+Arduino | A board to learn with | IoT, Arduino
+Embedded systems | A computer inside a thing | IoT, Arduino
+Human Computer Interaction | People and computers | HCI and HMI
+Human Machine Interface | The panel of a machine | HCI and HMI
+Human Factors Engineering | Fit things to people | HCI and HMI
+Customer Experience | The whole way of a customer | HCI and HMI
+CRM Implementation | Bring a CRM into a company | CRM and CMS
+CRM Customization | Make it fit | CRM and CMS
+CRM Integration | Connect it with other tools | CRM and CMS
+Presentation Skills | Explain clearly | Soft Skills
+Problem Solving | Understand, plan, do, check | Soft Skills
+Creativity | A new way when the old one fails | Soft Skills
+~world A menu with 200 dishes makes you doubt the kitchen. A menu with 15 good ones makes you hungry.
+~iq
+You list many skills. Which one do you know best? :: Choose one, and prove it: what I built, one difficult part, and how I solved it.
+What do you say about a skill that you only know from reading? :: The truth: “I know the idea and tried a small example. I haven't used it in a project yet.”
+~mis
+Listing the same skill three times: HTML, Hypertext Markup Language, web development
+Listing a skill because it sounds good
+~rev
+One sentence and one proof for each skill
+~quiz
+Which skill belongs in your profile? :: One you can show :: One you have heard of :: Every one :: The longest word :: Interviewers ask about what they read.
+Authentication and authorization are :: Two different things :: The same :: Two databases :: Two languages :: Who are you, and what may you do?

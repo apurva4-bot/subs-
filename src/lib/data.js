@@ -19,6 +19,12 @@ import nosql from '../content/nosql.txt?raw'
 import ir from '../content/ir.txt?raw'
 import git from '../content/git.txt?raw'
 import oop from '../content/oop.txt?raw'
+import rm from '../content/rm.txt?raw'
+import dm from '../content/dm.txt?raw'
+import adl from '../content/adl.txt?raw'
+import ml from '../content/ml.txt?raw'
+import lib from '../content/lib.txt?raw'
+import skill from '../content/skill.txt?raw'
 import glossary from '../content/glossary.txt?raw'
 import interview from '../content/interview.txt?raw'
 import qbank from '../content/questions.txt?raw'
@@ -45,6 +51,12 @@ export const SUBJECTS = [
   { id: 'dl', name: 'Deep Learning', view: 'groups', raw: dl, intro: 'ANN, CNN and RNN, built with TensorFlow and PyTorch.', goals: ['Count the parameters of a network', 'Write the PyTorch training loop from memory', 'Compare TensorFlow and PyTorch fairly'] },
   { id: 'cv', name: 'Computer Vision', view: 'path', raw: cv, intro: 'OpenCV, image processing and YOLO, starting from pixels.', goals: ['Explain an image as an array', 'List the steps to count objects in a photo', 'Explain YOLO, IoU and NMS'] },
   { id: 'cloud', name: 'Cloud, MLOps & Tools', view: 'groups', raw: cloud, intro: 'AWS, Docker, Kubernetes, MLflow, Streamlit, deployment and Git.', goals: ['Compare IaaS, PaaS and SaaS', 'Explain image, container and pod', 'Describe how a web app goes live'] },
+  { id: 'ml', name: 'ML Algorithms, Like You Are Five', view: 'groups', topics: { 'Start here': 'Start here', 'Predict a number': 'Numbers', 'Choose a group': 'Groups with labels', 'Many models together': 'Teams of models', 'Find groups': 'Clusters', 'Fewer columns': 'Fewer columns', 'Special ways to learn': 'Special ways', 'Choose and check': 'Which one?' }, raw: ml, intro: 'Every classic algorithm as a small story, then by hand, then in code.', goals: ['Explain each algorithm with one everyday picture', 'Calculate a small example on paper', 'Choose an algorithm and say why'] },
+  { id: 'lib', name: 'Python Libraries for AI', view: 'groups', topics: { 'Overview': 'Map', 'Data': 'Data and charts', 'Machine learning': 'Machine learning', 'Deep learning': 'Deep learning and more' }, raw: lib, intro: 'Which box of tools for which job, from NumPy to PyTorch and FastAPI.', goals: ['Name the right library for a job', 'Write the five most important lines of each', 'Build a full scikit-learn pipeline'] },
+  { id: 'adl', name: 'Advanced Deep Learning', exam: true, view: 'groups', topics: { 'Unit 1: Training and optimization': 'Unit 1', 'Unit 2: Computer vision': 'Unit 2', 'Unit 3: Large language models': 'Unit 3', 'Unit 4: Generative AI': 'Unit 4', 'Unit 5: RL, deployment and responsibility': 'Unit 5', 'Lab: ten practicals': 'Lab' }, raw: adl, intro: 'A full semester 7 syllabus, unit by unit, with all ten practicals.', goals: ['Explain each topic of the five units in easy words', 'Do the small calculations by hand', 'Finish the lab file with your own results'] },
+  { id: 'dm', name: 'Data Mining', exam: true, view: 'groups', topics: { 'Basics': 'CO1: Basics', 'Preprocessing': 'CO2: Preprocessing', 'Association rules': 'CO3: Rules' }, raw: dm, intro: 'All 19 questions of the question bank, with worked examples.', goals: ['Draw the life cycle and explain each step', 'Clean a dirty table with a plan', 'Do Apriori and FP-Growth by hand'] },
+  { id: 'rm', name: 'Research Methodology', exam: true, view: 'groups', topics: { 'Unit 1: Research basics': 'Unit 1', 'Unit 2: Literature and problem': 'Unit 2', 'Unit 3: Design and data': 'Unit 3', 'Unit 4: Analysis and report': 'Unit 4' }, raw: rm, intro: 'All 39 questions of the question bank in four units, in easy words.', goals: ['Draw the research process from memory', 'Write a clear research problem', 'Calculate mean, median, mode, range and SD'] },
+  { id: 'skill', name: 'Tech Skills Explained', view: 'groups', topics: { 'Devices': 'IoT', 'Programming': 'Programming', 'Data': 'Data', 'Building software': 'Building software', 'Work life': 'Work life' }, raw: skill, intro: 'IoT, C, TypeScript, Spark, security, HCI, CRM and more, plus one line for each of 134 skills.', goals: ['Say one true sentence about each skill', 'Know which skills you can prove', 'Tell similar words apart'] },
 ].map(s => {
   const pages = parse(s.raw, 'learn/' + s.id).map(p => ({ ...p, subject: s.id, subjectName: s.name, accent: s.id }))
   return { ...s, raw: undefined, pages }
@@ -118,7 +130,7 @@ export function search(q) {
 }
 
 // Suggested order for "Recommended next": the interview-critical chapters first.
-const PATH = ['python', 'dsa', 'sql', 'oop', 'git', 'node', 'web', 'nlp', 'ai', 'ds', 'nosql', 'ir', 'data', 'stats', 'dl', 'cv', 'cloud', 'os', 'java']
+const PATH = ['python', 'dsa', 'sql', 'oop', 'git', 'node', 'web', 'nlp', 'ai', 'ds', 'nosql', 'ir', 'data', 'stats', 'dl', 'cv', 'cloud', 'os', 'java', 'ml', 'lib', 'dm', 'rm', 'adl', 'skill']
 export function recommend(s) {
   const weak = CHAPTERS.find(p => { const z = s['quiz:' + p.id]?.v; return z && z.last / z.total < 0.6 })
   if (weak) return { page: weak, why: 'Your last quiz score here was under 60%. A quick re-read will fix it.' }

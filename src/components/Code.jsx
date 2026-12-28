@@ -11,6 +11,7 @@ const KW = {
   sql: 'SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE DROP ALTER ADD PRIMARY KEY FOREIGN REFERENCES NOT NULL UNIQUE CHECK DEFAULT GROUP BY HAVING ORDER ASC DESC LIMIT OFFSET JOIN INNER LEFT RIGHT FULL OUTER CROSS ON AS AND OR IN IS LIKE BETWEEN EXISTS DISTINCT COUNT SUM AVG MIN MAX CASE WHEN THEN ELSE END VIEW INDEX TRIGGER PROCEDURE BEGIN COMMIT ROLLBACK SAVEPOINT GRANT REVOKE TRUNCATE INT INTEGER VARCHAR DECIMAL DATE UNION ALL OVER PARTITION WITH FOR EACH ROW AFTER BEFORE CALL DELIMITER CASCADE CONSTRAINT DENSE_RANK RANK ROW_NUMBER START TRANSACTION',
   js: 'async await break case catch class const continue default delete do else export extends false finally for from function if import in instanceof let new null of return static super switch this throw true try typeof undefined var while',
 }
+KW.ts = KW.js + ' type interface number string boolean any'; KW.c = 'break case char const continue default do double else float for if int long return short sizeof static struct switch unsigned void while include'
 KW.jsx = KW.js; KW.javascript = KW.js
 const esc = { html: /(<!--[\s\S]*?-->)|("[^"\n]*")|(<\/?[\w-]+|\/?>)|(\b\d+\b)/g, css: /(\/\*[\s\S]*?\*\/)|("[^"\n]*"|'[^'\n]*')|([.#]?[\w-]+(?=\s*\{)|[\w-]+(?=\s*:))|(#[0-9a-f]{3,6}\b|\b\d+[a-z%]*)/gi }
 export function highlight(src, lang) {
@@ -27,7 +28,7 @@ export function highlight(src, lang) {
   }
   out.push(src.slice(last)); return out
 }
-export const langName = l => ({ js: 'JavaScript', jsx: 'React', sql: 'SQL', html: 'HTML', css: 'CSS', bash: 'Terminal and config', text: 'Formulas and settings' }[l] || l[0].toUpperCase() + l.slice(1))
+export const langName = l => ({ js: 'JavaScript', ts: 'TypeScript', jsx: 'React', sql: 'SQL', html: 'HTML', css: 'CSS', bash: 'Terminal and config', text: 'Formulas and settings' }[l] || l[0].toUpperCase() + l.slice(1))
 /** Highlighted code as an array of lines, so each line can have a number and wrap on a phone. */
 export function lines(src, lang) {
   const out = [[]]

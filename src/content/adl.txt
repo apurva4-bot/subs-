@@ -1,0 +1,1162 @@
+=== AdamW and LAMB | I | 9 | Unit 1: Training and optimization
+~def An optimizer decides **how each weight is changed**. AdamW and LAMB are the ones used for big models.
+~dia chain How we got there
+SGD :: One step downhill, same size for all
+Momentum :: Keeps rolling like a ball
+Adam :: Own step size for each weight
+AdamW :: Adam, but weight decay done right
+LAMB :: AdamW, plus a check for each layer
+~detail
+**Weight decay** pulls weights a little towards 0, so the model stays simple. In plain Adam with L2, this pull is divided by the gradient size, so weights with big gradients hardly get any. **AdamW takes it out** and subtracts it directly (decoupled weight decay).
+**LAMB** is for **very large batches**. It compares the size of a layer's weights with the size of its update (the **trust ratio**), so no layer jumps too far.
+~code python
+from math import sqrt
+w, m, v = 5.0, 0.0, 0.0
+lr, b1, b2, decay = 0.1, 0.9, 0.999, 0.01
+for t in range(1, 101):
+    g = 2 * (w - 2)                                  ## The loss is (w - 2)². The best w is 2.
+    m = b1 * m + (1 - b1) * g                        ## Average direction.
+    v = b2 * v + (1 - b2) * g * g                    ## Average size of the gradient.
+    mh, vh = m / (1 - b1 ** t), v / (1 - b2 ** t)    ## Correct the start at 0.
+    w -= lr * mh / (sqrt(vh) + 1e-8) + lr * decay * w   ## Adam step, and decay on its own.
+    if t in (1, 10, 30, 100): print(t, round(w, 3))
+~out
+1 4.895
+10 3.97
+30 2.34
+100 1.999
+~world Walking down a hill in fog. Momentum: you keep your speed. Adam: small steps where it is steep. AdamW: you also throw away heavy things from your bag. LAMB: every leg checks that its step isn't too long.
+~table Which one?
+Optimizer | Use it for
+SGD with momentum | CNNs, often good final accuracy
+AdamW | Transformers, the usual start
+LAMB | Huge batches on many GPUs
+~iq
+What is the difference between Adam and AdamW? :: AdamW separates weight decay from the gradient step, so every weight is pulled to 0 in the same way. It often generalises better.
+What is LAMB for? :: For training with very large batches. A trust ratio per layer keeps the steps stable.
+~mis
+Saying weight decay and learning rate decay are the same
+~rev
+AdamW: decay on its own. LAMB: trust ratio per layer
+~quiz
+The W in AdamW stands for :: Weight decay :: Warmup :: Width :: Window :: It is decoupled from the gradient.
+Batch size 32,000 on many GPUs: try :: LAMB :: Plain SGD :: Lasso :: PCA :: It was made for large batches.
+
+=== Learning Rate Schedules and Warmup | I | 7 | Unit 1: Training and optimization
+~def The learning rate shouldn't stay the same. **Start small, go up, then slowly go down.**
+~dia chain Warmup and cosine
+Warmup :: From 0 to the full rate in the first few percent of the steps
+Full speed :: The big steps in the beginning
+Cosine :: Slowly down, like the side of a hill
+End :: Almost 0: only fine corrections
+~code python
+from math import cos, pi
+def rate(step, total=100, warm=10, top=0.001):
+    if step < warm:
+        return top * step / warm                          ## Warmup: straight up.
+    part = (step - warm) / (total - warm)                 ## 0 at the top, 1 at the end.
+    return top * 0.5 * (1 + cos(pi * part))               ## Cosine: smoothly down.
+for s in (0, 5, 10, 30, 55, 80, 100):
+    print(f"{s:3} {rate(s):.5f} " + "#" * round(rate(s) * 30000))
+~out
+  0 0.00000 
+  5 0.00050 ###############
+ 10 0.00100 ##############################
+ 30 0.00088 ##########################
+ 55 0.00050 ###############
+ 80 0.00012 ####
+100 0.00000
+~world Driving: start slowly, drive fast on the road, and brake gently before you park.
+~table Other schedules
+Name | How
+Step decay | Every 30 epochs divided by 10
+Exponential | A little less each epoch
+Cosine with restarts | Down, up again, down
+Reduce on plateau | Only when nothing gets better
+One cycle | Up once, down once
+~iq
+Why warmup? :: At the start the weights are random and Adam's averages are not reliable. Big steps could destroy the training.
+Why cosine? :: It keeps big steps for long and ends with very small ones, without sudden jumps.
+~mis
+Calling scheduler.step() at the wrong place: per batch or per epoch must fit the schedule
+~rev
+Up, stay, gently down
+~quiz
+Warmup helps most :: At the start :: At the end :: During testing :: Never :: The weights are still random.
+At the end of a cosine schedule, the rate is :: Almost 0 :: At its maximum :: Negative :: Random :: Only fine corrections.
+
+=== Gradient Clipping and Mixed Precision | I | 9 | Unit 1: Training and optimization
+~def **Clipping** cuts gradients that are too big. **Mixed precision** calculates with half as many bits, so it is faster and needs less memory.
+~detail
+**Clipping by norm:** if the length of the gradient is 10 and the limit is 1, divide everything by 10. The direction stays, only the step gets shorter.
+**Mixed precision:** multiplications in 16 bits (float16 or bfloat16), sensitive parts such as sums in 32 bits.
+**Loss scaling:** float16 can't store very small numbers, so they become 0. Multiply the loss by a big number, and divide the gradients afterwards. bfloat16 usually doesn't need it.
+~code python
+import numpy as np
+g = np.array([6.0, 8.0])                       # length 10
+limit = 1.0
+g = g * min(1, limit / np.linalg.norm(g))      # shorter, same direction
+print("clipped:", g)
+tiny = np.float16(1e-8)
+print("float16 stores 0.00000001 as", tiny)
+print("with loss scaling:", np.float16(1e-8 * 65536) > 0)
+print("memory:", np.zeros(1000, "float32").nbytes, "->", np.zeros(1000, "float16").nbytes)
+~out
+clipped: [0.6 0.8]
+float16 stores 0.00000001 as 0.0
+with loss scaling: True
+memory: 4000 -> 2000
+~table More tricks for stable training
+Problem | What helps
+Loss becomes NaN | Smaller rate, clipping, check the data
+Gradients vanish | Residual connections, normalisation, ReLU
+Not enough memory | Mixed precision, gradient accumulation, checkpointing
+Batch must be small | Add up gradients of 4 batches, then one step
+~world Clipping: a leash for a dog that runs too fast. Mixed precision: you write the shopping list in short words, but the bank transfer in full.
+~iq
+What is gradient clipping, and why? :: It limits the length of the gradient, so one bad batch can't throw the weights far away. It is common for RNNs and transformers.
+What is loss scaling? :: The loss is multiplied by a big factor, so that small gradients don't become 0 in float16. Before the step, the gradients are divided again.
+~mis
+Clipping before unscaling the gradients in mixed precision
+~rev
+Clip = same direction, shorter
+16 bits for speed, 32 for care
+~quiz
+Clipping by norm changes :: The length only :: The direction only :: The labels :: The data :: All values are divided by the same number.
+float16 needs how much memory compared with float32? :: Half :: The same :: Double :: A tenth :: 2 bytes instead of 4.
+
+=== Hyperparameter Tuning | I | 8 | Unit 1: Training and optimization
+~def Hyperparameters are **the buttons that you set before training**: learning rate, batch size, layers. Tuning is finding good settings.
+~table Four ways to search
+Way | Idea | Good | Weak
+Grid search | Try all combinations | Simple | 4 buttons with 5 values = 625 runs
+Random search | Try random ones | Often better than grid | Pure luck
+Bayesian (Optuna) | Learns from earlier tries | Few runs | More complex
+Hyperband | Start many, stop the bad ones early | Saves time | Slow starters lose
+~code python
+import random
+random.seed(4)
+def score(lr, drop):                                    ## Pretend training. The best point is 0.01 and 0.2.
+    from math import log10
+    return round(1 - 0.1 * abs(log10(lr) + 2) - 0.5 * abs(drop - 0.2), 3)
+grid = [(lr, d) for lr in (0.1, 0.001, 0.0001) for d in (0.0, 0.3, 0.5)]
+rand = [(10 ** random.uniform(-4, -1), random.uniform(0, 0.5)) for _ in range(9)]   ## Learning rate on a log scale.
+print("grid  ", max(score(*x) for x in grid))
+print("random", max(score(*x) for x in rand))
+~out
+grid   0.85
+random 0.93
+~world Finding the best tea: grid tries every sugar with every milk. Random tries nine cups. Bayesian remembers which cup was good, and tries something near it.
+~iq
+Which hyperparameter do you tune first? :: The learning rate, on a log scale. It has the biggest effect.
+Why is random search often better than grid? :: Usually only one or two buttons matter. Random search tries many different values of each, while a grid repeats the same few.
+Parameter or hyperparameter? :: Parameters are learned, such as weights. Hyperparameters are set by me.
+~mis
+Tuning on the test set: use a validation set
+~rev
+Learning rate first, log scale
+~quiz
+Which one stops bad runs early? :: Hyperband :: Grid :: Random :: PCA :: It saves time for the good ones.
+A weight in a layer is a :: Parameter :: Hyperparameter :: Label :: Schedule :: It is learned.
+
+=== Distributed Training | A | 9 | Unit 1: Training and optimization
+~def Distributed training uses **many GPUs together**, because the data or the model is too big for one.
+~dia map Ways to share the work
+# Share the data
+Data parallel :: Every GPU has the whole model and its own part of the batch
+# Share the model
+Model parallel :: Layers 1–10 here, 11–20 there
+Pipeline parallel :: Like a factory line
+Tensor parallel :: One big matrix cut into pieces
+# Share everything
+FSDP, ZeRO :: Weights and optimizer values are split over all GPUs
+~how
+1. Copy :: The same model on 4 GPUs
+2. Split :: 256 pictures, 64 for each
+3. Calculate :: Each GPU finds its own gradients
+4. All-reduce :: Everybody gets the average
+5. Step :: All make the same step, so all copies stay equal
+~code python
+data = [(1, 3), (2, 5), (3, 7), (4, 9)]                 ## y = 2x + 1
+def grad(w, part):
+    return sum(2 * (w * x + 1 - y) * x for x, y in part) / len(part)
+w = 0.0
+gpus = [data[:2], data[2:]]                              ## Two "GPUs", half of the batch each.
+each = [grad(w, part) for part in gpus]
+print("each GPU:", each)
+print("average :", sum(each) / 2, " one GPU alone:", grad(w, data))   ## Same result, half the time.
+time1, time4 = 100, 30
+print("speedup", round(time1 / time4, 2), "efficiency", f"{time1 / time4 / 4:.0%}")
+~out
+each GPU: [-10.0, -50.0]
+average : -30.0  one GPU alone: -30.0
+speedup 3.33 efficiency 83%
+~table Problems of large training
+Problem | Answer
+GPUs wait for each other | Fast network, equal parts
+Memory | FSDP, mixed precision, checkpointing
+A machine breaks | Save checkpoints often
+Large batch learns worse | Warmup, higher rate, LAMB
+Cost and energy | Measure first with a small run
+~world Four friends correct 200 exam papers. Each takes 50, then they compare and agree on one rule.
+~iq
+Data parallel or model parallel? :: Data parallel: whole model on each GPU, different data. Model parallel: the model is split, because it doesn't fit on one GPU.
+What are speedup and efficiency? :: Speedup is time on one GPU divided by time on N. Efficiency is speedup divided by N. 3.33 times faster with 4 GPUs is 83%.
+DataParallel or DistributedDataParallel in PyTorch? :: DDP. It uses one process per GPU and is faster, even on one machine.
+~mis
+Expecting 4 GPUs to be exactly 4 times faster
+~rev
+Copy, split, all-reduce, step
+~quiz
+All-reduce does what? :: Averages gradients over all GPUs :: Deletes data :: Makes the model smaller :: Loads pictures :: So all copies stay equal.
+The model doesn't fit on one GPU. You need :: Model parallel or FSDP :: Only data parallel :: A bigger batch :: More epochs :: The model itself must be split.
+
+=== DenseNet and EfficientNet | I | 8 | Unit 2: Computer vision
+~def **DenseNet**: every layer hears **all earlier layers**. **EfficientNet**: make the network **deeper, wider and sharper at the same time**.
+~dia versus Two ideas
+DenseNet | EfficientNet
+Connect everything | Grow everything in balance
+Joins the feature maps (concatenate) | Compound scaling
+Uses features again, few weights | Good accuracy for few calculations
+Needs much memory in training | B0 is small, B7 is big
+~detail
+**DenseNet:** a block with L layers has L(L + 1) / 2 connections instead of L. **ResNet adds** the old features, **DenseNet puts them side by side**. The **growth rate** k says how many new maps each layer brings.
+**EfficientNet:** depth × 1.2, width × 1.1, picture size × 1.15 for each step of φ. Together that is about **twice the calculations** per step.
+~code python
+L = 5
+print("normal network:", L, "connections, dense block:", L * (L + 1) // 2)
+channels, k = 64, 32
+for layer in range(1, 4):
+    print("layer", layer, "sees", channels, "maps")     ## Everything from before.
+    channels += k                                        ## It adds k new ones.
+a, b, g = 1.2, 1.1, 1.15                                 ## Depth, width, resolution.
+print("work per step: x", round(a * b ** 2 * g ** 2, 2)) ## Width and size count twice.
+~out
+normal network: 5 connections, dense block: 15
+layer 1 sees 64 maps
+layer 2 sees 96 maps
+layer 3 sees 128 maps
+work per step: x 1.92
+~world DenseNet: in a group chat everyone reads all the old messages. EfficientNet: a child grows in arms, legs and head together, not only in the legs.
+~iq
+What is the difference between ResNet and DenseNet? :: ResNet adds the input to the output. DenseNet concatenates all earlier outputs, so features are used again.
+What is compound scaling? :: Depth, width and resolution grow together with fixed ratios, controlled by one number.
+~mis
+Saying that DenseNet has more weights because it has more connections: it often has fewer
+~rev
+Dense: concatenate. Efficient: balance
+~quiz
+DenseNet joins features by :: Concatenation :: Addition :: Deleting :: Voting :: They lie side by side.
+EfficientNet scales :: Depth, width and size together :: Only depth :: Only width :: Only the data :: That is compound scaling.
+
+=== Vision Transformer and Swin | A | 10 | Unit 2: Computer vision
+~def A **Vision Transformer (ViT)** cuts the picture into **small tiles and reads them like words**. **Swin** looks only inside small windows, and then shifts the windows.
+~dia chain ViT step by step
+Picture :: 224 × 224
+Cut :: Tiles of 16 × 16, so 14 × 14 = 196 tiles
+Flatten and project :: Each tile becomes a vector of 768 numbers
+Add position :: Tile 5 is top left
+Class token :: One extra empty word, so 197
+Transformer :: Every tile looks at all others
+Answer :: The class token says “cat”
+~code python
+size, patch, dim = 224, 16, 768
+tiles = (size // patch) ** 2
+print("tiles:", tiles, " numbers in one tile:", patch * patch * 3)
+print("pairs in ViT :", tiles ** 2)                         ## Every tile with every tile.
+swin = (224 // 4) ** 2                                      ## Swin starts with tiles of 4 x 4.
+print("Swin tiles:", swin, " all pairs:", swin ** 2, " in windows of 49:", swin * 49)
+~out
+tiles: 196  numbers in one tile: 768
+pairs in ViT : 38416
+Swin tiles: 3136  all pairs: 9834496  in windows of 49: 153664
+~dia versus ViT and Swin
+ViT | Swin
+Every tile sees every tile | Only inside a window of 7 × 7
+Cost grows with the square | Cost grows in a straight line
+One size of tiles | Tiles are joined step by step, like in a CNN
+Good for classification | Also good for detection, segmentation
+~detail
+**Shifted windows:** in the next layer the windows move by half a window. So neighbours from two windows can talk.
+A CNN knows from the start that near pixels belong together (**inductive bias**). ViT must learn that, so it needs **much data** or pretraining.
+~world ViT: a jigsaw where every piece talks to every piece. Swin: small groups at tables, and after each round some people change tables.
+~iq
+How does ViT turn a picture into words? :: It cuts it into tiles, flattens each, projects it to a vector, and adds a position.
+ViT or CNN? :: With little data a CNN, or a pretrained ViT. With very much data ViT is as good or better, because it sees the whole picture from the first layer.
+Why shifted windows? :: So that information moves from one window to the next, without the cost of full attention.
+~mis
+Forgetting the position: without it the tiles are a bag without order
+~rev
+Tiles, vectors, position, attention
+~quiz
+A 224 picture with 16 tiles gives :: 196 tiles :: 14 tiles :: 224 tiles :: 768 tiles :: 14 × 14.
+Swin is cheaper because attention is :: Inside windows :: Deleted :: Random :: Only at the end :: Fewer pairs to compare.
+
+=== Object Detection: YOLO, Faster R-CNN, DETR | I | 11 | Unit 2: Computer vision
+~def Detection says **what is in the picture and where**: a box, a name, and how sure.
+~table Three ways
+Point | Faster R-CNN | YOLO | DETR
+Way | Two steps: first places, then names | One look | A transformer with questions
+In short | RPN suggests boxes, a head checks them | The grid gives boxes directly | 100 object queries, each finds one thing or nothing
+Speed | Slower | Very fast | Middle
+Good at | Exact, small things | Video, phones | Simple, no NMS needed
+Weak | Slow | Very small things | The first version trains slowly
+~dia chain How mAP is made
+IoU :: Overlap ÷ union of my box and the true box
+Hit? :: IoU 0.5 or more, and the right name
+Sort :: Boxes with the highest score first
+Precision and recall :: After each box
+AP :: Area under this curve, for one class
+mAP :: Average over all classes
+~code python
+def iou(a, b):                                            ## Box: x1, y1, x2, y2
+    w = max(0, min(a[2], b[2]) - max(a[0], b[0])); h = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    both = w * h
+    area = lambda r: (r[2] - r[0]) * (r[3] - r[1])
+    return both / (area(a) + area(b) - both)
+truth = [(0, 0, 10, 10), (20, 20, 30, 30)]
+found = [(0.9, (1, 0, 11, 10)), (0.8, (50, 50, 60, 60)), (0.7, (20, 22, 30, 32))]   ## Sorted by score.
+used, tp, points = set(), 0, []
+for n, (score, box) in enumerate(found, 1):
+    i = max(range(2), key=lambda k: iou(box, truth[k]))
+    hit = iou(box, truth[i]) >= 0.5 and i not in used
+    if hit: used.add(i); tp += 1; points.append(tp / n)   ## Precision at each new hit.
+    print(score, "hit" if hit else "miss", "precision", round(tp / n, 2), "recall", tp / 2)
+print("AP =", round(sum(points) / len(truth), 2))
+~out
+0.9 hit precision 1.0 recall 0.5
+0.8 miss precision 0.5 recall 0.5
+0.7 hit precision 0.67 recall 1.0
+AP = 0.83
+~world Faster R-CNN: you circle all suspicious places, then you look at each with a lens. YOLO: one look, and you call out everything. DETR: 100 friends, each looks for one thing.
+~iq
+One-stage or two-stage? :: Two-stage (Faster R-CNN) suggests regions first and is exact. One-stage (YOLO) predicts directly and is fast.
+What does NMS do, and why does DETR not need it? :: NMS deletes double boxes. DETR is trained with one-to-one matching, so each thing gets only one box.
+What does mAP50-95 mean? :: The average of mAP at IoU limits from 0.5 to 0.95, in steps of 0.05. It is stricter than mAP50.
+~mis
+Saying “accuracy” for detection: use mAP
+~rev
+R-CNN two steps, YOLO one, DETR queries
+~quiz
+Live video on a phone: take :: YOLO :: Faster R-CNN :: U-Net :: BERT :: It is fast.
+IoU of two equal boxes is :: 1 :: 0 :: 0.5 :: 100 :: Overlap and union are the same.
+
+=== Segmentation: U-Net and Mask R-CNN | I | 9 | Unit 2: Computer vision
+~def Segmentation colours **every single pixel**: this is road, this is a car. Not a box, but the exact form.
+~dia versus Two networks
+U-Net | Mask R-CNN
+Semantic: all cars have one colour | Instance: car 1, car 2, car 3
+Down, up, with bridges | Faster R-CNN plus a mask for each box
+Famous for medical pictures | Counting and cutting out things
+Works with few pictures | Needs masks for each thing
+~dia chain The U in U-Net
+Down (encoder) :: Smaller picture, more meaning: what is it?
+Bottom :: Smallest, knows most
+Up (decoder) :: Bigger again: where is it?
+Bridges (skip connections) :: Bring back the fine edges from the way down
+Mask :: One class for each pixel
+~code python
+truth = [0, 1, 1, 1, 0, 0, 1, 0]                        ## 1 = tumour pixel
+guess = [0, 1, 1, 0, 0, 1, 1, 0]
+both = sum(t and g for t, g in zip(truth, guess))        ## Pixels that both call 1.
+either = sum(t or g for t, g in zip(truth, guess))
+iou = both / either
+dice = 2 * both / (sum(truth) + sum(guess))
+print("IoU", iou, "Dice", dice)
+print("same from the formula:", round(2 * iou / (1 + iou), 2))
+~out
+IoU 0.6 Dice 0.75
+same from the formula: 0.75
+~world Colouring a picture book: detection draws a frame around the dog, and segmentation colours the dog without going over the line.
+~iq
+Why does U-Net need skip connections? :: On the way down, exact places get lost. The bridges bring the fine details to the decoder.
+IoU or Dice? :: Both measure overlap. Dice = 2·IoU / (1 + IoU), so it is always at least as high as IoU. Medical papers often use Dice.
+Semantic, instance, panoptic? :: Semantic: class for each pixel. Instance: each object separately. Panoptic: both together.
+~mis
+Using pixel accuracy when the tumour covers only 1% of the picture
+~rev
+Down: what. Up: where. Bridges: details
+~quiz
+Three sheep must be counted. You need :: Instance segmentation :: Semantic segmentation :: Classification :: PCA :: Each sheep gets its own mask.
+Dice is 1. This means :: Perfect mask :: Empty mask :: Half right :: Too many pixels :: Full overlap.
+
+=== Self-Supervised Learning in Vision | A | 7 | Unit 2: Computer vision
+~def The model learns from **photos without labels**, by a game that it makes itself: “hide a part and guess it”, or “are these two the same photo?”
+~table The games
+Method | Game
+SimCLR | Two changed versions of one photo must be near, all others far
+MoCo | Same, with a long queue of other photos
+BYOL, DINO | A student copies a slow teacher. No “others” needed
+MAE | Hide 75% of the tiles and paint them again
+CLIP | Match a photo with its text
+~dia chain Contrastive learning
+One photo :: A dog
+Two versions :: Cut, turned, other colours
+Encoder :: Each becomes a vector
+Pull together :: Same photo: near
+Push apart :: Other photos: far
+Use it :: Add a small layer, train with few labels
+~code python
+from math import exp, log
+def cos(a, b):
+    n = lambda v: sum(x * x for x in v) ** 0.5
+    return sum(x * y for x, y in zip(a, b)) / (n(a) * n(b))
+dog1, others = [1, 0.1], [[0.1, 1], [-1, 0.2]]
+for name, dog2 in (("good encoder", [0.9, 0.2]), ("bad encoder", [0.2, 0.9])):
+    pos = exp(cos(dog1, dog2) / 0.5)                         ## The two versions of the same dog.
+    neg = sum(exp(cos(dog1, o) / 0.5) for o in others)       ## All other photos.
+    print(name, "loss", round(-log(pos / (pos + neg)), 2))   ## Small if the dogs are near.
+~out
+good encoder loss 0.2
+bad encoder loss 0.63
+~world A baby sees the same cup from many sides. Nobody says “cup”, but the baby knows: that's the same thing.
+~iq
+What is a pretext task? :: The made-up game for training, such as painting hidden tiles. The real goal is good features.
+Why is it useful? :: Labels are expensive and photos are free. After pretraining, a few labels are enough.
+~mis
+Using changes that destroy the meaning: turning a 6 into a 9
+~rev
+Same near, other far; or hide and guess
+~quiz
+MAE learns by :: Painting hidden tiles :: Labels from people :: Rewards :: Sorting :: It guesses the missing 75%.
+In SimCLR, two versions of one photo should be :: Near :: Far :: Deleted :: Labelled :: They show the same thing.
+
+=== Transformers, BERT Variants and GPT | I | 10 | Unit 3: Large language models
+~def **BERT reads the whole sentence** and understands it. **GPT writes the next word**, again and again. Both are made of transformer blocks.
+~dia chain One transformer block
+Words become vectors :: Plus the position
+Attention :: Which other words matter for me?
+Add and normalise :: Keep the old, stay stable
+Feed-forward :: Think about each word alone
+Add and normalise :: Then the next block, 12 times or more
+~dia versus BERT and GPT
+BERT | GPT
+Encoder | Decoder
+Looks left and right | Looks only left (causal mask)
+Trained by guessing hidden words | Trained by guessing the next word
+Understand: classify, find answers | Write: chat, code, summary
+~table BERT and its family
+Model | What is new
+BERT | Hidden words, both directions
+RoBERTa | Same network, more data, longer training, better recipe
+DistilBERT | 40% smaller, a student of BERT
+ALBERT | Layers share their weights
+DeBERTa | Word and position are kept apart
+BioBERT | Trained further with medical texts
+~code python
+from math import exp, sqrt
+words = ["the", "cat", "sat"]
+Q = K = [[1, 0], [0, 2], [1, 1]]                               ## Small made-up vectors.
+def soft(a):
+    e = [exp(x) for x in a]; return [round(x / sum(e), 2) for x in e]
+for i, q in enumerate(Q):
+    s = [sum(a * b for a, b in zip(q, k)) / sqrt(2) for k in K]   ## Question times key, divided by the root of 2.
+    print(f"{words[i]:4} BERT {soft(s)}  GPT {soft(s[:i + 1])}")  ## GPT may not look at later words.
+~out
+the  BERT [0.4, 0.2, 0.4]  GPT [1.0]
+cat  BERT [0.05, 0.77, 0.19]  GPT [0.06, 0.94]
+sat  BERT [0.2, 0.4, 0.4]  GPT [0.2, 0.4, 0.4]
+~detail
+**Fine-tuning BERT:** take the pretrained model, put a small layer on the [CLS] vector, and train with a **small learning rate** such as 2e-5 for 2 to 4 epochs.
+**Multi-head attention:** several attentions side by side. One looks at grammar, another one at names.
+~world BERT is a teacher who reads your whole essay. GPT is a storyteller who continues your sentence.
+~iq
+Why divide by the root of d_k? :: Big vectors give big products, and then softmax puts everything on one word. Dividing keeps the gradients healthy.
+What does the causal mask do? :: It hides the later words, so that GPT can't copy the answer during training.
+When BERT, when GPT? :: BERT-like models for classifying, searching and marking, because they are small and fast. GPT-like models for writing and open questions.
+~mis
+Fine-tuning BERT with a learning rate of 0.01: it forgets everything
+~rev
+BERT reads, GPT writes
+~quiz
+DistilBERT is made with :: Knowledge distillation :: More layers :: Images :: Rewards :: A small student learns from the big one.
+Which one looks at words on the right? :: BERT :: GPT :: Both in training :: None :: GPT has a causal mask.
+
+=== LoRA, PEFT, Prompts and RAG | I | 10 | Unit 3: Large language models
+~def Four ways to make a language model fit your task. **Start with the cheapest**: prompt, then RAG, then LoRA, then full fine-tuning.
+~dia chain The stairs
+Prompt :: Explain the task better. Costs nothing
+RAG :: Give it your documents
+LoRA (PEFT) :: Train small extra matrices
+Full fine-tuning :: Train all weights. Expensive
+~detail
+**LoRA:** freeze the big matrix W. Learn two thin ones, A and B. Use **W + B × A**. The file at the end has only a few megabytes.
+**QLoRA:** the same, but the big model is stored in 4 bits. So it fits on one GPU.
+Other PEFT ways: **adapters** (small layers in between), **prefix tuning** and **prompt tuning** (learned vectors at the start).
+~code python
+d, r = 768, 8
+full = d * d                       ## One matrix, trained completely.
+lora = d * r + r * d               ## Two thin ones: B and A.
+print("full", full, " LoRA", lora, f" that is {lora / full:.1%}")
+W, A, B = [[1, 2], [3, 4]], [[1, 0]], [[0.5], [0.1]]           ## r = 1
+new = [[W[i][j] + B[i][0] * A[0][j] for j in range(2)] for i in range(2)]
+print(new)                         ## The old W is never changed.
+~out
+full 589824  LoRA 12288  that is 2.1%
+[[1.5, 2.0], [3.1, 4.0]]
+~table What for which problem?
+Problem | Take
+Answers are too long | Prompt
+It doesn't know my college rules | RAG
+Rules change every week | RAG: only change the documents
+It must always write in our style | LoRA
+Many tasks with one model | One small LoRA for each
+~table Prompt patterns
+Name | Example
+Zero-shot | “Classify this review.”
+Few-shot | Three solved examples first
+Step by step | “First list the facts, then answer.”
+Role and format | “You are a teacher. Answer as JSON.”
+~world A new worker. Prompt: explain the task well. RAG: give him the handbook. LoRA: a weekend course. Full fine-tuning: send him to university again.
+~iq
+Explain LoRA in simple words. :: The big weights stay frozen. I train two small matrices whose product is added. With d = 768 and r = 8 that is about 2% of the matrix.
+RAG or fine-tuning? :: RAG for knowledge that changes and needs sources. Fine-tuning for behaviour and style. They can be combined.
+~mis
+Fine-tuning to add facts that change every week
+~rev
+Prompt, RAG, LoRA, full
+W stays, B × A learns
+~quiz
+In LoRA, the big matrix W is :: Frozen :: Deleted :: Trained first :: Random :: Only A and B learn.
+QLoRA stores the big model in :: 4 bits :: 64 bits :: Text :: A database :: So it needs little memory.
+
+=== Evaluating Language Models | I | 8 | Unit 3: Large language models
+~def How do you check a model that **writes free text**? There isn't one right answer, so you use several measures together.
+~table The measures
+Measure | What it asks | For
+Perplexity | How surprised is the model by real text? | Language model itself
+BLEU | How many word groups are the same as in the reference? | Translation
+ROUGE | How much of the reference comes back? | Summaries
+BERTScore | Same meaning, even with other words? | Free text
+Exact match, F1 | Is it the right answer? | Questions
+Faithfulness | Is it all in the documents? | RAG
+Benchmarks (MMLU, HumanEval) | Knowledge, code | Comparing models
+People, or a second model | Which answer is better? | Chat
+~code python
+from math import exp, log
+chances = {"good model": [0.5, 0.4, 0.6], "weak model": [0.1, 0.05, 0.2]}   ## Chance for each true next word.
+for name, p in chances.items():
+    print(name, "perplexity", round(exp(-sum(log(x) for x in p) / len(p)), 1))   ## Low is good.
+ref, out = "the cat sat on the mat".split(), "the cat lay on a mat".split()
+same = sum(min(ref.count(w), out.count(w)) for w in set(out))
+print("ROUGE-1 recall", round(same / len(ref), 2), " BLEU-like precision", round(same / len(out), 2))
+~out
+good model perplexity 2.0
+weak model perplexity 10.0
+ROUGE-1 recall 0.67  BLEU-like precision 0.67
+~world Marking an essay: you can't only count spelling mistakes. You check content, style, and whether it's true.
+~iq
+What is perplexity? :: It shows how surprised a language model is by text. Lower is better. 2 means: it hesitates between about two words.
+BLEU or ROUGE? :: BLEU looks at precision, for translation. ROUGE looks at recall, for summaries.
+How do you test a RAG chatbot? :: First the search: is the right text in the top 5? Then the answer: is it true to the text, and does it answer the question? Use 50 fixed questions.
+~mis
+Trusting one number
+Testing with questions that were in the training data
+~rev
+Perplexity low, BLEU precision, ROUGE recall
+~quiz
+Which one is for summaries? :: ROUGE :: IoU :: RMSE :: Gini :: How much of the reference came back?
+Perplexity should be :: Low :: High :: Exactly 100 :: Negative :: Less surprise.
+
+=== Diffusion Models and Stable Diffusion | A | 10 | Unit 4: Generative AI
+~def A diffusion model learns to **remove noise**. Then it starts with pure noise, cleans it step by step, and a new picture appears.
+~dia chain Training and making
+Photo :: A clear dog
+Add noise :: A little, again and again, until only snow is left
+Learn :: The network guesses the noise that was added
+Make :: Start with random snow
+Clean :: 20 to 1,000 small steps
+New picture :: A dog that never existed
+~code python
+from math import sqrt
+import random
+random.seed(1)
+x0 = [1.0, 0.5, -1.0]                                ## A tiny "picture" of three pixels.
+keep = 1.0
+for t in range(1, 1001):
+    beta = 0.0001 + (0.02 - 0.0001) * (t - 1) / 999  ## A little more noise in each step.
+    keep *= 1 - beta                                 ## How much of the photo is left?
+    if t in (1, 100, 300, 1000):
+        x = [sqrt(keep) * p + sqrt(1 - keep) * random.gauss(0, 1) for p in x0]
+        print(t, f"photo {sqrt(keep):.2f}", [round(v, 1) for v in x])
+~out
+1 photo 1.00 [1.0, 0.5, -1.0]
+100 photo 0.95 [0.7, 0.1, -0.9]
+300 photo 0.63 [-0.2, -0.8, -0.5]
+1000 photo 0.01 [0.1, 0.5, -0.9]
+~dia versus DDPM and Stable Diffusion
+DDPM | Stable Diffusion
+Works on the pixels | Works on a small, packed picture (latent)
+512 × 512 × 3 = 786,432 numbers | 64 × 64 × 4 = 16,384 numbers
+Slow | About 48 times fewer numbers
+Without text at first | Text goes in through CLIP and cross-attention
+~detail
+**Three parts of Stable Diffusion:** a text encoder (CLIP) reads the prompt, a **U-Net** removes noise (newer versions use a transformer), and a **VAE** unpacks the small picture into pixels.
+**Guidance scale** says how strictly it follows the prompt. **DDIM** and other samplers need fewer steps.
+~world A sculptor: “The horse is already in the stone. I only take away what isn't horse.”
+~iq
+Explain diffusion models simply. :: In training, noise is added to photos and a network learns to guess it. To create, we start with noise and remove it step by step.
+Why is Stable Diffusion faster than DDPM? :: It works in a small latent space instead of on all pixels.
+Diffusion or GAN? :: Diffusion is stable in training and very varied, but slower. A GAN makes a picture in one step, but its training is difficult.
+~mis
+Saying the network guesses the picture: usually it guesses the noise
+~rev
+Add noise, learn noise, remove noise
+~quiz
+What does the U-Net predict in DDPM? :: The noise :: The label :: The prompt :: The file name :: Then it is subtracted.
+Which part turns the latent into pixels? :: The VAE decoder :: CLIP :: The optimizer :: The tokenizer :: It unpacks the small picture.
+
+=== StyleGAN and Synthetic Data | A | 8 | Unit 4: Generative AI
+~def **StyleGAN** makes very real faces, and you can **change the style at each level**. **Synthetic data** is made by a computer and used for training.
+~dia chain StyleGAN
+Random z :: 512 random numbers
+Mapping network :: Turns them into a tidy style w
+Coarse layers :: Pose, form of the face
+Middle layers :: Eyes, hair style
+Fine layers :: Colour, skin
+Noise :: Freckles, single hairs
+~detail
+A normal GAN puts z in at the start. StyleGAN starts with a fixed block and gives the style **at every layer**. So you can take the pose from face A and the hair colour from face B (**style mixing**).
+A GAN has two players: the **generator** makes, the **discriminator** checks. **Mode collapse:** the generator always makes the same face, because it once worked.
+~table Synthetic data
+Way | Example
+Generative model | Rare skin diseases as photos
+Simulation | A self-driving car in a game world
+SMOTE | New points between two rare rows
+Language model | 500 questions for a chatbot test
+~dia versus Good and dangerous
+Good | Dangerous
+No real names | Can still copy real people
+Rare cases, as many as you like | Repeats the mistakes of the model
+Cheap | Not like the real world
+~code python
+import random
+random.seed(2)
+rare = [(1.0, 2.0), (1.4, 2.6), (0.8, 2.2)]          ## Only three fraud cases.
+for _ in range(3):
+    a, b = random.sample(rare, 2)
+    t = random.random()                               ## A place somewhere between the two.
+    print(tuple(round(x + t * (y - x), 2) for x, y in zip(a, b)))
+~out
+(0.98, 2.02)
+(1.1, 2.15)
+(0.88, 2.12)
+~world A mask maker: first the form, then the eyes, last the paint. You can change the paint without a new mask.
+~iq
+What is special about StyleGAN? :: A mapping network makes a style w, and this style controls every layer. So form and details can be changed separately.
+How do you check synthetic data? :: Train on synthetic, test on real. Also check that no real person can be found in it.
+What is FID? :: A distance between real and made pictures in feature space. Lower is better.
+~mis
+Putting synthetic data into the test set
+~rev
+z → w → style at each layer
+~quiz
+Hair colour is changed in the :: Fine layers :: Coarse layers :: Discriminator :: Test set :: Late layers paint details.
+SMOTE makes new points :: Between rare points :: Far away :: By deleting :: From text :: Somewhere on the line between two.
+
+=== CLIP, Vision-Language and Audio Models | A | 9 | Unit 4: Generative AI
+~def Multimodal models understand **more than one kind of data**: pictures and text, or sound and text. **CLIP puts both in the same map**, so a dog photo lies next to the word “dog”.
+~dia chain CLIP
+Photo :: An image encoder makes a vector
+Text :: A text encoder makes a vector
+Compare :: Cosine similarity
+Train :: The right pair near, all wrong pairs far
+Use :: “Which text fits this photo?”
+~code python
+from math import exp
+photo = [0.9, 0.1, 0.4]                                   ## Made-up vectors of length about 1.
+texts = {"a photo of a dog": [0.88, 0.15, 0.45], "a photo of a car": [0.1, 0.95, 0.3], "a photo of a cake": [0.2, 0.3, 0.93]}
+score = {t: sum(a * b for a, b in zip(photo, v)) for t, v in texts.items()}
+total = sum(exp(10 * s) for s in score.values())
+for t, s in score.items():
+    print(f"{t:18} {exp(10 * s) / total:.0%}")            ## No training for "dog": zero-shot.
+~out
+a photo of a dog   98%
+a photo of a car   0%
+a photo of a cake  2%
+~table The family
+Kind | Input → output | Examples
+CLIP | Photo and text → how similar | Search, zero-shot labels
+Text to image | Text → picture | Stable Diffusion, DALL·E
+Vision-language | Photo and question → answer | LLaVA, BLIP-2
+Speech to text | Sound → text | Whisper
+Text to speech | Text → voice | VITS
+Audio and text | Sound and text → how similar | CLAP
+~detail
+**A vision-language model** has three parts: an image encoder, a small **bridge** (projection), and a language model that reads the picture as if it were words.
+**Fusion:** early (join the raw data), late (join the answers), or cross-attention (one looks at the other).
+Sound becomes a **spectrogram**: a picture of tones over time. Then the same networks work.
+~world A bilingual friend: you show a photo, he says the word. You say the word, he shows a photo.
+~iq
+How does CLIP work? :: Two encoders put photos and texts into one space. In training, matching pairs come near and others go far. After that it can label photos without extra training.
+What does zero-shot mean? :: The model solves a task without a single training example for it.
+~mis
+Thinking CLIP writes text: it only compares
+~rev
+Two encoders, one space
+~quiz
+CLIP is trained with :: Contrastive learning :: Rewards :: Decision trees :: Sorting :: Right pairs near, wrong pairs far.
+Whisper does :: Speech to text :: Text to image :: Detection :: Clustering :: It writes down what it hears.
+
+=== Policy Gradient, Actor-Critic and PPO | A | 11 | Unit 5: RL, deployment and responsibility
+~def These methods learn **the behaviour itself**: a network says how likely each action is, and good actions become more likely.
+~dia chain From simple to PPO
+Policy gradient (REINFORCE) :: Play to the end. Good game: do all of it more often
+Problem :: Very shaky, one lucky game changes much
+Actor-critic :: The actor acts, the critic says “better or worse than expected”
+Problem :: One big step can destroy everything
+PPO :: Only small, safe changes
+~code python
+import random
+from math import exp
+random.seed(0)
+like, value = [0.0, 0.0], 0.0                            ## Actor: two actions. Critic: the expected reward.
+def chance():
+    e = [exp(x) for x in like]; return [x / sum(e) for x in e]
+for step in range(1, 501):
+    p = chance()
+    a = 0 if random.random() < p[0] else 1
+    reward = random.gauss((1.0, 2.0)[a], 0.5)            ## Action 1 is really better.
+    advantage = reward - value                           ## Better than expected?
+    value += 0.05 * advantage                            ## The critic learns.
+    for i in (0, 1):
+        like[i] += 0.1 * advantage * ((i == a) - p[i])   ## The actor learns.
+    if step in (1, 50, 500): print(step, "chance of action 1:", round(chance()[1], 2))
+~out
+1 chance of action 1: 0.55
+50 chance of action 1: 0.89
+500 chance of action 1: 0.99
+~detail
+**Advantage** = what I got − what the critic expected. Positive: do it more often.
+**PPO clip:** ratio = new chance ÷ old chance. If it leaves **0.8 to 1.2**, there is no more reward for going further. So the policy never jumps.
+Names: **A2C** has several workers at the same time. **A3C** has workers that don't wait. **TRPO** is the older, more complicated idea behind PPO.
+~world Learning to dance. The actor dances, the critic says “better than yesterday”. PPO: change only one small move per day.
+~iq
+Value-based or policy-based? :: Value-based (DQN) learns how good actions are and takes the best one. Policy-based learns the chances of actions directly, and also works for continuous actions such as a steering angle.
+Why does PPO clip? :: To stop too big changes of the policy. The training stays stable, and the data can be used for several small steps.
+What does the critic do? :: It estimates the expected reward. That makes the learning signal less shaky.
+~mis
+Reading only the best run: train with several seeds
+~rev
+Actor acts, critic judges, PPO clips
+~quiz
+The advantage is negative. The action becomes :: Less likely :: More likely :: Deleted :: Random :: It was worse than expected.
+PPO's usual clip range is about :: 0.8 to 1.2 :: 0 to 100 :: −5 to 5 :: 2 to 3 :: Epsilon is 0.2.
+
+=== Many Agents, Robots, Simulation and RLHF | A | 9 | Unit 5: RL, deployment and responsibility
+~def Reinforcement learning in real life: **many agents** at once, **robots**, **practice worlds**, and **people who say which answer is better** (RLHF).
+~table Four topics
+Topic | Idea | Problem
+Multi-agent | Many learn together: team or enemies | The world changes, because the others learn too
+Robotics | A hand learns to grip | Real tries are slow and break things
+Simulation | Practise in a computer world | The real world is different (sim-to-real gap)
+RLHF | People compare answers | People don't agree, and the model may please instead of being right
+~dia chain RLHF
+Pretrained model :: Can write, but not politely help
+Step 1: examples (SFT) :: People write good answers
+Step 2: reward model :: People choose A or B, a model learns their taste
+Step 3: PPO :: The model writes, the reward model gives points
+Safety :: Stay close to the old model (KL term)
+~code python
+from math import log, exp
+better, worse = 0.2, 0.5                               ## The reward model is wrong at first.
+for step in range(1, 31):
+    p = 1 / (1 + exp(worse - better))                  ## Chance that it agrees with the person.
+    better += 0.3 * (1 - p)                            ## Give the chosen answer more points.
+    worse -= 0.3 * (1 - p)
+    if step in (1, 10, 30): print(step, "agrees with the person:", f"{p:.0%}", "loss", round(-log(p), 2))
+~out
+1 agrees with the person: 43% loss 0.85
+10 agrees with the person: 82% loss 0.19
+30 agrees with the person: 94% loss 0.06
+~detail
+**Domain randomisation:** change light, weight and friction in the simulation at random. Then the real world is only one more version.
+Worlds: **Gymnasium** (CartPole), **MuJoCo** and **Isaac** (robots), **PettingZoo** (many agents), **CARLA** (cars).
+**DPO** is a simpler way than PPO: it learns directly from the chosen and rejected answers, without a separate reward model.
+~world Multi-agent: football. Simulation: a flight simulator for pilots. RLHF: guests taste two soups and say which one is better.
+~iq
+Explain RLHF. :: First the model learns from good examples. Then people compare answers, and a reward model learns what they like. Then PPO improves the model with this reward.
+What is the sim-to-real gap? :: What works in the simulation fails in reality, because friction, light or delay is different. Domain randomisation helps.
+What is reward hacking? :: The agent finds a way to get points without doing the real task.
+~mis
+Saying people give marks during PPO: the reward model does it
+~rev
+SFT, reward model, PPO
+~quiz
+Who gives the points in step 3 of RLHF? :: The reward model :: A person each time :: The tokenizer :: The test set :: It learned the taste of people.
+Random light in the simulation is :: Domain randomisation :: A bug :: Overfitting :: Clipping :: It prepares for the real world.
+
+=== Making Models Small and Fast | I | 10 | Unit 5: RL, deployment and responsibility
+~def A trained model is often too big for a phone. **Quantization** uses smaller numbers, **pruning** cuts useless weights, **distillation** teaches a small student.
+~table Three ways
+Way | Idea | Usual effect
+Quantization | float32 becomes int8 | 4 times smaller, a bit less exact
+Pruning | Weights near 0 are removed | Smaller, faster only with the right hardware
+Distillation | Small model copies the big one | Much smaller, new training needed
+~code python
+import numpy as np
+rng = np.random.default_rng(0)
+w = rng.normal(0, 0.1, 10000).astype("float32")
+scale = np.abs(w).max() / 127                            # one step of the ruler
+q = np.round(w / scale).astype("int8")                   # whole numbers from -127 to 127
+back = q * scale
+print("bytes", w.nbytes, "->", q.nbytes, " biggest error", round(float(np.abs(w - back).max()), 4))
+limit = np.quantile(np.abs(w), 0.5)                      # half of the weights are smaller than this
+pruned = np.where(np.abs(w) < limit, 0, w)
+print("zeros after pruning:", f"{(pruned == 0).mean():.0%}", " energy kept:", f"{(pruned ** 2).sum() / (w ** 2).sum():.0%}")
+~out
+bytes 40000 -> 10000  biggest error 0.0015
+zeros after pruning: 50%  energy kept: 93%
+~dia chain The way to the phone
+PyTorch model :: Trained, tested
+Export to ONNX :: One format for many programs
+Make it faster :: TensorRT on NVIDIA, or LiteRT (TF Lite), Core ML
+Quantize :: int8 with some example data
+Test on the device :: Speed, memory, battery, accuracy
+Edge :: Phone, camera, Raspberry Pi
+~dia versus Edge or cloud?
+Edge (on the device) | Cloud
+Works without internet | Big models possible
+Data stays with you | Easy to update
+Fast answer | Waiting for the network
+Little memory and battery | Costs for each request
+~world Packing for a hike. Quantization: a small toothbrush. Pruning: the third pair of shoes stays at home. Distillation: a thin guide instead of ten books.
+~iq
+What is quantization? :: Weights are stored with fewer bits, for example int8 instead of float32. The file is four times smaller, often faster, and a little less exact.
+Post-training or quantization-aware training? :: Post-training is quick: train, then convert. Quantization-aware training simulates the rounding during training and loses less accuracy.
+What are ONNX and TensorRT? :: ONNX is a common file format for models. TensorRT makes a model fast on NVIDIA GPUs.
+~mis
+Measuring only the size: test speed and accuracy on the real device
+~rev
+Fewer bits, fewer weights, smaller student
+~quiz
+float32 to int8 makes the file :: 4 times smaller :: 8 times smaller :: 2 times bigger :: The same :: 32 ÷ 8.
+Which one needs new training of a second model? :: Distillation :: Quantization after training :: Export to ONNX :: Loading :: The student must learn.
+
+=== MLOps for Deep Learning | I | 8 | Unit 5: RL, deployment and responsibility
+~def MLOps is **everything that keeps a model healthy after training**: versions, tests, automatic release, and watching.
+~dia loop The circle
+Version :: Code in Git, data in DVC, model in a registry
+Test (CI) :: Code, data, and “not worse than the old model”
+Release (CD) :: First to 5% of the users
+Watch :: Speed, errors, strange input
+Drift? :: The world has changed
+Train again :: New data, new version
+~table What do you watch?
+What | Example | Alarm
+System | Answer time, memory | Over 500 ms
+Data | Average age of users | Suddenly 10 years higher
+Prediction | Share of “fraud” | From 1% to 9%
+Quality | F1, when the truth is known | Under 0.8
+~code python
+from math import log
+train = [0.25, 0.50, 0.25]                              ## Share of young, middle, old users in training.
+for week, now in {"week 1": [0.27, 0.48, 0.25], "week 9": [0.55, 0.35, 0.10]}.items():
+    psi = sum((n - t) * log(n / t) for n, t in zip(now, train))   ## Population stability index.
+    print(week, round(psi, 3), "ok" if psi < 0.1 else "look at it" if psi < 0.25 else "drift: train again?")
+~out
+week 1 0.002 ok
+week 9 0.427 drift: train again?
+~world A garden. Planting is training. Then you water, look for insects, and plant again in spring.
+~iq
+How is CI/CD for models different from normal software? :: Besides code, also data and the model can change. So I test the data and compare the new model with the old one before release.
+What is a canary release? :: The new model gets only a few users first. If the numbers are good, it gets all.
+Data drift or concept drift? :: Data drift: the input changes. Concept drift: the same input now means something else, such as new kinds of spam.
+~mis
+Saving a model as “final_new2.pt” without data version and settings
+~rev
+Version, test, release, watch, repeat
+~quiz
+A new model for 5% of the users is :: A canary release :: Pruning :: Drift :: A rollback :: You see problems early.
+Users are suddenly much younger. This is :: Data drift :: Overfitting :: Clipping :: A canary :: The input has changed.
+
+=== Explainable AI: SHAP, LIME, Grad-CAM | I | 9 | Unit 5: RL, deployment and responsibility
+~def Explainable AI answers **“why did the model say that?”**
+~table Three tools
+Tool | How | For | Weak point
+LIME | Changes the input a little, builds a simple model nearby | Tables, text, photos | Two runs can differ
+SHAP | Shares the result fairly among all columns | Mostly tables | Slow with many columns
+Grad-CAM | A heat map: where did the CNN look? | Photos | Only rough areas
+~code python
+from itertools import permutations
+price = {(): 100, ("size",): 160, ("garden",): 120, ("garden", "size"): 200}   ## What the model says with these facts.
+gain = {"size": 0, "garden": 0}
+orders = list(permutations(gain))
+for order in orders:                                     ## Try every order in which the facts arrive.
+    known = []
+    for f in order:
+        before = price[tuple(sorted(known))]
+        known.append(f)
+        gain[f] += (price[tuple(sorted(known))] - before) / len(orders)   ## What did this fact add?
+print(gain)
+print("100 +", sum(gain.values()), "= 200")              ## The shares explain the whole price.
+~out
+{'size': 70.0, 'garden': 30.0}
+100 + 100.0 = 200
+~detail
+**Global** explanation: which columns matter in general? **Local** explanation: why this one person?
+Grad-CAM takes the last convolution layer, asks which maps raised “cat”, and adds them up with these weights.
+A famous kind of mistake: the model finds “wolf” because of the **snow** in the background. A heat map shows that.
+~world Three friends win a prize together. SHAP asks: how much did each one bring? It tries every order in which they could have joined.
+~iq
+SHAP or LIME? :: Both explain one prediction. SHAP comes from game theory, and its shares add up exactly. LIME is faster, but less stable.
+What does Grad-CAM show? :: A heat map of the areas in the photo that raised the score for a class.
+Is an explanation a proof of a cause? :: No. It shows what the model used, not what is true in the world.
+~mis
+Explaining a wrong model and then trusting it
+~rev
+LIME near, SHAP fair, Grad-CAM where
+~quiz
+Which one is for CNN photos? :: Grad-CAM :: Apriori :: Perplexity :: LAMB :: It uses convolution maps.
+SHAP values add up to :: Prediction minus base value :: 1 :: 100 always :: 0 always :: They share out the difference.
+
+=== Fairness, Privacy and Federated Learning | I | 9 | Unit 5: RL, deployment and responsibility
+~def Responsible AI means: **fair to everybody, careful with data, and a person is responsible**.
+~table Fair? Three ways to ask
+Measure | Question
+Demographic parity | Do both groups get “yes” equally often?
+Equal opportunity | Of those who deserve it, do both groups get “yes” equally often?
+Calibration | Does 80% mean the same for both?
+~code python
+group = {"A": [(1, 1), (1, 1), (0, 0), (0, 1)], "B": [(1, 0), (1, 1), (0, 0), (0, 0)]}   ## (deserves it, model says yes)
+for g, rows in group.items():
+    yes = sum(p for _, p in rows) / len(rows)                    ## Parity: how often yes?
+    good = [p for t, p in rows if t]                             ## Only those who deserve it.
+    print(g, "gets yes", f"{yes:.0%}", " deserving people who get yes", f"{sum(good) / len(good):.0%}")
+clients = {"phone 1": (100, 0.50), "phone 2": (300, 0.70)}       ## Rows and learned weight.
+total = sum(n for n, _ in clients.values())
+print("new shared weight:", round(sum(n * w for n, w in clients.values()) / total, 2))   ## FedAvg: more rows, more say.
+~out
+A gets yes 75%  deserving people who get yes 100%
+B gets yes 25%  deserving people who get yes 50%
+new shared weight: 0.65
+~dia loop Federated learning
+Server :: Sends the model to all phones
+Phone :: Learns with its own data
+Back :: Sends only the new weights, not the data
+Average :: The server mixes them (FedAvg)
+Again :: Next round
+~table Ways to protect data
+Way | Idea
+Federated learning | The data stays on the phone
+Differential privacy | A little noise, so nobody can be found
+Encryption | Calculate with locked numbers
+Less data | Don't collect what you don't need
+~world Federated learning: ten cooks improve one recipe. Each cooks at home and sends only the change, not a photo of the kitchen.
+~iq
+Where does bias come from? :: From data that misses groups, from old unfair decisions, from labels, or from a stand-in column such as the postcode.
+What is federated learning? :: The model travels to the data. Devices train locally and send only updates, and a server averages them.
+Is federated learning completely private? :: Not alone. Updates can leak something, so it is combined with differential privacy or secure aggregation.
+~mis
+Thinking that deleting the column “gender” is enough: other columns can stand in for it
+~rev
+Measure fairness, keep data home
+~quiz
+In FedAvg, a phone with more data has :: More say :: Less say :: No say :: The same say always :: The average is weighted.
+Differential privacy adds :: Noise :: Columns :: Users :: Labels :: So a single person can't be found.
+
+=== Lab Guide: Practicals 1 to 5 | A | 14 | Lab: ten practicals
+~def Five practicals with the **aim, the code, and what to write in your lab file**. The first one was really run. The others need a GPU or a download, so run them in Google Colab.
+~table Your lab file
+Part | What to write
+Aim | One sentence
+Data and model | Name, size, split
+Steps | Five short lines
+Result | A table or a chart, with your own numbers
+Conclusion | What was better, and why
+~ex python|Practical 1
+Compare SGD and AdamW with a cosine schedule.
+---
+import torch
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from torch import nn
+torch.set_num_threads(1)
+X, y = load_digits(return_X_y=True)
+a, b, c, d = train_test_split(torch.tensor(X / 16, dtype=torch.float32), torch.tensor(y), test_size=0.3, random_state=0)
+for name in ("SGD", "AdamW"):
+    torch.manual_seed(0)                                      # same start for both: a fair test
+    net = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))
+    opt = torch.optim.SGD(net.parameters(), lr=0.1, momentum=0.9) if name == "SGD" else torch.optim.AdamW(net.parameters(), lr=0.01, weight_decay=0.01)
+    plan = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=60)
+    for epoch in range(60):
+        loss = nn.functional.cross_entropy(net(a), c)
+        opt.zero_grad(); loss.backward(); opt.step(); plan.step()
+    print(name, "accuracy", round((net(b).argmax(1) == d).float().mean().item(), 2))
+---
+SGD accuracy 0.91
+AdamW accuracy 0.95
+~ex python|Practical 2
+Train on several GPUs. Start it with `torchrun --nproc_per_node=2 train.py`, and compare the time with one GPU.
+---
+# train.py: needs a machine with two GPUs, not run here
+import os, torch, torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
+from torch.utils.data import DataLoader, DistributedSampler
+dist.init_process_group("nccl")
+gpu = int(os.environ["LOCAL_RANK"]); torch.cuda.set_device(gpu)
+model = DDP(MyModel().cuda(gpu), device_ids=[gpu])              # copies stay equal
+sampler = DistributedSampler(train_data)                        # each GPU gets its own part
+loader = DataLoader(train_data, batch_size=64, sampler=sampler)
+for epoch in range(5):
+    sampler.set_epoch(epoch)                                    # shuffle in a new way
+    for x, y in loader:
+        loss = torch.nn.functional.cross_entropy(model(x.cuda(gpu)), y.cuda(gpu))
+        opt.zero_grad(); loss.backward(); opt.step()            # opt = AdamW(model.parameters())
+dist.destroy_process_group()
+---
+
+~ex python|Practical 3
+Vision Transformer against a CNN, on CIFAR-10. Use the same epochs, and write down accuracy, time and number of weights.
+---
+# run in Colab with a GPU, not run here
+import timm                                                     # pip install timm
+vit = timm.create_model("vit_tiny_patch16_224", pretrained=True, num_classes=10)
+cnn = timm.create_model("resnet18", pretrained=True, num_classes=10)
+for name, m in {"ViT": vit, "CNN": cnn}.items():
+    print(name, sum(p.numel() for p in m.parameters()))
+    # train both with the same loop: AdamW, lr=1e-4, 3 epochs, pictures of 224 x 224
+---
+
+~ex python|Practical 4
+Find objects with YOLO and calculate mAP.
+---
+# run in Colab with a GPU, not run here
+from ultralytics import YOLO                                    # pip install ultralytics
+model = YOLO("yolo11n.pt")
+model.train(data="my_data.yaml", epochs=50, imgsz=640)          # the file names the folders and classes
+result = model.val()
+print("mAP50", result.box.map50, "mAP50-95", result.box.map)
+---
+
+~ex python|Practical 5
+U-Net with IoU and Dice.
+---
+# run in Colab with a GPU, not run here
+import segmentation_models_pytorch as smp                       # pip install segmentation-models-pytorch
+net = smp.Unet("resnet18", encoder_weights="imagenet", classes=1).cuda()
+loss_fn = smp.losses.DiceLoss("binary")
+# after training:
+guess = net(images).sigmoid() > 0.5
+both = (guess & masks.bool()).sum(); all_ = (guess | masks.bool()).sum()
+print("IoU", (both / all_).item(), "Dice", (2 * both / (guess.sum() + masks.sum())).item())
+---
+
+~world A cooking class: the teacher shows one dish completely, and gives you the recipes for the other four.
+~iq
+What did you see in practical 1? :: I kept the start and the data equal and changed only the optimizer. Then I compared accuracy and the loss curve. On a small task both can be good.
+How do you compare ViT and CNN fairly? :: Same data, same epochs, same picture size, both pretrained. I report accuracy, time and number of weights.
+~mis
+Copying numbers from a website: use your own run
+~rev
+Aim, data, steps, result, conclusion
+~quiz
+A fair comparison changes :: One thing :: Everything :: The test data :: Nothing :: Else you don't know what helped.
+Which number belongs to detection? :: mAP :: Dice :: Perplexity :: R² :: Mean average precision.
+
+=== Lab Guide: Practicals 6 to 10 | A | 14 | Lab: ten practicals
+~def The second five practicals: LoRA, RAG, diffusion, reinforcement learning, and going live. **The mini versions with output were really run.**
+~ex python|Practical 6
+Fine-tune BERT with LoRA.
+---
+# run in Colab with a GPU, not run here
+from peft import LoraConfig, get_peft_model                     # pip install peft transformers datasets
+from transformers import AutoModelForSequenceClassification
+base = AutoModelForSequenceClassification.from_pretrained("bert-base-uncased", num_labels=2)
+config = LoraConfig(task_type="SEQ_CLS", r=8, lora_alpha=16, target_modules=["query", "value"])
+model = get_peft_model(base, config)
+model.print_trainable_parameters()                              # write this number in your file
+# then train with transformers.Trainer on 2,000 IMDB reviews, lr=2e-4, 3 epochs
+---
+
+~ex python|Practical 7
+A small RAG search, without any download. For the real one, take embeddings and ChromaDB, and give the found text to a language model.
+---
+from sklearn.feature_extraction.text import TfidfVectorizer
+docs = ["The library is open from 9 to 18.", "Exam forms close on 5 January.", "The canteen serves lunch at 12."]
+vec = TfidfVectorizer(stop_words="english").fit(docs)
+def ask(question):
+    score = (vec.transform([question]) @ vec.transform(docs).T).toarray()[0]
+    best = score.argmax()
+    if score[best] == 0:
+        return "I don't know."                                  # better than inventing something
+    return f"Context: {docs[best]}"                             # this goes into the prompt
+print(ask("When do the exam forms close?"))
+print(ask("Who won the match?"))
+---
+Context: Exam forms close on 5 January.
+I don't know.
+~ex python|Practical 8
+A mini diffusion model for points instead of pictures. It learns to turn noise into a ring.
+---
+import torch
+from torch import nn
+torch.manual_seed(0); torch.set_num_threads(1)
+T = 50
+keep = torch.cumprod(1 - torch.linspace(1e-3, 0.2, T), 0)
+net = nn.Sequential(nn.Linear(3, 64), nn.ReLU(), nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 2))
+opt = torch.optim.Adam(net.parameters(), lr=2e-3)
+for step in range(3000):
+    w = torch.rand(256) * 6.283
+    x0 = torch.stack([w.cos(), w.sin()], 1)                     # real data: points on a ring
+    t = torch.randint(0, T, (256,)); k = keep[t][:, None]; noise = torch.randn(256, 2)
+    x = k.sqrt() * x0 + (1 - k).sqrt() * noise                  # add noise
+    loss = ((net(torch.cat([x, t[:, None] / T], 1)) - noise) ** 2).mean()   # guess the noise
+    opt.zero_grad(); loss.backward(); opt.step()
+x = torch.randn(500, 2)                                         # start with pure noise
+print("before: distance from the middle", round(x.norm(dim=1).mean().item(), 2), "spread", round(x.norm(dim=1).std().item(), 2))
+with torch.no_grad():
+    for t in reversed(range(T)):
+        k, old = keep[t], keep[t - 1] if t else torch.tensor(1.0)
+        e = net(torch.cat([x, torch.full((500, 1), t / T)], 1))
+        x = old.sqrt() * (x - (1 - k).sqrt() * e) / k.sqrt() + (1 - old).sqrt() * e   # one cleaning step (DDIM)
+print("after:  distance from the middle", round(x.norm(dim=1).mean().item(), 2), "spread", round(x.norm(dim=1).std().item(), 2))
+---
+before: distance from the middle 1.25 spread 0.64
+after:  distance from the middle 0.98 spread 0.08
+~ex python|Practical 9
+PPO on CartPole. A pole must not fall. 500 points are the maximum.
+---
+# pip install stable-baselines3 gymnasium. Works without a GPU, not run here
+from stable_baselines3 import PPO
+from stable_baselines3.common.evaluation import evaluate_policy
+model = PPO("MlpPolicy", "CartPole-v1", verbose=0)
+print("before", evaluate_policy(model, model.get_env(), n_eval_episodes=20))
+model.learn(50_000)
+print("after ", evaluate_policy(model, model.get_env(), n_eval_episodes=20))   # mean and spread
+---
+
+~ex python|Practical 10
+Put a model online and make it smaller.
+---
+# not run here. app.py: start with "uvicorn app:app"
+import joblib
+from fastapi import FastAPI
+from pydantic import BaseModel
+app = FastAPI()
+model = joblib.load("model.joblib")                             # load once, not for each request
+class Flower(BaseModel):
+    values: list[float]
+@app.post("/predict")
+def predict(f: Flower):
+    return {"class": int(model.predict([f.values])[0])}
+---
+
+~table What to compare in practical 10
+Version | Size | Accuracy | Time for one answer
+float32 | your number | your number | your number
+int8 (quantized) | your number | your number | your number
+50% pruned | your number | your number | your number
+~world A driving test: you show that you can start, steer, brake and park. Not only one of them.
+~iq
+How do you measure an RL agent? :: The average reward over 20 games before and after training, with the spread, and with several seeds.
+Why does the RAG bot say “I don't know”? :: If no text fits, an honest answer is better than an invented one.
+What did the diffusion model learn? :: To guess the noise. At the start the points are spread everywhere. After cleaning they lie near distance 1, on the ring.
+~mis
+Loading the model again for each request
+Showing one lucky RL game as the result
+~rev
+LoRA, RAG, diffusion, PPO, deploy
+~quiz
+CartPole-v1: what is the best score? :: 500 :: 1 :: 100% :: 0 :: The game ends after 500 steps.
+In practical 6, which weights learn? :: LoRA matrices and the last layer :: All weights :: No weights :: Only the tokenizer :: The big model is frozen.

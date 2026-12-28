@@ -13,7 +13,7 @@ import Diagram from './Diagram.jsx'
 
 const TITLES = { def: 'Simple definition', why: 'Why you need it', detail: 'Detailed explanation', how: 'How it works', fig: 'Diagram', dia: 'Diagram', world: 'Real-world example', code: 'The code', table: 'Comparison', prob: 'Similar problem', iq: 'Interview questions', mis: 'Common mistakes', rev: 'Quick revision', quiz: 'Mini quiz', try: 'Practice', pro: 'Advantages', con: 'Disadvantages', pull: 'Question bank', fact: 'Did you know?', ex: 'Small program', mine: 'In your project' }
 const ORDER = ['def', 'why', 'detail', 'how', 'fig', 'dia', 'world', 'fact', 'code', 'out', 'ex', 'mine', 'pro', 'con', 'table', 'mis', 'guess', 'prob', 'iq', 'try', 'rev', 'quiz']
-export const blockTitle = b => (['code', 'quiz', 'fig', 'dia', 'pull', 'def', 'why', 'world', 'fact'].includes(b.k) ? TITLES[b.k] : b.arg || TITLES[b.k]) || b.arg
+export const blockTitle = (b, page) => b.k === 'iq' && ['rm', 'dm', 'adl'].includes(page?.subject) ? 'Exam questions' : (['code', 'quiz', 'fig', 'dia', 'pull', 'def', 'why', 'world', 'fact'].includes(b.k) ? TITLES[b.k] : b.arg || TITLES[b.k]) || b.arg
 
 const Prose = ({ t }) => t.split(/\n\s*\n|\n/).filter(Boolean).map((p, i) => p.startsWith('- ')
   ? <div key={i} className="mt-1 flex gap-3"><span aria-hidden="true" className="mt-[.65em] h-2 w-2 flex-none rounded-full bg-deep" /><span><Rich>{p.slice(2)}</Rich></span></div>
@@ -78,7 +78,7 @@ function Body({ b, page, out }) {
 export default function Blocks({ page: raw }) {
   const page = { ...raw, quiz: quizOf(raw) }
   let bs = raw.blocks
-  if (raw.subject) bs = [...bs].sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k))
+  if (raw.subject) bs = [...bs].sort((a, b) => rank(page, a.k) - rank(page, b.k))
   // each result belongs to the code directly before it; if there is none, to the first code
   const own = new Map(raw.blocks.flatMap((b, i) => b.k === 'code' && raw.blocks[i + 1]?.k === 'out' ? [[b, raw.blocks[i + 1].text]] : []))
   if (!own.size) { const c = bs.find(b => b.k === 'code'), o = bs.find(b => b.k === 'out'); if (c && o) own.set(c, o.text) }
@@ -95,11 +95,13 @@ export default function Blocks({ page: raw }) {
     if (joined.has(i)) return null
     const o = outOf(i), extra = [] // a heading, its code and the result belong in one card
     if (!raw.subject && b.k === 'p' && bs[i + 1]?.k === 'code') for (let j = i + 1; j < bs.length && (bs[j].k === 'code' || bs[j].k === 'out' || (bs[j].k === 'table' && bs[j].arg === 'Result')); j++) { joined.add(j); if (bs[j].k !== 'out') extra.push(j) }
-    return <section key={id} id={id} className={'card p-5 sm:p-6 ' + (b.k === 'rev' ? '!bg-tint/40' : '')}><div className="mb-3 flex items-center gap-2"><h2 className="flex-1 text-[22px] font-bold">{b.k === 'guess' || b.k === 'prob' ? b.arg : b.k === 'dia' ? b.arg.replace(/^\w+\s*/, '') || 'Diagram' : blockTitle(b)}{raw.subject && b.k === 'prob' && !raw.title.startsWith('Practice: ') && <span className="block text-sm font-semibold text-deep">Similar problem</span>}</h2><StarBtn k={page.id + '#' + id} label={blockTitle(b) || b.arg} /></div><Body b={b} page={page} out={o} />{extra.map(j => <div key={j} className="mt-4">{bs[j].k === 'table' && <h3 className="mb-2 font-bold">Result</h3>}<Body b={bs[j]} page={page} out={outOf(j)} /></div>)}</section>
+    return <section key={id} id={id} className={'card p-5 sm:p-6 ' + (b.k === 'rev' ? '!bg-tint/40' : '')}><div className="mb-3 flex items-center gap-2"><h2 className="flex-1 text-[22px] font-bold">{b.k === 'guess' || b.k === 'prob' ? b.arg : b.k === 'dia' ? b.arg.replace(/^\w+\s*/, '') || 'Diagram' : blockTitle(b, raw)}{raw.subject && b.k === 'prob' && !raw.title.startsWith('Practice: ') && <span className="block text-sm font-semibold text-deep">Similar problem</span>}</h2><StarBtn k={page.id + '#' + id} label={blockTitle(b) || b.arg} /></div><Body b={b} page={page} out={o} />{extra.map(j => <div key={j} className="mt-4">{bs[j].k === 'table' && <h3 className="mb-2 font-bold">Result</h3>}<Body b={bs[j]} page={page} out={outOf(j)} /></div>)}</section>
   })}</div>
 }
 export const sectionTitle = (page, id) => {
-  let bs = page.blocks; if (page.subject) bs = [...bs].sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k))
-  const b = withIds(bs).find(x => x[1] === id)?.[0]; return b ? blockTitle(b) || b.arg : 'Section'
+  let bs = page.blocks; if (page.subject) bs = [...bs].sort((a, b) => rank(page, a.k) - rank(page, b.k))
+  const b = withIds(bs).find(x => x[1] === id)?.[0]; return b ? blockTitle(b, page) || b.arg : 'Section'
 }
-export const sections = page => { let bs = page.blocks; if (page.subject) bs = [...bs].sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k)); const inCard = i => { if (page.subject) return false; let j = i; while (j > 0 && (bs[j].k === 'code' || bs[j].k === 'out' || (bs[j].k === 'table' && bs[j].arg === 'Result'))) j--; return j < i && bs[j].k === 'p' }; const ids = withIds(bs).map(x => x[1]); return bs.map((b, i) => [ids[i], b.k === 'mine' ? 'Your project: ' + b.arg : b.k === 'pro' ? 'Pros and cons' : b.k === 'prob' ? b.arg : b.k === 'dia' ? b.arg.replace(/^\w+\s*/, '') || 'Diagram' : blockTitle(b) || b.arg, b.k]).filter((x, i) => !['out', 'con'].includes(x[2]) && !inCard(i)) }
+// In the easy subjects the little story comes directly after the definition.
+const rank = (page, k) => k === 'world' && ['ml', 'lib', 'skill'].includes(page.subject) ? .5 : ORDER.indexOf(k)
+export const sections = page => { let bs = page.blocks; if (page.subject) bs = [...bs].sort((a, b) => rank(page, a.k) - rank(page, b.k)); const inCard = i => { if (page.subject) return false; let j = i; while (j > 0 && (bs[j].k === 'code' || bs[j].k === 'out' || (bs[j].k === 'table' && bs[j].arg === 'Result'))) j--; return j < i && bs[j].k === 'p' }; const ids = withIds(bs).map(x => x[1]); return bs.map((b, i) => [ids[i], b.k === 'mine' ? 'Your project: ' + b.arg : b.k === 'pro' ? 'Pros and cons' : b.k === 'prob' ? b.arg : b.k === 'dia' ? b.arg.replace(/^\w+\s*/, '') || 'Diagram' : blockTitle(b) || b.arg, b.k]).filter((x, i) => !['out', 'con'].includes(x[2]) && !inCard(i)) }

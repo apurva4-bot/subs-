@@ -1,0 +1,737 @@
+=== How a Machine Learns | B | 9 | Start here
+~def A machine learns like you learned the word “dog”: **you saw many examples**, you guessed, somebody corrected you, and you got better.
+~dia chain Every algorithm does this
+Examples :: 100 photos with the right name
+Guess :: “Cat!”
+Mistake :: No, a dog. How wrong was it?
+Correct :: Change the numbers inside a little
+Repeat :: Until the mistakes are small
+Test :: New photos that it has never seen
+~dia map The whole family
+# With answers (supervised)
+Number :: Linear, ridge, lasso, trees
+Group :: Logistic, KNN, Naive Bayes, SVM, forest, boosting
+# Without answers (unsupervised)
+Groups :: K-Means, hierarchical, DBSCAN, GMM
+Fewer columns :: PCA, LDA, t-SNE
+Goes together :: Apriori, FP-Growth
+Strange ones :: Isolation Forest
+# In between
+Few answers :: Semi-supervised, self-training
+Reward :: Q-learning, PPO
+~world Supervised: mum tells you the name of each fruit. Unsupervised: you sort the fruits alone. Reinforcement: you get a sweet when you do it right.
+~detail
+**Training** is practice at home. **Testing** is the exam. If the exam has the same questions as the practice, you learn nothing about your real knowledge.
+**Overfitting** is learning the answers by heart. **Underfitting** is not having understood at all.
+LDA in the map uses labels, although it also makes columns fewer.
+~iq
+What is machine learning, in one sentence? :: A program learns rules from examples, instead of a person writing the rules.
+What are the main types? :: Supervised with labels, unsupervised without labels, semi-supervised with a few labels, and reinforcement learning with rewards.
+Why do you split into train and test? :: To see if the model works on data it has never seen.
+~mis
+Testing with the training data
+Choosing the algorithm before looking at the data
+~rev
+Example, guess, mistake, correct, repeat
+~quiz
+You have 1,000 photos with names. This is :: Supervised :: Unsupervised :: Reinforcement :: Clustering :: The answers are given.
+100% in training and 60% in the test is :: Overfitting :: Underfitting :: Perfect :: Clustering :: It learned by heart.
+
+=== Linear Regression, Ridge and Lasso | B | 11 | Predict a number
+~def Draw **the best straight line** through the points, and then read new values from the line.
+~world You note each birthday how tall you are. With a ruler you draw a line through the dots, and the line says how tall you will be next year.
+~how
+Points :: 1 hour → 40 marks, 2 → 50, 3 → 65
+A line :: marks = start + slope × hours
+How wrong? :: Distance from each point to the line, squared
+Better line :: Turn it a little, so the sum gets smaller
+Ready :: Now ask: what about 4 hours?
+~code python
+x, y = [1, 2, 3, 4], [40, 50, 65, 73]
+w, b = 0.0, 0.0                              ## A flat line at 0: a bad first guess.
+for step in range(1, 2001):
+    dw = sum(2 * (w * a + b - c) * a for a, c in zip(x, y)) / 4   ## Which way must the slope go?
+    db = sum(2 * (w * a + b - c) for a, c in zip(x, y)) / 4       ## And the start?
+    w, b = w - 0.05 * dw, b - 0.05 * db      ## One small step.
+    if step in (1, 10, 100, 2000):
+        print(step, round(w, 2), round(b, 2))
+print("5 hours:", round(w * 5 + b, 1))
+~out
+1 15.68 5.7
+10 17.86 9.52
+100 13.06 23.62
+2000 11.4 28.5
+5 hours: 85.5
+~table The brothers and sisters
+Name | Idea | Use it when
+Simple linear | One column | A first look
+Multiple linear | Many columns | Price from size, floor, age
+Polynomial | A curve instead of a line | The points bend
+Ridge (L2) | Big weights cost extra | Columns are related
+Lasso (L1) | Useless weights become 0 | You want fewer columns
+Elastic Net | Ridge and lasso together | Many related columns
+~iq
+How does linear regression find the line? :: It makes the sum of squared errors as small as possible, with a formula or with gradient descent.
+What is the difference between ridge and lasso? :: Both punish big weights. Ridge makes them small. Lasso can make them exactly 0, so it also selects columns.
+How do you measure it? :: MAE is the average error, RMSE punishes big errors, and R² tells how much of the spread the model explains.
+~mis
+Using it for yes or no questions
+Predicting far outside the data: a child doesn't grow for 80 years
+~rev
+Line, squared error, small steps
+Ridge small, lasso zero
+~quiz
+Which one can remove a column? :: Lasso :: Ridge :: Simple linear :: Polynomial :: L1 pushes weights to exactly 0.
+Why square the errors? :: Plus and minus don't cancel :: It is faster to type :: For labels :: To sort them :: −5 and +5 would add up to 0.
+
+=== Logistic Regression | B | 9 | Choose a group
+~def It answers **yes or no**, by giving a number between 0 and 1: **how sure am I?**
+~world You look at the sky. Dark clouds +2, wind +1, sun −3. You add it up, and say: “I'm 80% sure that it rains.” Over 50% you take the umbrella.
+~how
+Add points :: score = weight × value + start
+Squeeze it :: The sigmoid turns any number into 0 to 1
+Read it :: 0.88 means 88% sure
+Decide :: Above 0.5 is yes
+~code python
+from math import exp
+def sigmoid(z):
+    return 1 / (1 + exp(-z))                 ## Squeezes every number between 0 and 1.
+hours = [1, 2, 3, 4, 5, 6]
+passed = [0, 0, 0, 1, 1, 1]
+w, b = 0.0, 0.0
+for _ in range(3000):
+    for x, y in zip(hours, passed):
+        p = sigmoid(w * x + b)               ## How sure is it now?
+        w -= 0.1 * (p - y) * x               ## Too sure or not sure enough? Correct it.
+        b -= 0.1 * (p - y)
+for x in (2, 3.5, 5):
+    print(x, "hours:", f"{sigmoid(w * x + b):.0%}")
+~out
+2 hours: 0%
+3.5 hours: 55%
+5 hours: 100%
+~detail
+It is called “regression”, but it is used for **classification**.
+For more than two groups there is **softmax**: all groups get a share, and the shares add up to 100%.
+The limit of 0.5 can move. For an illness you may say “test again” from 0.2 on, because missing a sick person is worse.
+~iq
+Why not use linear regression for yes or no? :: Its line gives values below 0 and above 1, and one far point moves the limit. The sigmoid stays between 0 and 1.
+What is the loss function? :: Log loss (cross-entropy). It punishes a wrong answer hard if the model was very sure.
+What does a weight mean? :: If it is positive, a bigger value makes yes more likely.
+~mis
+Saying it predicts numbers because of its name
+Always keeping 0.5 as the limit
+~rev
+Score, sigmoid, chance, decision
+~quiz
+The sigmoid gives values :: Between 0 and 1 :: Below 0 :: From 1 to 100 :: Only 0 or 1 :: So you can read them as a chance.
+Spam or not spam: which is a good first model? :: Logistic regression :: Linear regression :: K-Means :: PCA :: Two groups with labels.
+
+=== K-Nearest Neighbours (KNN) | B | 8 | Choose a group
+~def **Look at your nearest neighbours and do what most of them do.** KNN doesn't learn anything before: it only remembers.
+~world You are new at school, and you don't know which game to play. You ask the three children next to you. Two say football, so you play football.
+~how
+New fruit :: Weight 150 g, sweetness 7
+Measure :: Distance to every fruit that you know
+Take K :: The 3 nearest
+Vote :: apple, apple, pear
+Answer :: Apple
+~code python
+from collections import Counter
+from math import dist
+known = [((150, 7), "apple"), ((160, 8), "apple"), ((140, 6), "pear"), ((20, 9), "grape"), ((25, 8), "grape")]
+new = (152, 7)
+near = sorted(known, key=lambda f: dist(f[0], new))      ## Nearest first.
+for point, name in near[:3]:
+    print(name, round(dist(point, new), 1))
+print("answer:", Counter(name for _, name in near[:3]).most_common(1)[0][0])  ## The vote.
+~out
+apple 2.0
+apple 8.1
+pear 12.0
+answer: apple
+~table Good to know
+Point | Answer
+K too small | One strange neighbour decides
+K too big | Everybody votes, details get lost
+Good start | Odd K, such as 3 or 5, then test
+Must do | Scale the columns
+Weak point | Slow with much data: it measures every distance
+~iq
+Why is KNN called lazy? :: It has no real training. It stores the data, and all the work happens when you ask.
+Why must you scale for KNN? :: It uses distances. Salary in thousands would beat age in years.
+Can KNN predict numbers? :: Yes. It takes the average of the K neighbours.
+~mis
+Mixing up K in KNN (neighbours) and K in K-Means (groups)
+An even K with two groups: the vote can be a tie
+~rev
+Measure, take K, vote
+~quiz
+KNN needs :: Labels and distances :: Only a tree :: Rewards :: No data later :: The neighbours must have names.
+K = 1 often leads to :: Overfitting :: Underfitting :: No answer :: Faster training :: One noisy point decides.
+
+=== Naive Bayes | B | 9 | Choose a group
+~def It **counts how often each clue belongs to each group**, and multiplies the chances. “Naive” means: it acts as if the clues had nothing to do with each other.
+~world You hear barking and see a tail. Barking? Mostly dogs. Tail? Dogs and cats. Together: a dog. You counted from experience.
+~how
+Emails :: 4 spam and 6 normal
+Word “free” :: In 3 of 4 spam, in 1 of 6 normal
+Spam score :: 0.4 × 3/4 = 0.30
+Normal score :: 0.6 × 1/6 = 0.10
+Compare :: 0.30 against 0.10
+Answer :: Spam, with 0.30 ÷ 0.40 = 75%
+~code python
+spam = ["free money now", "free phone", "win money", "free gift"]
+normal = ["meeting at ten", "money for lunch", "see you now", "call the office"]
+words = {w for m in spam + normal for w in m.split()}
+def score(message, mails):
+    text = " ".join(mails).split()
+    s = len(mails) / 8                                      ## How common is this group?
+    for w in message.split():
+        s *= (text.count(w) + 1) / (len(text) + len(words)) ## +1: an unknown word must not make it 0.
+    return s
+for m in ("free money", "call you now"):
+    a, b = score(m, spam), score(m, normal)
+    print(m, "->", "spam" if a > b else "normal", f"{max(a, b) / (a + b):.0%}")
+~out
+free money -> spam 88%
+call you now -> normal 74%
+~table Three kinds
+Kind | For
+Multinomial | Word counts
+Bernoulli | Word is there or not
+Gaussian | Numbers such as height
+~iq
+Why is it called naive? :: It assumes that all features are independent if you know the class. That is rarely true, but it often works well anyway.
+What is Laplace smoothing? :: Add 1 to every count. Otherwise one unknown word makes the whole product 0.
+Where is it used? :: Spam filters, sentiment, sorting news. It is very fast and needs little data.
+~mis
+Forgetting the share of the group itself (the prior)
+~rev
+Count, multiply, compare
+Add 1
+~quiz
+Why add 1 to the counts? :: No product becomes 0 :: To be faster :: To sort words :: For the labels :: One unseen word would destroy everything.
+Best fit for word counts? :: Multinomial :: Gaussian :: Linear :: DBSCAN :: It is made for counts.
+
+=== Decision Tree | B | 9 | Choose a group
+~def A decision tree asks **one simple question after another**, until it knows the answer.
+~world The game “Who am I?” Is it an animal? Yes. Can it fly? No. Does it bark? Yes. A dog! Good questions end the game fast.
+~dia chain Shall we play outside?
+Is it raining? :: Yes → stay inside
+No rain. Is it very hot? :: Yes → play in the evening
+Not hot. Homework done? :: No → homework first
+Yes :: Go out and play
+~detail
+Which question comes first? The one that **separates the groups best**. The tree measures how mixed a group is.
+**Gini** 0 means: all the same. 0.5 means: half and half (with two groups). **Entropy** measures the same idea with a logarithm.
+**Information gain** is how much cleaner the groups get after the question.
+~code python
+def gini(group):                                      ## 0 = pure, 0.5 = half and half
+    p = sum(group) / len(group)
+    return 1 - p ** 2 - (1 - p) ** 2
+hours = [1, 2, 3, 4, 5, 6]
+passed = [0, 0, 1, 0, 1, 1]
+print("before", gini(passed))
+for limit in (1.5, 2.5, 3.5, 4.5):                    ## Try every question.
+    left = [p for h, p in zip(hours, passed) if h < limit]
+    right = [p for h, p in zip(hours, passed) if h >= limit]
+    mix = (len(left) * gini(left) + len(right) * gini(right)) / 6
+    print(f"hours < {limit}? mix after it: {mix:.3f}")   ## The smallest number wins. With a tie, it takes one of them.
+~out
+before 0.5
+hours < 1.5? mix after it: 0.400
+hours < 2.5? mix after it: 0.250
+hours < 3.5? mix after it: 0.444
+hours < 4.5? mix after it: 0.250
+~iq
+How does a tree choose a question? :: It tries many splits and takes the one with the lowest Gini or the highest information gain.
+How do you stop overfitting in a tree? :: Limit the depth, ask for a minimum number of points in a leaf, or cut branches afterwards (pruning).
+Do you need scaling for trees? :: No. A question like “age < 30?” doesn't change with the scale.
+~mis
+Letting the tree grow until every leaf has one point
+~rev
+Best question first, Gini low = clean
+~quiz
+Gini is 0. The group is :: Pure :: Half and half :: Empty :: Too big :: Everyone has the same label.
+What limits overfitting? :: A maximum depth :: More questions :: Smaller leaves :: No test data :: The tree can't learn every point.
+
+=== Random Forest and Bagging | B | 8 | Many models together
+~def **Ask many trees and take the vote.** One tree makes silly mistakes. A hundred different trees rarely make the same one.
+~world You guess how many sweets are in a glass. One friend is far off. The average of 100 friends is surprisingly good.
+~dia chain How the forest grows
+Data :: 1,000 rows
+Bootstrap :: Each tree gets its own random rows, with repeats
+Random columns :: At each question only some columns are allowed
+Many trees :: All a bit different
+Vote :: Majority for groups, average for numbers
+~code python
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+X, y = load_breast_cancer(return_X_y=True)
+a, b, c, d = train_test_split(X, y, random_state=1, stratify=y)
+for model in (DecisionTreeClassifier(random_state=1), RandomForestClassifier(200, random_state=1)):
+    print(type(model).__name__, round(model.fit(a, c).score(b, d), 3))
+~out
+DecisionTreeClassifier 0.93
+RandomForestClassifier 0.944
+~detail
+**Bagging** = bootstrap + aggregating: many models, side by side, on different random rows. It lowers **variance**.
+Rows that a tree didn't get are its **out-of-bag** rows. They work like a small free test.
+The forest also tells you which columns helped most: **feature importance**.
+~iq
+Why is a forest better than one tree? :: The mistakes of different trees cancel out, so the variance goes down.
+What is random in a random forest? :: The rows for each tree, and the columns at each split.
+What is a weak point? :: It is bigger, slower and harder to explain than one tree.
+~mis
+Saying the trees learn from each other: that is boosting
+~rev
+Random rows, random columns, vote
+~quiz
+The trees of a forest are built :: Side by side :: One corrects the other :: From one row :: Without data :: They don't know each other.
+Bagging mainly lowers :: Variance :: Bias :: The data :: The labels :: Many different models are averaged.
+
+=== Boosting: AdaBoost, Gradient Boosting, XGBoost | I | 10 | Many models together
+~def Boosting builds small trees **one after the other. Each new one repairs the mistakes of those before.**
+~world You practise piano. The first day you play everything. The next day you practise only the parts that went wrong. And so on.
+~how
+True price :: 100
+Tree 1 says :: 70. Mistake: 30
+Tree 2 learns the mistake :: +20. Now 90, mistake 10
+Tree 3 learns the rest :: +7. Now 97, mistake 3
+Stop :: Before it learns the noise
+~table The family
+Name | Special idea
+AdaBoost | Wrong points get more weight in the next round
+Gradient Boosting | The next tree learns the error that is left
+XGBoost | Fast, with punishment for complex trees, handles gaps
+LightGBM | Grows the best leaf first, very fast with big data
+CatBoost | Good with word columns
+~code python
+hours = [1, 2, 3, 4, 5, 6]
+marks = [35, 40, 50, 62, 70, 85]
+guess = [sum(marks) / 6] * 6                              ## Start: the same average for all.
+def stump(x, err):                                        ## The smallest tree: one question.
+    best = None
+    for cut in (1.5, 2.5, 3.5, 4.5, 5.5):
+        l = [e for a, e in zip(x, err) if a < cut]; r = [e for a, e in zip(x, err) if a >= cut]
+        ml, mr = sum(l) / len(l), sum(r) / len(r)
+        loss = sum((e - ml) ** 2 for e in l) + sum((e - mr) ** 2 for e in r)
+        if best is None or loss < best[0]: best = (loss, cut, ml, mr)
+    return best[1:]
+for round_ in range(1, 5):
+    err = [m - g for m, g in zip(marks, guess)]           ## What is still wrong?
+    cut, left, right = stump(hours, err)                  ## A small tree learns only the mistakes.
+    guess = [g + 0.8 * (left if h < cut else right) for g, h in zip(guess, hours)]
+    print(round_, "question: hours <", cut, "average error", round(sum(abs(m - g) for m, g in zip(marks, guess)) / 6, 1))
+~out
+1 question: hours < 3.5 average error 7.2
+2 question: hours < 5.5 average error 4.7
+3 question: hours < 2.5 average error 3.4
+4 question: hours < 1.5 average error 2.6
+~dia versus Bagging and boosting
+Bagging | Boosting
+Side by side | One after the other
+Big, different trees | Small trees
+Lowers variance | Lowers bias mainly
+Hard to overfit | Can overfit
+Random Forest | XGBoost
+~iq
+Explain boosting simply. :: Small models in a row. Each one learns from the errors that are left, and all of them are added together.
+Why is XGBoost popular? :: It is fast, has regularisation, handles missing values, and is very strong on tables.
+What does the learning rate do in boosting? :: Each tree counts only a little. Smaller steps need more trees, but often work better.
+~mis
+Using far too many trees without early stopping
+~rev
+Next tree repairs the last mistakes
+~quiz
+In gradient boosting, the next tree learns :: The errors left :: The same data again :: Random labels :: Only the test data :: It repairs.
+Which can overfit more easily with many trees? :: Boosting :: Bagging :: Both never :: PCA :: It keeps chasing mistakes.
+
+=== Support Vector Machine (SVM) | I | 9 | Choose a group
+~def An SVM draws **the widest possible street between two groups**. New points left of the street are A, right of it are B.
+~world Cats and dogs in one garden. You build a road between them, as wide as possible. Only the animals at the edge of the road decide where it goes.
+~dia split The words
+SVM
+Line (hyperplane) :: The middle of the street
+Margin :: The width of the street
+Support vectors :: The points at the edge of the street
+All other points :: They don't matter
+~detail
+**Kernel trick:** red points are in the middle, blue ones around them. No straight line works. Lift the middle up like a tent, and a flat cut is enough. The kernel does this without really building the tent.
+**C** says how strict you are. Big C: no mistake allowed, narrow street. Small C: some mistakes, wide street.
+~code python
+from sklearn.datasets import make_circles
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+X, y = make_circles(400, factor=0.4, noise=0.08, random_state=1)   # a ring around a middle
+a, b, c, d = train_test_split(X, y, random_state=1)
+for kernel in ("linear", "rbf"):
+    m = SVC(kernel=kernel).fit(a, c)
+    print(kernel, "accuracy", round(m.score(b, d), 2), "support vectors", len(m.support_))
+~out
+linear accuracy 0.4 support vectors 282
+rbf accuracy 1.0 support vectors 30
+~iq
+What are support vectors? :: The points nearest to the border. If you delete other points, the border stays the same.
+What does a kernel do? :: It measures similarity as if the points were in a higher space, where a flat cut can separate them.
+When is SVM a good choice? :: Small or medium data with many columns, such as text. With very much data it gets slow.
+~mis
+Forgetting to scale the columns
+Thinking that more support vectors mean a better model
+~rev
+Widest street, edge points decide
+~quiz
+A ring around a circle needs :: The RBF kernel :: The linear kernel :: No kernel :: K-Means :: No straight line can separate them.
+A very big C gives :: A strict, narrow street :: A wide street :: No street :: More labels :: Mistakes are expensive.
+
+=== K-Means and K-Medoids | B | 9 | Find groups
+~def K-Means makes **K groups**: each point goes to the nearest centre, then the centre moves to the middle of its group. Again and again.
+~world A big party. You put up 3 balloons. Everybody goes to the nearest balloon. Each balloon moves to the middle of its people. Repeat until nobody walks.
+~dia loop The four steps
+Choose K centres :: Often three random points
+Assign :: Every point to its nearest centre
+Move :: Centre to the average of its group
+Check :: Did anything change? If yes, once more
+~code python
+points = [1, 2, 3, 10, 11, 12, 25]
+centres = [1.0, 2.0]                                         ## A bad start on purpose.
+for round_ in range(1, 9):
+    groups = [[], []]
+    for p in points:
+        nearest = 0 if abs(p - centres[0]) <= abs(p - centres[1]) else 1
+        groups[nearest].append(p)                            ## Go to the nearest centre.
+    new = [sum(g) / len(g) for g in groups]                  ## Move to the middle.
+    print(round_, groups, [round(c, 1) for c in new])
+    if new == centres: break                                 ## Nobody moves any more.
+    centres = new
+~out
+1 [[1], [2, 3, 10, 11, 12, 25]] [1.0, 10.5]
+2 [[1, 2, 3], [10, 11, 12, 25]] [2.0, 14.5]
+3 [[1, 2, 3], [10, 11, 12, 25]] [2.0, 14.5]
+~detail
+**Which K?** Try K = 1, 2, 3 … and draw the error. Where the curve bends like an **elbow**, stop. The **silhouette** score helps too: near 1 is good, near 0 means that groups overlap.
+**K-Means++** chooses starting points that are far apart.
+**K-Medoids** uses a **real point** as the centre, so one outlier can't pull it away.
+~iq
+How does K-Means work? :: Choose K centres, assign points, move centres, repeat until nothing changes.
+What are its weak points? :: You must choose K, the start matters, outliers pull the centre, and it likes round groups of similar size.
+What is the difference to KNN? :: K-Means finds groups without labels. KNN gives a label with the help of labelled neighbours.
+~mis
+Not scaling the columns
+Believing the groups are true: K-Means always finds K groups, even in noise
+~rev
+Assign, move, repeat
+Elbow, silhouette
+~quiz
+What is the centre in K-Medoids? :: A real data point :: The average :: The biggest value :: A label :: So outliers hurt less.
+What do you do at the elbow? :: Choose this K :: Delete points :: Stop scaling :: Add labels :: More groups help only a little after it.
+
+=== Hierarchical Clustering, DBSCAN and GMM | I | 10 | Find groups
+~def Three more ways to find groups: **join the nearest again and again**, **follow the crowd**, or **say “70% this group, 30% that one”**.
+~world Hierarchical: your family tree. DBSCAN: islands of people at the beach, with some alone. GMM: you belong 70% to the music club and 30% to the chess club.
+~table Compare
+Point | K-Means | Hierarchical | DBSCAN | GMM
+Do you choose K? | Yes | No, you cut the tree | No | Yes
+Form of groups | Round | Any, depends on the link | Any | Ovals
+Outliers | Pull the centre | Join late | Marked as noise | Low chance
+Big data | Fast | Slow | Middle | Middle
+Answer | One group | A tree | Group or noise | A chance per group
+~how
+DBSCAN: choose eps and minPts :: 1.5 steps, 3 people
+Count around each point :: Itself too
+Core point :: At least 3 in reach
+Grow :: Friends of core points join
+Noise :: Nobody near: alone at the beach
+~code python
+points = [1, 2, 3, 10, 11, 12, 25]
+EPS, MIN = 1.5, 3
+label, group = {}, 0
+def near(p):
+    return [q for q in points if abs(p - q) <= EPS]          ## Everybody in reach, including me.
+for p in points:
+    if p in label or len(near(p)) < MIN: continue            ## Only core points start a group.
+    group += 1
+    todo = [p]
+    while todo:
+        q = todo.pop()
+        if q in label: continue
+        label[q] = group
+        if len(near(q)) >= MIN: todo += near(q)              ## A core point brings its friends.
+for p in points:
+    print(p, "group", label[p]) if p in label else print(p, "noise")
+~out
+1 group 1
+2 group 1
+3 group 1
+10 group 2
+11 group 2
+12 group 2
+25 noise
+~detail
+**Hierarchical, bottom up:** every point is alone, join the two nearest groups, repeat. The picture is a **dendrogram**. Cut it at some height, and you get your groups.
+**GMM** uses the **EM algorithm**: E-step: how much does each point belong to each bell curve? M-step: move the curves to fit. Repeat.
+~iq
+When do you choose DBSCAN? :: When groups have strange forms, when there is noise, and when I don't know the number of groups.
+What is a dendrogram? :: A tree picture that shows which groups were joined at which distance.
+How is GMM different from K-Means? :: GMM gives probabilities and allows ovals. K-Means gives one hard group.
+~mis
+Using DBSCAN when some groups are much denser than others
+~rev
+Tree, crowd, percent
+~quiz
+Which one marks points as noise? :: DBSCAN :: K-Means :: Hierarchical :: PCA :: Points without neighbours stay alone.
+“70% group A” comes from :: GMM :: K-Means :: DBSCAN :: KNN with K = 1 :: It gives probabilities.
+
+=== PCA, LDA and t-SNE | I | 10 | Fewer columns
+~def They **make many columns into a few**, so that you can draw the data or train faster.
+~world A teapot has a shadow. From the side you see the handle and the spout. From the top you see only a circle. PCA turns the lamp until the shadow shows the most.
+~how
+Centre :: Subtract the average of each column
+Find direction 1 :: Where are the points most spread?
+Find direction 2 :: At a right angle to it
+Keep the best :: 2 of 50, if they hold most of the information
+New values :: Position of each point along these directions
+~table Three ways
+Point | PCA | LDA | t-SNE
+Looks at labels? | No | Yes | No
+Goal | Keep the most spread | Separate the classes | Keep neighbours together
+Kind | Straight mixing | Straight mixing | Curved
+Use | Speed, less noise | Before a classifier | Only for pictures
+~code python
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+X = load_digits().data                                   # pictures with 8 x 8 = 64 columns
+info = PCA().fit(X).explained_variance_ratio_.cumsum()
+for k in (2, 10, 21, 40):
+    print(k, "columns keep", f"{info[k - 1]:.0%}")
+~out
+2 columns keep 29%
+10 columns keep 74%
+21 columns keep 90%
+40 columns keep 99%
+~detail
+In maths words: the directions are the **eigenvectors** of the covariance matrix, and the **eigenvalues** say how much spread each one holds.
+LDA here is **Linear Discriminant Analysis**. In text mining, LDA also means Latent Dirichlet Allocation (topics). Say which one you mean.
+**UMAP** is a newer way for pictures, similar to t-SNE and often faster.
+~iq
+Explain PCA simply. :: It finds new directions in which the data is spread the most, and keeps only the first few.
+PCA or LDA? :: PCA ignores labels and keeps spread. LDA uses labels and separates the classes.
+Why scale before PCA? :: A column with big numbers has a big spread and would win for the wrong reason.
+~mis
+Using t-SNE columns as input for a model
+Reading distances between far groups in a t-SNE picture
+~rev
+PCA: spread. LDA: classes. t-SNE: picture
+~quiz
+Which one uses labels? :: LDA :: PCA :: t-SNE :: K-Means :: It wants to separate the classes.
+Component 1 has :: The most spread :: The least spread :: All labels :: Only outliers :: They are sorted by spread.
+
+=== Finding Strange Points: Anomaly Detection | I | 7 | Find groups
+~def Anomaly detection finds **the one that doesn't fit**: a fraud, a broken machine, a typing mistake.
+~world Twenty children wear blue, one wears orange. You see it at once, and nobody told you what to look for.
+~how
+Z-score :: How many SDs from the mean? Above 3 is strange
+IQR rule :: Below Q1 − 1.5 IQR or above Q3 + 1.5 IQR
+Isolation Forest :: Cut at random places. Strange points are alone after few cuts
+One-class SVM :: Draws a border around normal
+Autoencoder :: Rebuilds normal things well, strange ones badly
+~code python
+import random, statistics as st
+random.seed(3)
+pays = [20, 22, 25, 24, 21, 23, 26, 22, 400]
+def cuts(x, group):                              ## How many random cuts until x is alone?
+    n = 0
+    while len(set(group)) > 1:
+        c = random.uniform(min(group), max(group))
+        group = [g for g in group if (g < c) == (x < c)]
+        n += 1
+    return n
+for x in (400, 23):
+    print(x, "is alone after", round(st.mean(cuts(x, pays) for _ in range(300)), 1), "cuts")
+~out
+400 is alone after 1.0 cuts
+23 is alone after 4.6 cuts
+~iq
+How does an Isolation Forest work? :: It cuts the data at random places. Strange points are far away, so they are alone after only a few cuts.
+Why is accuracy a bad measure for fraud? :: If 1 of 1,000 is fraud, “never fraud” has 99.9% accuracy and finds nothing. Use precision, recall and F1.
+~mis
+Deleting every strange point: a fraud is exactly what you are looking for
+~rev
+Few cuts = strange
+~quiz
+A strange point in an Isolation Forest is alone after :: Few cuts :: Many cuts :: No cuts :: 100 cuts :: It is far from the others.
+Best measure for rare fraud? :: Recall and precision :: Accuracy :: Number of rows :: R² :: Accuracy hides the rare cases.
+
+=== Semi-Supervised Learning | I | 7 | Special ways to learn
+~def You have **a few labelled examples and very many without labels**. The model uses both.
+~world Mum names five fruits. Then you sort 100 others alone, because they look similar. When you're very sure, you count them as known.
+~dia chain Self-training
+Few labels :: 50 photos with a name
+Train :: A first, weak model
+Guess :: 5,000 photos without a name
+Keep the sure ones :: Above 95%: these are pseudo-labels
+Train again :: Now with many more photos
+~code python
+known = {1: "A", 2: "A", 20: "B", 21: "B"}
+unknown = [5, 4, 3, 19, 17, 11]
+for round_ in (1, 2, 3):
+    for x in list(unknown):
+        near = min(known, key=lambda k: abs(k - x))       ## The most similar known one.
+        if abs(near - x) <= 1:                            ## Only if we are very sure.
+            known[x] = known[near]; unknown.remove(x)
+    print("round", round_, dict(sorted(known.items())), "open:", unknown)
+~out
+round 1 {1: 'A', 2: 'A', 3: 'A', 19: 'B', 20: 'B', 21: 'B'} open: [5, 4, 17, 11]
+round 2 {1: 'A', 2: 'A', 3: 'A', 4: 'A', 19: 'B', 20: 'B', 21: 'B'} open: [5, 17, 11]
+round 3 {1: 'A', 2: 'A', 3: 'A', 4: 'A', 5: 'A', 19: 'B', 20: 'B', 21: 'B'} open: [17, 11]
+~iq
+When is semi-supervised learning useful? :: When data is cheap but labels are expensive, such as X-ray pictures that a doctor must mark.
+What is the danger of pseudo-labels? :: If a sure guess is wrong, the model learns its own mistake. So use a high limit and check with real labels.
+What is the difference to self-supervised learning? :: Self-supervised needs no human labels at all. It makes its own task, such as guessing a hidden word.
+~mis
+Mixing up semi-supervised and self-supervised
+~rev
+Few labels, sure guesses, train again
+~quiz
+A pseudo-label is :: A sure guess by the model :: A label by a doctor :: A wrong file name :: A cluster centre :: The model gives it itself.
+Hiding a word and guessing it is :: Self-supervised :: Semi-supervised :: Clustering :: Regression :: The text gives its own answer.
+
+=== Q-Learning: Learning by Reward | I | 9 | Special ways to learn
+~def An agent **tries things, gets a reward, and remembers what was good**. The memory is a table: Q(place, action) = how good is it?
+~world You teach a dog to sit. Sits: a treat. Jumps: nothing. After many tries, the dog knows what pays.
+~dia loop The circle
+State :: Where am I?
+Action :: Left or right?
+Reward :: +1 at the goal, else 0
+Update :: Correct the number in the table
+Next :: Again from the new place
+~code python
+import random
+random.seed(0)
+Q = {s: {"left": 0.0, "right": 0.0} for s in range(5)}    ## Five fields. The goal is field 4.
+for game in range(200):
+    s = 0
+    while s != 4:
+        if random.random() < 0.2 or Q[s]["left"] == Q[s]["right"]:
+            a = random.choice(["left", "right"])           ## Explore: try something.
+        else:
+            a = max(Q[s], key=Q[s].get)                    ## Exploit: do what was best.
+        new = max(0, s - 1) if a == "left" else s + 1
+        reward = 1 if new == 4 else 0
+        Q[s][a] += 0.5 * (reward + 0.9 * max(Q[new].values()) - Q[s][a])   ## Old value moves to the new one.
+        s = new
+for s in range(4):
+    print(s, {a: round(v, 2) for a, v in Q[s].items()})
+~out
+0 {'left': 0.66, 'right': 0.73}
+1 {'left': 0.66, 'right': 0.81}
+2 {'left': 0.73, 'right': 0.9}
+3 {'left': 0.81, 'right': 1.0}
+~detail
+**Alpha** (0.5) is the learning rate. **Gamma** (0.9) says how much later rewards count: closer to the goal is worth more.
+**Epsilon** (0.2): in 20% of the moves it tries something at random. Without that it might never find a better way.
+~iq
+What is Q-learning? :: Reinforcement learning with a table that stores how good each action is in each state. It learns from rewards.
+Exploration or exploitation? :: Exploration tries something new, exploitation uses what is known. Epsilon-greedy mixes both.
+Why do we need deep reinforcement learning? :: With millions of states a table is impossible. A neural network then estimates the values (DQN).
+~mis
+Giving a reward for the wrong thing: the agent will use every gap
+~rev
+State, action, reward, update
+~quiz
+Gamma near 0 means :: Only now counts :: Only later counts :: No learning :: More states :: Future rewards become tiny.
+Epsilon is for :: Trying new things :: The size of the table :: Scaling :: Labels :: A share of random moves.
+
+=== Neural Networks Like You Are Five | B | 8 | Special ways to learn
+~def A neural network is **many small helpers in rows**. Each helper looks at a few numbers, says “important” or “not important”, and passes it on.
+~world Whispering in a row. The first children see lines, the next ones see an ear, and the last child says “cat!” If it's wrong, everyone gets a hint how to listen better.
+~dia chain From pixels to a word
+Input :: Pixels
+Row 1 :: Finds lines
+Row 2 :: Finds eyes and ears
+Row 3 :: Finds a face
+Output :: Cat 92%, dog 8%
+~how
+One helper gets :: 2 and 3
+Multiplies by its weights :: 2 × 0.5 + 3 × (−0.2) = 0.4
+Adds its start value :: 0.4 + 0.1 = 0.5
+Activation (ReLU) :: Below 0 becomes 0. Here 0.5 stays
+Passes on :: 0.5
+~table Which network for what?
+Network | Good for
+ANN (MLP) | Tables
+CNN | Pictures
+RNN, LSTM, GRU | Rows in time, short texts
+Transformer | Text, and today almost everything
+Autoencoder | Making smaller, finding strange things
+GAN, diffusion | Making new pictures
+~iq
+What does a neuron do? :: It multiplies inputs by weights, adds a bias, and applies an activation function.
+How does a network learn? :: It guesses, the loss measures the mistake, backpropagation tells each weight its share, and gradient descent changes it a little.
+Why do we need activation functions? :: Without them, many layers are only one big linear function. They make curves possible.
+~mis
+Using a deep network for 200 rows of a table: a tree is often better
+~rev
+Weights, sum, activation
+Guess, loss, back, correct
+~quiz
+What changes during training? :: Weights and biases :: The pixels :: The labels :: The number of photos :: They hold what was learned.
+For pictures you start with :: A CNN :: Apriori :: Naive Bayes :: K-Medoids :: It looks at small parts of the picture.
+
+=== Which Algorithm Shall I Take? | B | 9 | Choose and check
+~def There is no best algorithm. **Look at your question, your data, and who must understand the answer.**
+~dia chain Ask in this order
+Do I have answers (labels)? :: No → K-Means, DBSCAN, PCA
+Is the answer a number? :: Yes → linear regression, then boosting
+Is it a group? :: Logistic regression, then forest or boosting
+Is it text or a picture? :: A ready transformer or CNN, then fine-tune
+Must I explain it? :: Tree or logistic regression
+~table One line for each
+Algorithm | In five-year-old words | Needs scaling?
+Linear regression | A line through dots | With ridge and lasso
+Logistic regression | How sure: yes or no? | Yes
+KNN | Ask the neighbours | Yes
+Naive Bayes | Count the clues | No
+Decision tree | Twenty questions | No
+Random forest | Many trees vote | No
+Boosting | Practise your mistakes | No
+SVM | The widest street | Yes
+K-Means | Balloons at a party | Yes
+DBSCAN | Islands of people | Yes
+PCA | The best shadow | Yes
+Q-learning | Treats for the dog | No
+~code python
+from sklearn.datasets import load_wine
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+X, y = load_wine(return_X_y=True)
+models = {"KNN without scaling": KNeighborsClassifier(), "KNN with scaling": make_pipeline(StandardScaler(), KNeighborsClassifier()),
+          "Logistic": make_pipeline(StandardScaler(), LogisticRegression()), "Forest": RandomForestClassifier(random_state=0)}
+for name, m in models.items():
+    print(f"{name:20} {cross_val_score(m, X, y, cv=5).mean():.2f}")
+~out
+KNN without scaling  0.69
+KNN with scaling     0.95
+Logistic             0.98
+Forest               0.98
+~world Tools. You don't cut bread with a hammer, even if it's the most expensive hammer.
+~iq
+How do you choose an algorithm? :: I look at labels, type of the answer, size of the data, and if I must explain it. I start with a simple baseline, compare two or three with cross-validation, and take the simplest one that is good enough.
+What is the best algorithm? :: None is best for everything (no free lunch). On tables, boosting is often strong. For text and pictures, pretrained networks are.
+~mis
+Starting with deep learning for a small table
+Comparing models on different test data
+~rev
+Labels? Number or group? Explain?
+~quiz
+200 rows, and a doctor must understand it. Take :: A small decision tree :: A transformer :: A GAN :: t-SNE :: Simple and easy to read.
+What do you build first? :: A simple baseline :: The biggest model :: A website :: A GPU cluster :: Then you know what “better” means.

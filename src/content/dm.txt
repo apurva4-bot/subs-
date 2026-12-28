@@ -1,0 +1,512 @@
+=== What is Data Mining? | B | 9 | Basics
+~def Data mining is **finding useful patterns in a lot of data**. Like mining for gold: much sand, a little gold.
+~dia chain The life cycle (KDD: from data to knowledge)
+Goal :: Which customers will leave?
+Selection :: Take the tables you need
+Cleaning and preprocessing :: Repair missing and double values
+Transformation :: Bring it into a form for the algorithm
+Data mining :: Run it: trees, clusters, rules
+Evaluation :: Is the pattern new, true and useful?
+Use :: Show it, act on it, and start again
+~detail
+**KDD** (knowledge discovery in databases) is the whole way. Data mining in the narrow sense is **one step** in it.
+Companies often use **CRISP-DM**: business understanding, data understanding, data preparation, modelling, evaluation, deployment. It is a circle.
+~world A detective gets 10,000 phone calls. She throws out wrong numbers, sorts the rest, and suddenly sees: every Friday the same call. That is a pattern.
+~dia versus Query or mining?
+Database query | Data mining
+You know what you ask | You look for the unknown
+How many shoes in May? | What do shoe buyers buy next?
+Exact answer | A pattern with a probability
+~iq
+Q1. Describe the life cycle of data mining. :: Goal, selection, cleaning, transformation, mining, evaluation, use. Draw it as a circle and explain each step with one example, such as customers who leave a mobile company. You can also name the six CRISP-DM phases.
+What is the difference between KDD and data mining? :: KDD is the whole process from raw data to knowledge. Data mining is the step in which the algorithm finds the patterns.
+~mis
+Saying data mining means collecting data
+Drawing a line without the way back
+~rev
+Goal, select, clean, transform, mine, evaluate, use
+~quiz
+In KDD, which step comes directly before mining? :: Transformation :: Evaluation :: Use :: Report :: The data must have the right form.
+“How many orders yesterday?” is :: A query :: Data mining :: Clustering :: Prediction :: You know exactly what you ask.
+
+=== Challenges of Data Mining | B | 7 | Basics
+~def Real data is **big, dirty, private and always changing**. These are the main problems of data mining.
+~dia map Four groups
+# The data
+Poor quality :: Missing, wrong, double values
+Many kinds :: Tables, text, photos, sound
+Many places :: Each shop has its own database
+# The size
+Scalability :: Works for 1,000 rows, dies at 1 billion
+Many columns :: The curse of dimensionality
+Streams :: New data every second
+# The people
+Privacy and law :: May we use it at all?
+Explaining :: The boss must understand the pattern
+# The method
+Which algorithm? :: None is the best everywhere
+Overfitting :: The pattern was only chance
+~table Problem and answer
+Challenge | What helps
+Dirty data | Cleaning, checks at the input
+Huge data | Sampling, Spark, FP-Growth
+Many columns | Feature selection, PCA
+Privacy | Remove names, ask for consent
+Changing data | Train again, watch it
+Hard to understand | Charts, simple models, SHAP
+~world Looking for a friend at a festival: too many people, some wear masks, everyone moves, and you may not enter the tents.
+~iq
+Q2. What are the different challenges in data mining? :: Data quality, size and speed, many dimensions, different and distributed sources, privacy and security, choice of the algorithm, overfitting, and explaining the result. Give one line and one solution for each.
+What is the curse of dimensionality? :: With many columns, all points are far apart from each other, so “near” loses its meaning. Models need much more data.
+~mis
+Listing the challenges without a solution
+~rev
+Quality, size, columns, sources, privacy, overfitting
+~quiz
+What helps against too many columns? :: Feature selection :: More columns :: Deleting rows only :: A bigger screen :: Fewer, better columns.
+A pattern only fits your sample. This is :: Overfitting :: Privacy :: Scaling :: Integration :: It was chance.
+
+=== Applications: Health, Finance, Social and Web | B | 9 | Basics
+~def Data mining is used **wherever many events are stored**: hospitals, banks, shops, social networks and websites.
+~table Healthcare and finance
+Field | Use | Example | Task
+Health | Early warning | Risk of diabetes from tests | Classification
+Health | Patient groups | Similar patients, similar care | Clustering
+Health | Medicine together | Which drugs are often given together? | Association
+Finance | Fraud | Card used in two countries in an hour | Anomaly detection
+Finance | Loan | Will this person pay back? | Classification
+Finance | Customers | Groups for offers | Clustering
+~dia split Web mining has three parts
+Web mining
+Content mining :: What is on the page? Text, pictures
+Structure mining :: Who links to whom? PageRank
+Usage mining :: What do visitors click? Log files
+~table Social networks and the web
+Point | Social networks | Web
+Data | Posts, likes, friends | Pages, links, clicks
+Used for | Communities, trends, influencers, mood | Search, recommendations, better pages
+Benefit | Know what people think today | Find things faster
+Challenge | Fake accounts, slang, privacy | Huge size, spam, changing pages
+~world Your shopkeeper knows: when you buy tea, you also need milk. Data mining does this for a million customers.
+~iq
+Q3. Explain applications in healthcare and finance with examples. :: Healthcare: disease risk, patient groups, drug combinations, hospital planning. Finance: fraud, loan risk, customer groups, forecasts. Name the task for each, such as classification for loans.
+Q5. Explain the role of data mining in social networks and web mining, with benefits and challenges. :: Social networks: communities, trends, opinions, influencers. Web mining: content, structure and usage. Benefits: better search, offers and early trends. Challenges: privacy, fake accounts, huge and unstructured data.
+~mis
+Forgetting the three parts of web mining
+Naming an app without saying which data it uses
+~rev
+Content, structure, usage
+~quiz
+PageRank belongs to :: Structure mining :: Usage mining :: Content mining :: Text cleaning :: It uses links.
+Finding card fraud is mostly :: Anomaly detection :: Sorting :: Sampling :: Tabulation :: Fraud looks different from normal.
+
+=== The Main Tasks Compared | B | 10 | Basics
+~def Four tasks: **classification** (which group?), **prediction** (how much?), **clustering** (what belongs together?), **association** (what goes with what?).
+~table Compare them
+Point | Classification | Prediction | Clustering | Association
+Objective | Put into a known class | Find a number | Find natural groups | Find things that occur together
+Input | Labelled data | Data with known numbers | Data without labels | Baskets
+Output | A label: spam | A value: ₹52,000 | Groups 1, 2, 3 | Rules: tea → sugar
+Supervised? | Yes | Yes | No | No
+Algorithms | Tree, Naive Bayes, SVM | Linear regression | K-Means, DBSCAN | Apriori, FP-Growth
+Use | Loan yes or no | House price | Customer groups | Shop shelves
+~detail
+**Prediction** has two meanings. Wide: any statement about the unknown. Narrow: a **continuous number**, usually by regression. Say which one you mean.
+Steps of a prediction: collect old data, choose the columns, train, test on unseen data, predict. Measure it with **MAE** or **RMSE**.
+~code python
+hours = [1, 2, 3, 4, 5]
+marks = [40, 50, 55, 65, 75]
+mx, my = sum(hours) / 5, sum(marks) / 5                   ## The two means.
+slope = sum((x - mx) * (y - my) for x, y in zip(hours, marks)) / sum((x - mx) ** 2 for x in hours)
+start = my - slope * mx                                    ## Where the line begins.
+print(f"marks = {start} + {slope} * hours")
+print("6 hours ->", start + slope * 6)                     ## Prediction for a new student.
+~out
+marks = 31.5 + 8.5 * hours
+6 hours -> 82.5
+~world A box of toys. Classification: “cars here, dolls there”, as mum said. Clustering: you make your own piles. Prediction: how many toys next year? Association: who takes the car also takes the road.
+~iq
+Q4. Compare classification, clustering, association rule mining and prediction. :: Use the table: objective, input, output, algorithms, use. The key point: classification and prediction need labelled data; clustering and association don't.
+Q6. Explain prediction in data mining and its applications. :: Prediction finds an unknown or future value from old data, usually with regression. Applications: sales, weather, prices, demand for beds in a hospital. It is checked with MAE or RMSE.
+~mis
+Calling clustering “classification without names” and stopping there: say that labels are missing
+~rev
+Label, number, groups, rules
+~quiz
+Price of a flat in ₹ is :: Prediction :: Clustering :: Association :: Sampling :: The answer is a number.
+Which one needs labels? :: Classification :: Clustering :: Association :: None of these :: It learns from known answers.
+
+=== Data Preprocessing Step by Step | B | 11 | Preprocessing
+~def Preprocessing is **washing and cutting the vegetables before cooking**: it turns raw data into data that an algorithm can use.
+~dia chain The major steps
+Cleaning :: Missing, wrong and double values
+Integration :: Join several sources
+Transformation :: Scale, encode, build new columns
+Reduction :: Fewer rows or columns
+Discretisation :: Age 23 becomes “20 to 30”
+~table Ways to handle missing values
+Method | When | Risk
+Delete the row | Very few are missing | You lose data
+Delete the column | Most of it is missing | You lose a clue
+Mean | Numbers without outliers | Spread gets smaller
+Median | Numbers with outliers | Same
+Mode | Categories | The common value gets too strong
+Constant “unknown” | Missing has a meaning | A new fake group
+Forward fill | Time series | Old values live too long
+Predict it (KNN, regression) | Columns belong together | More work, can be wrong
+~code python
+from statistics import mean, median
+income = [20, 22, None, 25, 400, None]                 ## In thousands. 400 is an outlier.
+known = [x for x in income if x is not None]
+print("mean  ", mean(known))                           ## Pulled up by the 400.
+print("median", median(known))                         ## Close to a normal person.
+filled = [median(known) if x is None else x for x in income]
+print(filled)
+lo, hi = min(filled), max(filled)
+print([round((x - lo) / (hi - lo), 2) for x in filled])  ## Min-max scaling: 0 to 1.
+~out
+mean   116.75
+median 23.5
+[20, 22, 23.5, 25, 400, 23.5]
+[0.0, 0.01, 0.01, 0.01, 1.0, 0.01]
+~table What does preprocessing change?
+Task | Without it | With it
+K-Means, KNN | Salary beats age, because the numbers are bigger | Both count
+Classification | Learns mistakes | Better accuracy
+Apriori | “Tea” and “tea ” are two items | One item, true counts
+Speed | 300 columns, slow | 20 columns, fast
+~world You don't cook a potato with soil on it. Wash, peel, cut, then cook.
+~iq
+Q10. Explain the major steps of data preprocessing. :: Cleaning, integration, transformation, reduction and discretisation. One line and one small example for each.
+Q11. Analyse the impact of preprocessing on accuracy and efficiency. :: Accuracy: no wrong or double values, fair scales, fewer noisy columns. Efficiency: less data, so less time and memory. But too much is harmful too: deleting many rows or cutting real outliers loses information.
+Q12. Identify and explain methods for missing values. :: Ignore the row, fill by hand, constant, mean, median, mode, value of the same class, forward fill, or predict it. First ask why it is missing. Then choose.
+~mis
+Filling missing values with numbers from the test data: that is data leakage
+Using the mean when there are big outliers
+~rev
+Clean, integrate, transform, reduce, discretise
+Outliers: median
+~quiz
+Income has a few very rich people. Fill gaps with the :: Median :: Mean :: Maximum :: Number 0 :: The median isn't pulled by outliers.
+Why scale for K-Means? :: Big numbers would win :: It looks nicer :: Labels need it :: To delete rows :: K-Means uses distances.
+
+=== Data Integration and Transformation | B | 9 | Preprocessing
+~def **Integration** joins data from different sources into one. **Transformation** changes its form so that mining works.
+~table Problems when you join data
+Problem | Example | Fix
+Schema | cust_id here, customer_no there | Map the names
+Same person? | “R. Shah” and “Riya Shah” | Match by phone or email
+Redundancy | Birthday and age | Keep one, check correlation
+Conflict | ₹ in one shop, $ in another | One unit for all
+Double rows | One order comes twice | Remove duplicates
+Different level | Sales per day and per month | Bring them to the same level
+~dia map Kinds of transformation
+# Numbers
+Min-max :: Into 0 to 1
+Z-score :: Mean 0, SD 1
+Log :: Makes very big values smaller
+# Form
+Smoothing :: Removes noise
+Aggregation :: Days become months
+Generalisation :: Street becomes city
+Encoding :: Words become numbers
+New columns :: Price per kg
+~code python
+shop = [{"id": 1, "name": "Riya", "spent": 1000}, {"id": 2, "name": "Aman", "spent": 3000}]
+app = [{"customer": 1, "usd": 10}, {"customer": 1, "usd": 10}, {"customer": 2, "usd": 5}]
+unique = [dict(t) for t in {tuple(r.items()) for r in app}]     ## Double row out.
+rupees = {r["customer"]: r["usd"] * 80 for r in unique}         ## One unit. 80 is only an example.
+for row in shop:
+    row["total"] = row["spent"] + rupees.get(row["id"], 0)      ## id and customer mean the same.
+    print(row)
+~out
+{'id': 1, 'name': 'Riya', 'spent': 1000, 'total': 1800}
+{'id': 2, 'name': 'Aman', 'spent': 3000, 'total': 3400}
+~world Two families move together. Integration: one kitchen, no double fridge. Transformation: all clocks show the same time.
+~iq
+Q8. Explain data integration and transformation, and the issues of integration. :: Integration joins sources; transformation changes the form by scaling, aggregation, encoding and new columns. Issues: different names, the same person twice, redundancy, conflicts of units, duplicates. Give one example for each.
+How do you find redundant columns? :: With correlation for numbers and the chi-square test for categories. A correlation near 1 or −1 says that one column is enough.
+~mis
+Joining by name only: two people can have the same name
+~rev
+Names, persons, units, duplicates
+~quiz
+Price in ₹ and in $ is which problem? :: Value conflict :: Missing value :: Sampling :: Overfitting :: The same thing in different units.
+Days are added up to months. This is :: Aggregation :: Encoding :: Smoothing :: Cleaning :: Many values become one.
+
+=== Feature Selection or Dimensionality Reduction? | I | 9 | Preprocessing
+~def Both make data smaller. **Feature selection keeps some of the old columns.** **Dimensionality reduction (extraction) mixes them into new ones.**
+~dia versus The key differences
+Feature selection | Dimensionality reduction
+Chooses columns | Builds new columns
+Old meaning stays | Meaning gets lost
+Age, income | PC1 = 0.7 age + 0.7 income
+Easy to explain | Hard to explain
+Filter, wrapper, embedded | PCA, LDA, autoencoder
+Good when many columns are useless | Good when columns are strongly related
+~table Three ways to select
+Way | How | Example
+Filter | Score each column before the model | Correlation, chi-square
+Wrapper | Try sets of columns with the model | RFE, forward selection
+Embedded | The model chooses while it learns | Lasso, tree importance
+~code python
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.decomposition import PCA
+from sklearn.feature_selection import SelectKBest, f_classif
+X, y = load_iris(return_X_y=True)                       # 150 flowers, 4 columns
+pick = SelectKBest(f_classif, k=2).fit(X, y)
+print("kept columns:", [load_iris().feature_names[i] for i in pick.get_support(indices=True)])
+pca = PCA(2).fit(X)
+print("information in 2 new columns:", round(float(pca.explained_variance_ratio_.sum()), 3))
+~out
+kept columns: ['petal length (cm)', 'petal width (cm)']
+information in 2 new columns: 0.978
+~world Packing a bag. Selection: you leave the umbrella at home. Reduction: you make a smoothie from five fruits. It is small, but you can't take the apple out again.
+~iq
+Q7. Discuss the differences between feature selection and dimensionality reduction. :: Selection keeps a part of the original columns, so it stays easy to explain. Reduction builds new columns from all the old ones, for example PCA. Compare: result, meaning, methods, when to use. Some books use “dimensionality reduction” as the word for both; then say “selection and extraction”.
+When do you choose which? :: Selection if I must explain the result, for example to a doctor. PCA if many columns are related and I need speed or a picture.
+~mis
+Saying PCA deletes columns
+Forgetting to scale before PCA
+~rev
+Select = keep, reduce = mix
+~quiz
+PCA gives you :: New mixed columns :: The best old columns :: Labels :: More rows :: Each component mixes all columns.
+Lasso selects features while it learns. This is :: Embedded :: Filter :: Wrapper :: PCA :: The choice happens inside the model.
+
+=== Case: Cleaning an Online Shop | I | 9 | Preprocessing
+~def The task: a shop has **incomplete, inconsistent and redundant** data. Design the plan. First look, then repair, then check.
+~dia chain The strategy
+Look :: Count missing, double and strange values
+Remove redundancy :: Same order twice, age and birthday
+Make it consistent :: “Mumbai”, “mumbai”, “Bombay”
+Fill gaps :: Median price of the category
+Handle outliers :: Price −5, quantity 10,000
+Transform :: Scale, encode, total per customer
+Check :: Rules and a report before and after
+Automate :: The same script every night
+~code python
+rows = [("o1", "Mumbai", 500), ("o1", "Mumbai", 500), ("o2", "bombay ", None), ("o3", "Pune", -5), ("o4", "pune", 700)]
+same = {"bombay": "mumbai"}                                ## Two names, one city.
+seen, clean = set(), []
+for order, city, price in rows:
+    if order in seen:                                       ## Redundant: this order is known.
+        continue
+    seen.add(order)
+    city = city.strip().lower()                             ## Inconsistent: spaces and capitals.
+    city = same.get(city, city)
+    if price is not None and price < 0:                     ## Impossible: treat it as missing.
+        price = None
+    clean.append([order, city, price])
+good = sorted(p for _, _, p in clean if p is not None)
+middle = (good[(len(good) - 1) // 2] + good[len(good) // 2]) / 2   ## Median of the known prices.
+for r in clean:
+    r[2] = middle if r[2] is None else r[2]                 ## Incomplete: fill the gap.
+print(*clean, sep="\n")
+~out
+['o1', 'mumbai', 500]
+['o2', 'mumbai', 600.0]
+['o3', 'pune', 600.0]
+['o4', 'pune', 700]
+~table Problem, action, reason
+Problem | Action | Reason
+Incomplete: no price | Median of the category | Outliers don't pull it
+Incomplete: no phone | Mark “unknown” | Never invent a contact
+Inconsistent: city, date | One list, one date format | Groups are counted right
+Redundant: order twice | Keep one by order id | Sales aren't too high
+~world Tidying a wardrobe: throw out doubles, put shirts with shirts, sew on missing buttons, and then keep it tidy every week.
+~iq
+Q9. Design an efficient preprocessing strategy for an e-commerce dataset. :: Profile, remove duplicates by key, make names, units and dates consistent, fill gaps by category, treat impossible values, transform, validate, automate. Efficient: remove duplicates first, so later steps work on less data. Write a before and after table.
+Why remove duplicates first? :: Otherwise they change the median and the counts, and every later step does the work twice.
+~mis
+Deleting every row with a gap
+Changing the original file: always keep a raw copy
+~rev
+Look, remove doubles, one format, fill, check, automate
+~quiz
+“Mumbai” and “Bombay” in one column is :: Inconsistent :: Incomplete :: Redundant :: An outlier :: Two names for the same thing.
+Which value may you not guess? :: A phone number :: A median price :: A category “unknown” :: A trimmed city :: You would invent a contact.
+
+=== Association Rules and Frequent Itemsets | B | 11 | Association rules
+~def An association rule says **“who takes A often takes B too”**: tea → sugar. A **frequent itemset** is a group of things that often come together.
+~how
+Baskets :: 5 baskets. Tea in 4, milk in 3, tea and milk in 3.
+Support(tea, milk) :: 3 of 5 = 60%. How often do we see both?
+Confidence(milk → tea) :: 3 of 3 = 100%. If milk, how often tea?
+Lift(milk → tea) :: 100% ÷ 80% = 1.25. Above 1: they really go together.
+~code python
+baskets = [{"tea", "sugar", "milk"}, {"tea", "sugar"}, {"tea", "milk"}, {"sugar", "bread"}, {"tea", "sugar", "milk", "bread"}]
+def support(items):
+    return sum(items <= b for b in baskets) / len(baskets)    ## Share of baskets with all items.
+for a, b in [("milk", "tea"), ("sugar", "tea"), ("bread", "sugar")]:
+    both = support({a, b})
+    conf = both / support({a})                                ## Of those with a, how many have b?
+    lift = conf / support({b})                                ## Compared with b in general.
+    print(f"{a} -> {b}: support {both:.0%}, confidence {conf:.0%}, lift {lift:.2f}")
+~out
+milk -> tea: support 60%, confidence 100%, lift 1.25
+sugar -> tea: support 60%, confidence 75%, lift 0.94
+bread -> sugar: support 40%, confidence 100%, lift 1.25
+~dia versus Frequent itemsets and rules
+Frequent itemset mining | Association rule mining
+Finds groups | Finds if-then rules
+{tea, milk} | milk → tea
+No direction | Has a direction
+Needs support | Needs support, confidence, lift
+Step 1, slow | Step 2, fast
+~table Where is it used?
+Field | Rule | Action
+Retail | bread → butter | Place them near or offer together
+Healthcare | illness A and B → C | Test early. It isn't a proof of a cause
+Banking | savings and salary account → card | Offer the card
+E-commerce | phone → cover | “Often bought together”
+Web | page A, page B → page C | Recommend page C
+~world Your friend orders momos, and you already know she will order chutney too.
+~iq
+Q13. Discuss the role of association rules in retail, healthcare and web recommendation. :: Retail: shelves, bundles, offers. Healthcare: illnesses or drugs that occur together. Web: “users who saw this also saw”. Give one rule and one action for each.
+Q16. Differentiate between frequent itemset mining and association rule mining. :: Itemset mining finds groups above a minimum support. Rule mining turns these groups into if-then rules with confidence and lift. The first is step one and needs most of the time.
+Q17. Explain real applications in retail, healthcare, banking and e-commerce. :: Use the table: rule, action, benefit. Add a warning: a rule shows “together”, not “because”.
+Why isn't confidence enough? :: If 80% of all people buy tea, almost every rule → tea looks strong. Lift compares it with the normal share. Sugar → tea has 75% confidence, but a lift below 1.
+~mis
+Reading a rule as a cause
+Swapping the direction: milk → tea isn't tea → milk
+~rev
+Support: how often. Confidence: how sure. Lift: better than chance?
+~quiz
+Lift is exactly 1. This means :: No connection :: Perfect rule :: Always together :: Never together :: B is as frequent as without A.
+Which measure has a direction? :: Confidence :: Support :: Both the same :: None :: A → B and B → A can differ.
+
+=== The Apriori Algorithm | I | 11 | Association rules
+~def Apriori finds frequent groups **step by step: first single items, then pairs, then triples**. Its trick: **if bread is rare, every group with bread is rare too**.
+~how
+Setting :: 5 baskets, minimum count 3
+Round 1 :: tea 4, sugar 4, milk 3, bread 2. Bread is out.
+Round 2 :: tea+sugar 3, tea+milk 3, sugar+milk 2. The last one is out.
+Round 3 :: tea+sugar+milk? It contains sugar+milk, which is out. So don't even count it.
+Rules :: milk → tea: 3 ÷ 3 = 100%. sugar → tea: 3 ÷ 4 = 75%.
+~dia loop The loop
+Count :: How often is each candidate there?
+Prune :: Throw out everything below the minimum
+Join :: Build bigger groups from the rest
+Check :: Is every part frequent? If not, throw it out
+Repeat :: Until nothing is left
+~code python
+from itertools import combinations
+baskets = [{"tea", "sugar", "milk"}, {"tea", "sugar"}, {"tea", "milk"}, {"sugar", "bread"}, {"tea", "sugar", "milk", "bread"}]
+MIN = 3
+groups = [frozenset([x]) for x in ("tea", "sugar", "milk", "bread")]
+size = 1
+while groups:
+    count = {g: sum(g <= b for b in baskets) for g in groups}        ## One walk over all baskets.
+    keep = [g for g in groups if count[g] >= MIN]                    ## Prune the rare ones.
+    print(size, [("+".join(sorted(g)), count[g]) for g in keep])
+    size += 1
+    bigger = {a | b for a in keep for b in keep if len(a | b) == size}   ## Join.
+    groups = [g for g in sorted(bigger, key=sorted) if all(frozenset(p) in keep for p in combinations(g, size - 1))]  ## Every part must be frequent.
+~out
+1 [('tea', 4), ('sugar', 4), ('milk', 3)]
+2 [('milk+tea', 3), ('sugar+tea', 3)]
+~world Choosing a team: a player who never comes to training isn't in any plan. So you don't need to try teams with him.
+~iq
+Q14. Outline the working mechanism of the Apriori algorithm. :: Count single items, remove those below minimum support, join the rest to pairs, prune, count again, and repeat until nothing is left. Then build rules above minimum confidence. Show it with five baskets.
+What is the Apriori property? :: Every part of a frequent itemset is frequent too. So if a part is rare, the bigger set can be skipped.
+What are the weak points of Apriori? :: It reads the database once in every round, and it makes very many candidates. FP-Growth avoids both.
+~mis
+Forgetting the prune step in round 3
+Mixing up support count (3) and support (60%)
+~rev
+Count, prune, join, repeat
+Rare part, rare whole
+~quiz
+{milk, bread} is rare. What about {milk, bread, tea}? :: It is rare too :: It is frequent :: You must count it :: It depends on tea :: A bigger set can't come more often.
+What is Apriori's main cost? :: Many scans and candidates :: Colours :: Labels :: Scaling :: It reads all data in every round.
+
+=== FP-Growth and the FP-Tree | I | 11 | Association rules
+~def FP-Growth packs all baskets into **one small tree**, the FP-tree. Then it reads the frequent groups from the tree, **without making candidates**.
+~how
+Count :: tea 4, sugar 4, milk 3, bread 2. Minimum is 3, so bread is out.
+Sort each basket :: Most frequent first: tea, sugar, milk
+Insert 1: tea, sugar, milk :: A new path, each with 1
+Insert 2: tea, sugar :: Same path: tea 2, sugar 2
+Insert 3: tea, milk :: tea 3, and a new branch milk 1
+Insert 4: sugar :: A new branch at the root: sugar 1
+Insert 5: tea, sugar, milk :: tea 4, sugar 3, milk 2
+~code python
+class Node:
+    def __init__(self, item):
+        self.item, self.count, self.kids = item, 0, {}
+root = Node("root")
+for basket in [["tea", "sugar", "milk"], ["tea", "sugar"], ["tea", "milk"], ["sugar"], ["tea", "sugar", "milk"]]:
+    node = root
+    for item in basket:
+        node = node.kids.setdefault(item, Node(item))   ## Use the old path, or start a new branch.
+        node.count += 1                                 ## One more basket walks through here.
+def show(node, depth=0):
+    print("   " * depth + node.item, node.count or "")
+    for kid in node.kids.values():
+        show(kid, depth + 1)
+show(root)
+~out
+root 
+   tea 4
+      sugar 3
+         milk 2
+      milk 1
+   sugar 1
+~detail
+**Parts of the tree:** an empty root, nodes with item and count, branches for shared beginnings, and a **header table** that links all nodes of the same item.
+**Reading it, for milk:** its paths are (tea, sugar): 2 and (tea): 1. That is the **conditional pattern base**. Tea comes 3 times, so {tea, milk} is frequent with 3. Sugar comes only 2 times, so it is out.
+~dia versus Apriori and FP-Growth
+Apriori | FP-Growth
+Makes candidates | No candidates
+One scan per round | Two scans in total
+Slow with much data | Usually much faster
+Easy to explain | Harder to build
+Little structure | The tree must fit in memory
+~world Ten friends go home. Those with the same way walk together, and split only where their ways split. The tree stores the common way only once.
+~iq
+Q15. Describe the FP-Growth algorithm and its advantages. :: Scan once and count, sort the items by frequency, scan again and build the FP-tree, then for each item build the conditional pattern base and a small tree, and read the frequent sets. Advantages: two scans, no candidates, compact, fast.
+Q19. Explain the structure of an FP-tree with an example. :: Root is empty. Each node has an item and a count. Baskets with the same beginning share a path. A header table links equal items. Draw the tree: tea 4, below it sugar 3 with milk 2, and milk 1; next to tea, sugar 1.
+~mis
+Not sorting the items first: then paths are shared less
+Forgetting the header table
+~rev
+Count, sort, tree, conditional base
+Two scans, no candidates
+~quiz
+How often does FP-Growth read the database? :: 2 times :: Once per item :: Once per round :: 100 times :: Count first, then build the tree.
+Why are items sorted by frequency? :: More shared paths :: For the alphabet :: To delete tea :: For the labels :: Frequent items stand near the root.
+
+=== Case: Market Basket Analysis | I | 9 | Association rules
+~def Market basket analysis asks: **what do people buy together, and what should the shop do about it?**
+~how
+Data :: 1,000 bills of a small supermarket (example numbers)
+Clean :: One name per product, no returns
+Mine :: Minimum support 5%, minimum confidence 40%
+Choose rules :: Lift above 1.2, and useful for the shop
+Act :: Change one shelf for four weeks
+Measure :: Compare with a similar shop without the change
+~table From the rule to the strategy
+Rule | Support | Confidence | Lift | What the shop does
+bread → butter | 12% | 60% | 2.0 | Put butter next to bread
+chips → cola | 8% | 50% | 1.7 | Bundle for the weekend
+pasta → sauce | 6% | 55% | 3.1 | Sauce on the pasta shelf
+baby food → wipes | 5% | 45% | 2.8 | Remind in the app
+rice → salt | 9% | 41% | 1.0 | Nothing: that is only chance
+~detail
+**Near or far?** Near makes it easy. Far makes people walk past other products. Test it, don't believe it.
+**Cross-selling** offers something that fits: a cover for the phone. **Up-selling** offers a better version: more memory.
+Don't discount both products of a strong rule. People buy the second one anyway.
+~world The tea seller at the station also has biscuits, and they lie right next to the tea.
+~iq
+Q18. Analyse a market basket case and recommend strategies for placement and cross-selling. :: Describe the data, mine with support and confidence, choose rules by lift, and give an action for each: place together, bundle, app reminder, offer only one of the two cheaper. Then test for four weeks and compare with a shop that didn't change.
+Why don't you act on rice → salt? :: Its lift is 1.0. Salt is bought just as often without rice.
+~mis
+Choosing the rule with the highest support only
+Changing ten things at once: then you don't know what helped
+~rev
+Mine, choose by lift, act, measure
+~quiz
+Which rule is the most interesting? :: Lift 3.1 :: Lift 1.0 :: Lift 0.8 :: Confidence 41% alone :: Far more often together than by chance.
+“Would you like the bigger model?” is :: Up-selling :: Cross-selling :: Clustering :: Sampling :: A better version of the same thing.
