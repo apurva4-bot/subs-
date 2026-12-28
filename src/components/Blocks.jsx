@@ -13,7 +13,7 @@ import Diagram from './Diagram.jsx'
 
 const TITLES = { def: 'Simple definition', why: 'Why you need it', detail: 'Detailed explanation', how: 'How it works', fig: 'Diagram', dia: 'Diagram', world: 'Real-world example', code: 'The code', table: 'Comparison', prob: 'Similar problem', iq: 'Interview questions', mis: 'Common mistakes', rev: 'Quick revision', quiz: 'Mini quiz', try: 'Practice', pro: 'Advantages', con: 'Disadvantages', pull: 'Question bank', fact: 'Did you know?', ex: 'Small program', mine: 'In your project' }
 const ORDER = ['def', 'why', 'detail', 'how', 'fig', 'dia', 'world', 'fact', 'code', 'out', 'ex', 'mine', 'pro', 'con', 'table', 'mis', 'guess', 'prob', 'iq', 'try', 'rev', 'quiz']
-export const blockTitle = (b, page) => b.k === 'iq' && ['rm', 'dm', 'adl'].includes(page?.subject) ? 'Exam questions' : (['code', 'quiz', 'fig', 'dia', 'pull', 'def', 'why', 'world', 'fact'].includes(b.k) ? TITLES[b.k] : b.arg || TITLES[b.k]) || b.arg
+export const blockTitle = (b, page) => (['code', 'quiz', 'fig', 'dia', 'pull', 'def', 'why', 'world', 'fact'].includes(b.k) ? TITLES[b.k] : b.arg || TITLES[b.k]) || b.arg
 
 const Prose = ({ t }) => t.split(/\n\s*\n|\n/).filter(Boolean).map((p, i) => p.startsWith('- ')
   ? <div key={i} className="mt-1 flex gap-3"><span aria-hidden="true" className="mt-[.65em] h-2 w-2 flex-none rounded-full bg-deep" /><span><Rich>{p.slice(2)}</Rich></span></div>
@@ -103,5 +103,5 @@ export const sectionTitle = (page, id) => {
   const b = withIds(bs).find(x => x[1] === id)?.[0]; return b ? blockTitle(b, page) || b.arg : 'Section'
 }
 // In the easy subjects the little story comes directly after the definition.
-const rank = (page, k) => k === 'world' && ['ml', 'lib', 'skill'].includes(page.subject) ? .5 : ORDER.indexOf(k)
+const rank = (page, k) => k === 'world' && ['ml', 'lib', 'skill', 'rm', 'dm', 'adl'].includes(page.subject) ? .5 : ORDER.indexOf(k)
 export const sections = page => { let bs = page.blocks; if (page.subject) bs = [...bs].sort((a, b) => rank(page, a.k) - rank(page, b.k)); const inCard = i => { if (page.subject) return false; let j = i; while (j > 0 && (bs[j].k === 'code' || bs[j].k === 'out' || (bs[j].k === 'table' && bs[j].arg === 'Result'))) j--; return j < i && bs[j].k === 'p' }; const ids = withIds(bs).map(x => x[1]); return bs.map((b, i) => [ids[i], b.k === 'mine' ? 'Your project: ' + b.arg : b.k === 'pro' ? 'Pros and cons' : b.k === 'prob' ? b.arg : b.k === 'dia' ? b.arg.replace(/^\w+\s*/, '') || 'Diagram' : blockTitle(b) || b.arg, b.k]).filter((x, i) => !['out', 'con'].includes(x[2]) && !inCard(i)) }

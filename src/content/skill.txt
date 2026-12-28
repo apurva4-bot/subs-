@@ -164,7 +164,7 @@ SQLite | One file, no server | Apps, tests, small tools
 PostgreSQL | Strong, free, relational, also JSON | Serious web apps
 MongoDB | Documents like JSON | Changing forms of data
 Neo4j | Points and arrows | Friends, recommendations
-Object-oriented (ObjectDB, db4o) | Stores objects directly | Rare today, exam question
+Object-oriented (ObjectDB, db4o) | Stores objects directly | Rare today
 Multi-model (ArangoDB, Azure Cosmos DB) | Documents, graph, key-value in one | Many kinds in one app
 ~table What does an administrator do?
 Job | PostgreSQL | MongoDB | Neo4j

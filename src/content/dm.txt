@@ -18,7 +18,7 @@ You know what you ask | You look for the unknown
 How many shoes in May? | What do shoe buyers buy next?
 Exact answer | A pattern with a probability
 ~iq
-Q1. Describe the life cycle of data mining. :: Goal, selection, cleaning, transformation, mining, evaluation, use. Draw it as a circle and explain each step with one example, such as customers who leave a mobile company. You can also name the six CRISP-DM phases.
+What are the steps of data mining? :: Understand the goal, select the data, clean it, transform it, run the algorithm, check if the pattern is useful, and use it. It is a circle: if the result is weak, I go back and improve the data.
 What is the difference between KDD and data mining? :: KDD is the whole process from raw data to knowledge. Data mining is the step in which the algorithm finds the patterns.
 ~mis
 Saying data mining means collecting data
@@ -56,10 +56,10 @@ Changing data | Train again, watch it
 Hard to understand | Charts, simple models, SHAP
 ~world Looking for a friend at a festival: too many people, some wear masks, everyone moves, and you may not enter the tents.
 ~iq
-Q2. What are the different challenges in data mining? :: Data quality, size and speed, many dimensions, different and distributed sources, privacy and security, choice of the algorithm, overfitting, and explaining the result. Give one line and one solution for each.
+What is difficult in data mining? :: Real data is messy, big, and often private. My first problem is usually quality: missing values and duplicates. Then size, and then explaining the result to people who aren't technical.
 What is the curse of dimensionality? :: With many columns, all points are far apart from each other, so “near” loses its meaning. Models need much more data.
 ~mis
-Listing the challenges without a solution
+Thinking that more data solves every problem
 ~rev
 Quality, size, columns, sources, privacy, overfitting
 ~quiz
@@ -89,10 +89,10 @@ Benefit | Know what people think today | Find things faster
 Challenge | Fake accounts, slang, privacy | Huge size, spam, changing pages
 ~world Your shopkeeper knows: when you buy tea, you also need milk. Data mining does this for a million customers.
 ~iq
-Q3. Explain applications in healthcare and finance with examples. :: Healthcare: disease risk, patient groups, drug combinations, hospital planning. Finance: fraud, loan risk, customer groups, forecasts. Name the task for each, such as classification for loans.
-Q5. Explain the role of data mining in social networks and web mining, with benefits and challenges. :: Social networks: communities, trends, opinions, influencers. Web mining: content, structure and usage. Benefits: better search, offers and early trends. Challenges: privacy, fake accounts, huge and unstructured data.
+Where is data mining used in healthcare and finance? :: In healthcare, to see the risk of a disease early or to group similar patients. In finance, to find fraud and to decide about loans. Fraud is anomaly detection, a loan decision is classification.
+What is web mining? :: Finding patterns on the web. Content mining looks at the text, structure mining at the links, like PageRank, and usage mining at the clicks of visitors. In social networks we can find trends and communities. Privacy is the big challenge.
 ~mis
-Forgetting the three parts of web mining
+Using data about people without asking if it is allowed
 Naming an app without saying which data it uses
 ~rev
 Content, structure, usage
@@ -126,8 +126,8 @@ marks = 31.5 + 8.5 * hours
 6 hours -> 82.5
 ~world A box of toys. Classification: “cars here, dolls there”, as mum said. Clustering: you make your own piles. Prediction: how many toys next year? Association: who takes the car also takes the road.
 ~iq
-Q4. Compare classification, clustering, association rule mining and prediction. :: Use the table: objective, input, output, algorithms, use. The key point: classification and prediction need labelled data; clustering and association don't.
-Q6. Explain prediction in data mining and its applications. :: Prediction finds an unknown or future value from old data, usually with regression. Applications: sales, weather, prices, demand for beds in a hospital. It is checked with MAE or RMSE.
+What is the difference between classification, prediction, clustering and association? :: Classification gives a label, prediction gives a number, clustering finds groups without labels, and association finds things that occur together. The first two need labelled data, the other two don't.
+What does prediction mean in data mining? :: Using old data to estimate an unknown value, for example next month's sales. Often it is regression. I test it on data that the model hasn't seen, and I measure the error with MAE or RMSE.
 ~mis
 Calling clustering “classification without names” and stopping there: say that labels are missing
 ~rev
@@ -177,9 +177,9 @@ Apriori | “Tea” and “tea ” are two items | One item, true counts
 Speed | 300 columns, slow | 20 columns, fast
 ~world You don't cook a potato with soil on it. Wash, peel, cut, then cook.
 ~iq
-Q10. Explain the major steps of data preprocessing. :: Cleaning, integration, transformation, reduction and discretisation. One line and one small example for each.
-Q11. Analyse the impact of preprocessing on accuracy and efficiency. :: Accuracy: no wrong or double values, fair scales, fewer noisy columns. Efficiency: less data, so less time and memory. But too much is harmful too: deleting many rows or cutting real outliers loses information.
-Q12. Identify and explain methods for missing values. :: Ignore the row, fill by hand, constant, mean, median, mode, value of the same class, forward fill, or predict it. First ask why it is missing. Then choose.
+How do you prepare data before you train a model? :: I clean it, join the sources, scale and encode the columns, and remove what isn't needed. I split the data first and learn the scaling only from the training part, so nothing leaks from the test.
+Does preprocessing really matter? :: Yes. In one example with wine data, KNN went from 69% to 95% only because the columns were scaled. Clean data usually helps more than a more complicated model.
+How do you handle missing values? :: First I ask why they are missing. If only a few rows are affected, I may delete them. For numbers with outliers I use the median, for categories the mode or “unknown”. Sometimes I also add a column that says “was missing”.
 ~mis
 Filling missing values with numbers from the test data: that is data leakage
 Using the mean when there are big outliers
@@ -224,7 +224,7 @@ for row in shop:
 {'id': 2, 'name': 'Aman', 'spent': 3000, 'total': 3400}
 ~world Two families move together. Integration: one kitchen, no double fridge. Transformation: all clocks show the same time.
 ~iq
-Q8. Explain data integration and transformation, and the issues of integration. :: Integration joins sources; transformation changes the form by scaling, aggregation, encoding and new columns. Issues: different names, the same person twice, redundancy, conflicts of units, duplicates. Give one example for each.
+What is the difference between data integration and transformation? :: Integration joins data from different sources, for example the shop and the app. Transformation changes its form, such as scaling or encoding. The hard part of integration is that the same customer can have different names.
 How do you find redundant columns? :: With correlation for numbers and the chi-square test for categories. A correlation near 1 or −1 says that one column is enough.
 ~mis
 Joining by name only: two people can have the same name
@@ -264,7 +264,7 @@ kept columns: ['petal length (cm)', 'petal width (cm)']
 information in 2 new columns: 0.978
 ~world Packing a bag. Selection: you leave the umbrella at home. Reduction: you make a smoothie from five fruits. It is small, but you can't take the apple out again.
 ~iq
-Q7. Discuss the differences between feature selection and dimensionality reduction. :: Selection keeps a part of the original columns, so it stays easy to explain. Reduction builds new columns from all the old ones, for example PCA. Compare: result, meaning, methods, when to use. Some books use “dimensionality reduction” as the word for both; then say “selection and extraction”.
+Feature selection or PCA: what is the difference? :: Feature selection keeps some of the original columns, so I can still explain them. PCA mixes all columns into new ones. If I must explain the result, I use selection. If I need speed or a picture, I use PCA.
 When do you choose which? :: Selection if I must explain the result, for example to a doctor. PCA if many columns are related and I need speed or a picture.
 ~mis
 Saying PCA deletes columns
@@ -317,7 +317,7 @@ Inconsistent: city, date | One list, one date format | Groups are counted right
 Redundant: order twice | Keep one by order id | Sales aren't too high
 ~world Tidying a wardrobe: throw out doubles, put shirts with shirts, sew on missing buttons, and then keep it tidy every week.
 ~iq
-Q9. Design an efficient preprocessing strategy for an e-commerce dataset. :: Profile, remove duplicates by key, make names, units and dates consistent, fill gaps by category, treat impossible values, transform, validate, automate. Efficient: remove duplicates first, so later steps work on less data. Write a before and after table.
+You get a messy dataset from an online shop. What do you do? :: First I look at it: missing values, duplicates, strange prices. I remove duplicate orders, bring cities and dates into one format, fill gaps with the median of the category, and check the result. I keep the raw file and write the steps as a script.
 Why remove duplicates first? :: Otherwise they change the median and the counts, and every later step does the work twice.
 ~mis
 Deleting every row with a gap
@@ -364,9 +364,9 @@ E-commerce | phone → cover | “Often bought together”
 Web | page A, page B → page C | Recommend page C
 ~world Your friend orders momos, and you already know she will order chutney too.
 ~iq
-Q13. Discuss the role of association rules in retail, healthcare and web recommendation. :: Retail: shelves, bundles, offers. Healthcare: illnesses or drugs that occur together. Web: “users who saw this also saw”. Give one rule and one action for each.
-Q16. Differentiate between frequent itemset mining and association rule mining. :: Itemset mining finds groups above a minimum support. Rule mining turns these groups into if-then rules with confidence and lift. The first is step one and needs most of the time.
-Q17. Explain real applications in retail, healthcare, banking and e-commerce. :: Use the table: rule, action, benefit. Add a warning: a rule shows “together”, not “because”.
+What are association rules used for? :: They find things that go together. A shop puts bread and butter close to each other, an online shop shows “often bought together”, and a website suggests the next page.
+What is the difference between frequent itemsets and association rules? :: An itemset is a group, such as tea and milk. A rule has a direction: who buys milk also buys tea. First I find the frequent groups, then I make rules and check confidence and lift.
+Can you give an example of a rule and what a company does with it? :: Phone → cover. The shop shows the cover when a phone is in the basket. But a rule only shows that things occur together, not that one causes the other.
 Why isn't confidence enough? :: If 80% of all people buy tea, almost every rule → tea looks strong. Lift compares it with the normal share. Sugar → tea has 75% confidence, but a lift below 1.
 ~mis
 Reading a rule as a cause
@@ -409,7 +409,7 @@ while groups:
 2 [('milk+tea', 3), ('sugar+tea', 3)]
 ~world Choosing a team: a player who never comes to training isn't in any plan. So you don't need to try teams with him.
 ~iq
-Q14. Outline the working mechanism of the Apriori algorithm. :: Count single items, remove those below minimum support, join the rest to pairs, prune, count again, and repeat until nothing is left. Then build rules above minimum confidence. Show it with five baskets.
+How does Apriori work? :: It counts single items, throws out the rare ones, builds pairs from the rest, counts again, and goes on. The trick: if an item is rare, every group with it is rare too, so it can skip a lot of work.
 What is the Apriori property? :: Every part of a frequent itemset is frequent too. So if a part is rare, the bigger set can be skipped.
 What are the weak points of Apriori? :: It reads the database once in every round, and it makes very many candidates. FP-Growth avoids both.
 ~mis
@@ -466,8 +466,8 @@ Easy to explain | Harder to build
 Little structure | The tree must fit in memory
 ~world Ten friends go home. Those with the same way walk together, and split only where their ways split. The tree stores the common way only once.
 ~iq
-Q15. Describe the FP-Growth algorithm and its advantages. :: Scan once and count, sort the items by frequency, scan again and build the FP-tree, then for each item build the conditional pattern base and a small tree, and read the frequent sets. Advantages: two scans, no candidates, compact, fast.
-Q19. Explain the structure of an FP-tree with an example. :: Root is empty. Each node has an item and a count. Baskets with the same beginning share a path. A header table links equal items. Draw the tree: tea 4, below it sugar 3 with milk 2, and milk 1; next to tea, sugar 1.
+Why is FP-Growth faster than Apriori? :: It reads the data only twice and stores it in a small tree. It doesn't need to create and count many candidates like Apriori does.
+What is an FP-tree? :: A tree in which baskets with the same beginning share one path, and each node has a count. So thousands of baskets fit into a small structure.
 ~mis
 Not sorting the items first: then paths are shared less
 Forgetting the header table
@@ -500,7 +500,7 @@ rice → salt | 9% | 41% | 1.0 | Nothing: that is only chance
 Don't discount both products of a strong rule. People buy the second one anyway.
 ~world The tea seller at the station also has biscuits, and they lie right next to the tea.
 ~iq
-Q18. Analyse a market basket case and recommend strategies for placement and cross-selling. :: Describe the data, mine with support and confidence, choose rules by lift, and give an action for each: place together, bundle, app reminder, offer only one of the two cheaper. Then test for four weeks and compare with a shop that didn't change.
+How would you use market basket analysis for a shop? :: I take the bills, find rules, and choose those with a lift clearly above 1. Then I change one thing, for example put pasta sauce next to pasta, and compare the sales with a shop that didn't change.
 Why don't you act on rice → salt? :: Its lift is 1.0. Salt is bought just as often without rice.
 ~mis
 Choosing the rule with the highest support only

@@ -956,8 +956,8 @@ In FedAvg, a phone with more data has :: More say :: Less say :: No say :: The s
 Differential privacy adds :: Noise :: Columns :: Users :: Labels :: So a single person can't be found.
 
 === Lab Guide: Practicals 1 to 5 | A | 14 | Lab: ten practicals
-~def Five practicals with the **aim, the code, and what to write in your lab file**. The first one was really run. The others need a GPU or a download, so run them in Google Colab.
-~table Your lab file
+~def Five practicals with the **aim, the code, and what to write down**. The first one was really run. The others need a GPU or a download, so run them in Google Colab.
+~table Your notes for each practical
 Part | What to write
 Aim | One sentence
 Data and model | Name, size, split
@@ -1065,7 +1065,7 @@ from transformers import AutoModelForSequenceClassification
 base = AutoModelForSequenceClassification.from_pretrained("bert-base-uncased", num_labels=2)
 config = LoraConfig(task_type="SEQ_CLS", r=8, lora_alpha=16, target_modules=["query", "value"])
 model = get_peft_model(base, config)
-model.print_trainable_parameters()                              # write this number in your file
+model.print_trainable_parameters()                              # write this number down
 # then train with transformers.Trainer on 2,000 IMDB reviews, lr=2e-4, 3 epochs
 ---
 
